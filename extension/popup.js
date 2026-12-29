@@ -4,178 +4,314 @@ document.addEventListener("DOMContentLoaded", () => {
     // BASIC PAGE INFORMATION
     // ==========================================
 
-    const websiteElement =
-        document.getElementById("website");
-
-    const titleElement =
-        document.getElementById("title");
+    const websiteElement = document.getElementById("website");
+    const titleElement = document.getElementById("title");
 
 
     // ==========================================
     // URL FEATURES
     // ==========================================
 
-    const urlLengthElement =
-        document.getElementById("url-length");
-
-    const dotCountElement =
-        document.getElementById("dot-count");
-
-    const digitCountElement =
-        document.getElementById("digit-count");
-
-    const keywordCountElement =
-        document.getElementById("keyword-count");
-
-    const keywordsElement =
-        document.getElementById("keywords");
+    const urlLengthElement = document.getElementById("url-length");
+    const dotCountElement = document.getElementById("dot-count");
+    const digitCountElement = document.getElementById("digit-count");
+    const keywordCountElement = document.getElementById("keyword-count");
+    const keywordsElement = document.getElementById("keywords");
 
 
     // ==========================================
     // HTML FEATURES
     // ==========================================
 
-    const formCountElement =
-        document.getElementById("form-count");
-
-    const hiddenInputCountElement =
-        document.getElementById("hidden-input-count");
-
-    const externalScriptCountElement =
-        document.getElementById("external-script-count");
-
-    const iframeCountElement =
-        document.getElementById("iframe-count");
+    const formCountElement = document.getElementById("form-count");
+    const hiddenInputCountElement = document.getElementById("hidden-input-count");
+    const externalScriptCountElement = document.getElementById("external-script-count");
+    const iframeCountElement = document.getElementById("iframe-count");
 
 
     // ==========================================
     // DOMAIN FEATURES
     // ==========================================
 
-    const domainNameElement =
-        document.getElementById("domain-name");
-
-    const resolvedIpElement =
-        document.getElementById("resolved-ip");
-
-    const domainAgeElement =
-        document.getElementById("domain-age");
-
-    const registrationDateElement =
-        document.getElementById("registration-date");
-
-    const expirationDateElement =
-        document.getElementById("expiration-date");
-
-    const rdapAvailableElement =
-        document.getElementById("rdap-available");
+    const domainNameElement = document.getElementById("domain-name");
+    const resolvedIpElement = document.getElementById("resolved-ip");
+    const domainAgeElement = document.getElementById("domain-age");
+    const registrationDateElement = document.getElementById("registration-date");
+    const expirationDateElement = document.getElementById("expiration-date");
+    const rdapAvailableElement = document.getElementById("rdap-available");
 
 
     // ==========================================
     // SSL FEATURES
     // ==========================================
 
-    const httpsEnabledElement =
-        document.getElementById("https-enabled");
-
-    const certificateValidElement =
-        document.getElementById("certificate-valid");
-
-    const certificateExpiryElement =
-        document.getElementById("certificate-expiry");
-
-    const certificateIssuerElement =
-        document.getElementById("certificate-issuer");
+    const httpsEnabledElement = document.getElementById("https-enabled");
+    const certificateValidElement = document.getElementById("certificate-valid");
+    const certificateExpiryElement = document.getElementById("certificate-expiry");
+    const certificateIssuerElement = document.getElementById("certificate-issuer");
 
 
     // ==========================================
-    // BACKEND STATUS
+    // BACKEND STATUS / VERDICT
     // ==========================================
 
-    const backendStatusElement =
-        document.getElementById("backend-status");
+    const backendStatusElement = document.getElementById("backend-status");
+    const verdictBoxElement = document.getElementById("verdict-box");
+    const verdictElement = document.getElementById("verdict");
+    const verdictDetailElement = document.getElementById("verdict-detail");
+
+    const explanationSummaryElement = document.getElementById("explanation-summary");
+    const explanationNoteElement = document.getElementById("explanation-note");
+    const explanationGroupsElement = document.getElementById("explanation-groups");
+    const modelResultsElement = document.getElementById("model-results");
 
 
     // ==========================================
-    // MODEL VERDICT
+    // EXPLANATION RENDERING
     // ==========================================
 
-    const verdictBoxElement =
-        document.getElementById("verdict-box");
+    function formatPoints(points) {
+        const sign = points > 0 ? "+" : "\u2212";
+        return `${sign}${Math.abs(points).toFixed(1)} pts`;
+    }
 
-    const verdictElement =
-        document.getElementById("verdict");
+    function agreementText(item) {
+        const agreeing = item.models_agreeing;
+        const total = item.models_explained;
 
-    const verdictDetailElement =
-        document.getElementById("verdict-detail");
+        if (!total) {
+            return "";
+        }
+        if (agreeing === total) {
+            return `all ${total} models that voted this way agree`;
+        }
+        return `${agreeing} of ${total} models that voted this way agree`;
+    }
 
-    const modelResultsElement =
-        document.getElementById("model-results");
+    function factorElement(item, maxPoints) {
 
+        const row = document.createElement("li");
+        row.className = `factor ${item.direction}`;
 
-    const explanationNoteElement =
-        document.getElementById("explanation-note");
+        const text = document.createElement("div");
+        text.className = "factor-text";
+        text.textContent = item.fact;
 
-    const explanationListElement =
-        document.getElementById("explanation-list");
+        const meta = document.createElement("div");
+        meta.className = "factor-meta";
 
+        const chip = document.createElement("span");
+        chip.className = `chip ${item.direction}`;
+        chip.textContent = formatPoints(item.points);
 
-    function displayExplanation(explanation) {
+        meta.append(chip);
 
-        explanationListElement.replaceChildren();
+        const agreement = agreementText(item);
+        if (agreement) {
+            const note = document.createElement("span");
+            note.className = "agreement";
+            note.textContent = agreement;
+            meta.append(note);
+        }
 
-        if (!explanation || !explanation.available) {
-            explanationNoteElement.textContent =
-                "Explanation unavailable" +
-                (explanation && explanation.error ? `: ${explanation.error}` : "");
+        const track = document.createElement("div");
+        track.className = "bar-track";
+
+        const bar = document.createElement("div");
+        bar.className = `bar ${item.direction}`;
+        const width = maxPoints > 0
+            ? Math.max((Math.abs(item.points) / maxPoints) * 100, 3)
+            : 0;
+        bar.style.width = `${width}%`;
+
+        track.append(bar);
+        row.append(text, meta, track);
+
+        return row;
+    }
+
+    function factorGroup(title, items, maxPoints) {
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "factor-group";
+
+        const heading = document.createElement("h4");
+        heading.textContent = title;
+        wrapper.append(heading);
+
+        if (!items || items.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "empty";
+            empty.textContent = "Nothing in the model pushed this way.";
+            wrapper.append(empty);
+            return wrapper;
+        }
+
+        const list = document.createElement("ul");
+        list.className = "factor-list";
+        items.forEach(item => list.append(factorElement(item, maxPoints)));
+        wrapper.append(list);
+
+        return wrapper;
+    }
+
+    function displayDecisionExplanation(prediction) {
+
+        explanationGroupsElement.replaceChildren();
+        explanationSummaryElement.textContent = "";
+        explanationNoteElement.textContent = "";
+
+        const decision = prediction && prediction.decision_explanation;
+
+        if (!decision || !decision.available) {
+
+            explanationSummaryElement.textContent =
+                "No explanation for this verdict.";
+
+            if (decision && decision.error) {
+                explanationNoteElement.textContent = decision.error;
+            } else if (prediction && prediction.explanation &&
+                       prediction.explanation.error) {
+                explanationNoteElement.textContent =
+                    prediction.explanation.error;
+            }
             return;
         }
 
-        explanationNoteElement.textContent =
-            `Top factors behind the ${explanation.model} prediction ` +
-            `(${(explanation.predicted_phishing_probability * 100).toFixed(1)}% phishing). ` +
-            "Red pushes towards phishing, green towards legitimate.";
+        explanationSummaryElement.textContent = decision.summary || "";
 
-        const maxImpact = Math.max(
-            ...explanation.top_features.map(f => Math.abs(f.shap_value)),
-            1e-9
-        );
+        const towardsPhishing = decision.pushes_towards_phishing || [];
+        const towardsLegitimate = decision.pushes_towards_legitimate || [];
 
-        explanation.top_features.forEach(item => {
+        const all = towardsPhishing.concat(towardsLegitimate);
+        const maxPoints = Math.max(...all.map(item => Math.abs(item.points)), 1);
 
-            const reason = document.createElement("div");
-            reason.className = "reason";
+        const phishingGroup = factorGroup(
+            "Pushed towards phishing", towardsPhishing, maxPoints);
+        const legitimateGroup = factorGroup(
+            "Pushed towards legitimate", towardsLegitimate, maxPoints);
 
-            const head = document.createElement("div");
-            head.className = "reason-head";
+        // Show the side that decided the verdict first.
+        if (decision.verdict_direction === "legitimate") {
+            explanationGroupsElement.append(legitimateGroup, phishingGroup);
+        } else {
+            explanationGroupsElement.append(phishingGroup, legitimateGroup);
+        }
 
-            const label = document.createElement("span");
-            label.textContent = item.label;
+        const methods = (decision.based_on_models || [])
+            .map(name => {
+                const model = (prediction.models || [])
+                    .find(entry => entry.model === name);
+                return model && model.explanation
+                    ? `${name} (${model.explanation.method})`
+                    : name;
+            });
 
-            const value = document.createElement("span");
-            value.className = "reason-value";
+        let note =
+            "Contributions are in probability points for the phishing class, " +
+            "measured against a page whose features are all at their training " +
+            "medians. ";
 
-            const direction = document.createElement("span");
-            direction.className = `reason-direction ${item.direction}`;
-            direction.textContent =
-                (item.shap_value > 0 ? " ▲ " : " ▼ ") +
-                `${(Math.abs(item.shap_value) * 100).toFixed(1)}%`;
+        if (methods.length) {
+            note += `Explained models: ${methods.join(", ")}.`;
+        }
 
-            value.append(`${item.value}`, direction);
-            head.append(label, value);
+        if (decision.negligible_features && decision.negligible_features.length) {
+            note += " Moved the prediction by less than a point: " +
+                decision.negligible_features
+                    .map(name => name.replace(/_/g, " "))
+                    .join(", ") + ".";
+        }
 
-            const track = document.createElement("div");
-            track.className = "reason-bar-track";
+        if (decision.unused_features && decision.unused_features.length) {
+            note += " Features with no effect on this page: " +
+                decision.unused_features
+                    .map(name => name.replace(/_/g, " "))
+                    .join(", ") + ".";
+        }
 
-            const bar = document.createElement("div");
-            bar.className = `reason-bar ${item.direction}`;
-            bar.style.width =
-                `${(Math.abs(item.shap_value) / maxImpact) * 100}%`;
+        explanationNoteElement.textContent = note;
+    }
 
-            track.appendChild(bar);
-            reason.append(head, track);
-            explanationListElement.appendChild(reason);
+
+    function modelCard(model) {
+
+        const card = document.createElement("div");
+        card.className = "model-card";
+
+        const head = document.createElement("div");
+        head.className = "model-head";
+
+        const name = document.createElement("span");
+        name.className = "model-name";
+        name.textContent = model.model;
+
+        const result = document.createElement("span");
+        result.className =
+            `model-verdict ${model.prediction === "PHISHING" ? "phishing" : "legitimate"}`;
+        result.textContent =
+            `${model.prediction} ${(model.phishing_probability * 100).toFixed(1)}% phishing`;
+
+        head.append(name, result);
+        card.append(head);
+
+        const explanation = model.explanation;
+
+        if (!explanation || !explanation.available) {
+
+            const unavailable = document.createElement("p");
+            unavailable.className = "model-why";
+            unavailable.textContent =
+                "No SHAP explanation for this model: " +
+                ((explanation && explanation.error) || "not available");
+            card.append(unavailable);
+            return card;
+        }
+
+        const why = document.createElement("p");
+        why.className = "model-why";
+
+        const top = (explanation.top_features || []).slice(0, 3);
+        why.textContent = top.length
+            ? top.map(item => `${item.fact} (${formatPoints(item.points)})`).join("; ")
+            : "No feature moved this model away from its baseline.";
+
+        card.append(why);
+
+        const details = document.createElement("details");
+
+        const summary = document.createElement("summary");
+        summary.textContent =
+            `All 16 features, ${explanation.method}`;
+        details.append(summary);
+
+        const list = document.createElement("ul");
+        list.className = "factor-list compact";
+
+        (explanation.all_features || []).forEach(item => {
+            const entry = document.createElement("li");
+            entry.className = `factor ${item.direction}`;
+
+            const text = document.createElement("div");
+            text.className = "factor-text";
+            text.textContent = item.fact;
+
+            const meta = document.createElement("div");
+            meta.className = "factor-meta";
+
+            const chip = document.createElement("span");
+            chip.className = `chip ${item.direction}`;
+            chip.textContent = formatPoints(item.points);
+
+            meta.append(chip);
+            entry.append(text, meta);
+            list.append(entry);
         });
+
+        details.append(list);
+        card.append(details);
+
+        return card;
     }
 
 
@@ -184,46 +320,33 @@ document.addEventListener("DOMContentLoaded", () => {
         verdictBoxElement.className = "";
         modelResultsElement.replaceChildren();
 
-        displayExplanation(prediction && prediction.explanation);
+        displayDecisionExplanation(prediction);
 
         if (!prediction || !prediction.available) {
 
-            verdictElement.textContent = "⚠️ Model unavailable";
-
+            verdictElement.textContent = "Model unavailable";
             verdictDetailElement.textContent =
                 (prediction && prediction.error) ||
                 "No prediction returned by backend";
-
             return;
         }
 
         if (prediction.verdict === "PHISHING") {
             verdictBoxElement.className = "phishing";
-            verdictElement.textContent = "🚨 PHISHING";
+            verdictElement.textContent = "PHISHING";
         } else if (prediction.verdict === "LEGITIMATE") {
             verdictBoxElement.className = "legitimate";
-            verdictElement.textContent = "✅ LEGITIMATE";
+            verdictElement.textContent = "LEGITIMATE";
         } else {
-            verdictElement.textContent = "⚠️ UNCERTAIN";
+            verdictElement.textContent = "UNCERTAIN";
         }
 
         verdictDetailElement.textContent =
             `${prediction.phishing_votes}/${prediction.total_models} models flag phishing · ` +
             `avg phishing probability ${(prediction.phishing_probability * 100).toFixed(1)}%`;
 
-        prediction.models.forEach(result => {
-
-            const row = document.createElement("tr");
-
-            const nameCell = document.createElement("td");
-            nameCell.textContent = result.model;
-
-            const resultCell = document.createElement("td");
-            resultCell.textContent =
-                `${result.prediction} (${result.confidence}%)`;
-
-            row.append(nameCell, resultCell);
-            modelResultsElement.appendChild(row);
+        prediction.models.forEach(model => {
+            modelResultsElement.append(modelCard(model));
         });
     }
 
@@ -238,107 +361,54 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
 
-
         const data = response.data;
 
-
-        // ==========================================
-        // BASIC PAGE INFORMATION
-        // ==========================================
-
-        websiteElement.textContent =
-            data.url;
-
-        titleElement.textContent =
-            data.title;
-
-
-        // ==========================================
-        // URL FEATURES
-        // ==========================================
+        websiteElement.textContent = data.url;
+        titleElement.textContent = data.title;
 
         if (data.url_features) {
 
-            const urlFeatures =
-                data.url_features;
+            const urlFeatures = data.url_features;
 
+            urlLengthElement.textContent = urlFeatures.url_length;
+            dotCountElement.textContent = urlFeatures.dot_count;
+            digitCountElement.textContent = urlFeatures.digit_count;
+            keywordCountElement.textContent = urlFeatures.suspicious_keyword_count;
 
-            urlLengthElement.textContent =
-                urlFeatures.url_length;
-
-            dotCountElement.textContent =
-                urlFeatures.dot_count;
-
-            digitCountElement.textContent =
-                urlFeatures.digit_count;
-
-            keywordCountElement.textContent =
-                urlFeatures.suspicious_keyword_count;
-
-
-            if (
-                urlFeatures.suspicious_keywords &&
-                urlFeatures.suspicious_keywords.length > 0
-            ) {
-
+            if (urlFeatures.suspicious_keywords &&
+                urlFeatures.suspicious_keywords.length > 0) {
                 keywordsElement.textContent =
                     urlFeatures.suspicious_keywords.join(", ");
-
             } else {
-
-                keywordsElement.textContent =
-                    "None";
+                keywordsElement.textContent = "None";
             }
         }
 
-
-        // ==========================================
-        // HTML FEATURES
-        // ==========================================
-
         if (data.html_features) {
 
-            const htmlFeatures =
-                data.html_features;
+            const htmlFeatures = data.html_features;
 
-
-            formCountElement.textContent =
-                htmlFeatures.form_count;
-
-            hiddenInputCountElement.textContent =
-                htmlFeatures.hidden_input_count;
-
-            externalScriptCountElement.textContent =
-                htmlFeatures.external_script_count;
-
-            iframeCountElement.textContent =
-                htmlFeatures.iframe_count;
+            formCountElement.textContent = htmlFeatures.form_count;
+            hiddenInputCountElement.textContent = htmlFeatures.hidden_input_count;
+            externalScriptCountElement.textContent = htmlFeatures.external_script_count;
+            iframeCountElement.textContent = htmlFeatures.iframe_count;
         }
-
-
-        // ==========================================
-        // BACKEND ANALYSIS
-        // ==========================================
 
         if (response.analysis) {
 
-            const analysis =
-                response.analysis;
-
+            const analysis = response.analysis;
 
             if (analysis.status === "success") {
 
-                backendStatusElement.textContent =
-                    "🟢 Backend connected successfully";
-
+                backendStatusElement.textContent = "Connected to the backend";
                 displayPrediction(analysis.prediction);
 
             } else {
 
                 backendStatusElement.textContent =
-                    "⚠️ " + (analysis.message || "Backend responded with an error");
+                    "Backend error: " + (analysis.message || "Backend responded with an error");
 
-                verdictElement.textContent = "⚠️ No verdict";
+                verdictElement.textContent = "No verdict";
                 verdictDetailElement.textContent =
                     "Is the backend running on 127.0.0.1:8000?";
 
@@ -346,91 +416,43 @@ document.addEventListener("DOMContentLoaded", () => {
                 return true;
             }
 
-
-            // ==========================================
-            // DOMAIN FEATURES
-            // ==========================================
-
             if (analysis.domain_features) {
 
-                const domainFeatures =
-                    analysis.domain_features;
-
+                const domainFeatures = analysis.domain_features;
 
                 domainNameElement.textContent =
-                    domainFeatures.domain_name ||
-                    "Unavailable";
-
-
+                    domainFeatures.domain_name || "Unavailable";
                 resolvedIpElement.textContent =
-                    domainFeatures.resolved_ip ||
-                    "Unavailable";
+                    domainFeatures.resolved_ip || "Unavailable";
 
-
-                if (
-                    domainFeatures.domain_age_days !== null &&
-                    domainFeatures.domain_age_days !== undefined
-                ) {
-
+                if (domainFeatures.domain_age_days !== null &&
+                    domainFeatures.domain_age_days !== undefined) {
                     domainAgeElement.textContent =
-                        domainFeatures.domain_age_days +
-                        " days";
-
+                        `${domainFeatures.domain_age_days} days`;
                 } else {
-
-                    domainAgeElement.textContent =
-                        "Unavailable";
+                    domainAgeElement.textContent = "Unavailable";
                 }
 
-
                 registrationDateElement.textContent =
-                    domainFeatures.registration_date ||
-                    "Unavailable";
-
-
+                    domainFeatures.registration_date || "Unavailable";
                 expirationDateElement.textContent =
-                    domainFeatures.expiration_date ||
-                    "Unavailable";
-
-
+                    domainFeatures.expiration_date || "Unavailable";
                 rdapAvailableElement.textContent =
-                    domainFeatures.registration_data_available
-                        ? "Yes"
-                        : "No";
+                    domainFeatures.registration_data_available ? "Yes" : "No";
             }
-
-
-            // ==========================================
-            // SSL FEATURES
-            // ==========================================
 
             if (analysis.ssl_features) {
 
-                const sslFeatures =
-                    analysis.ssl_features;
-
+                const sslFeatures = analysis.ssl_features;
 
                 httpsEnabledElement.textContent =
-                    sslFeatures.https_enabled
-                        ? "Yes"
-                        : "No";
-
-
+                    sslFeatures.https_enabled ? "Yes" : "No";
                 certificateValidElement.textContent =
-                    sslFeatures.certificate_valid
-                        ? "Yes"
-                        : "No";
-
-
+                    sslFeatures.certificate_valid ? "Yes" : "No";
                 certificateExpiryElement.textContent =
-                    sslFeatures.certificate_expiry_date ||
-                    "Unavailable";
-
-
+                    sslFeatures.certificate_expiry_date || "Unavailable";
                 certificateIssuerElement.textContent =
-                    sslFeatures.certificate_issuer ||
-                    "Unavailable";
-
+                    sslFeatures.certificate_issuer || "Unavailable";
 
                 // SSL data successfully received
                 return true;
@@ -445,6 +467,13 @@ document.addEventListener("DOMContentLoaded", () => {
     // REQUEST DATA FROM BACKGROUND
     // ==========================================
 
+    // Normally the popup analyses the tab it is open on. Opening
+    // popup.html?tabId=<id> shows the result for a specific tab, which is
+    // what the end-to-end test uses because a popup loaded in a tab is
+    // itself the active tab.
+    const params = new URLSearchParams(window.location.search);
+    const requestedTabId = params.get("tabId");
+
     let activeTabId = null;
     let attempts = 0;
 
@@ -455,54 +484,40 @@ document.addEventListener("DOMContentLoaded", () => {
         // Stop polling after ~30 s
         if (attempts > 60) {
             backendStatusElement.textContent =
-                "⚠️ No data for this page (try reloading it)";
-            verdictElement.textContent = "⚠️ No verdict";
+                "No data for this page (try reloading it)";
+            verdictElement.textContent = "No verdict";
             return;
         }
 
         chrome.runtime.sendMessage(
-            {
-                type: "GET_PAGE_DATA",
-                tabId: activeTabId
-            },
+            { type: "GET_PAGE_DATA", tabId: activeTabId },
 
             (response) => {
 
                 if (chrome.runtime.lastError) {
-
-                    console.error(
-                        chrome.runtime.lastError
-                    );
-
+                    console.error(chrome.runtime.lastError);
                     backendStatusElement.textContent =
-                        "❌ Extension communication error";
-
+                        "Extension communication error";
                     return;
                 }
 
+                const sslDataAvailable = displayData(response);
 
-                const sslDataAvailable =
-                    displayData(response);
-
-
-                // If SSL analysis is not available yet,
-                // try again shortly.
+                // If SSL analysis is not available yet, try again shortly.
                 if (!sslDataAvailable) {
-
-                    backendStatusElement.textContent =
-                        "⏳ Analyzing website...";
-
-                    setTimeout(
-                        requestPageData,
-                        500
-                    );
+                    backendStatusElement.textContent = "Analyzing website...";
+                    setTimeout(requestPageData, 500);
                 }
             }
         );
     }
 
+    if (requestedTabId) {
+        activeTabId = Number(requestedTabId);
+        requestPageData();
+        return;
+    }
 
-    // Start requesting data for the active tab
     chrome.tabs.query(
         { active: true, currentWindow: true },
         (tabs) => {

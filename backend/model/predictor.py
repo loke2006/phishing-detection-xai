@@ -15,7 +15,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from backend.xai.shap_explainer import explain
+from backend.xai.shap_explainer import consensus, explain_all
 
 
 MODEL_DIR = Path(__file__).resolve().parent
@@ -118,7 +118,7 @@ def build_feature_vector(url_features, html_features, domain_features, ssl_featu
     }
 
 
-def predict(feature_vector: dict) -> dict:
+def predict(feature_vector: dict, keywords=None) -> dict:
     _load()
 
     if _load_error:
@@ -129,6 +129,16 @@ def predict(feature_vector: dict) -> dict:
 
     X_imputed = _imputer.transform(X)
     X_scaled = _scaler.transform(X_imputed)
+
+    # The reference page for every SHAP baseline: all features at their
+    # training medians, i.e. the page the imputer would build from no data.
+    median_row = np.asarray(_imputer.statistics_, dtype=float).reshape(1, -1)
+
+    # Every model is explained, because the verdict is a vote over all six.
+    explanations, reference = explain_all(
+        _models, FEATURES, X_imputed, X_scaled, feature_vector, median_row,
+        _scaler, keywords or [], SCALED_MODELS,
+    )
 
     per_model = []
 
@@ -147,6 +157,9 @@ def predict(feature_vector: dict) -> dict:
             "prediction": label,
             "phishing_probability": round(phishing_prob, 4),
             "confidence": round(max(phishing_prob, legit_prob) * 100, 2),
+            "explanation": explanations.get(
+                name, {"available": False, "error": "model was not explained"}
+            ),
         })
 
     phishing_votes = sum(r["prediction"] == "PHISHING" for r in per_model)
@@ -163,14 +176,27 @@ def predict(feature_vector: dict) -> dict:
 
     avg_phishing_prob = float(np.mean([r["phishing_probability"] for r in per_model]))
 
-    explanation = {"available": False, "error": f"{BEST_MODEL} model not found"}
-    if BEST_MODEL in _models:
-        explanation = explain(
-            _models[BEST_MODEL], BEST_MODEL, FEATURES, X_imputed, feature_vector
-        )
+    # The explanation of the decision, not of one model: the mean SHAP
+    # contribution across the models that voted with the verdict.
+    decision_explanation = consensus(
+        explanations, per_model, verdict, len(per_model)
+    )
 
     return {
-        "explanation": explanation,
+        # Kept for the old popup shape: the Random Forest's own explanation.
+        "explanation": explanations.get(
+            BEST_MODEL, {"available": False, "error": f"{BEST_MODEL} model not found"}
+        ),
+        "explanations": explanations,
+        "decision_explanation": decision_explanation,
+        "shap_reference": {
+            "description": (
+                "SHAP values are in probability points for the phishing class, "
+                "relative to a reference page whose features are all at their "
+                "training medians."
+            ),
+            "typical_values": {k: round(v, 2) for k, v in reference.items()},
+        },
         "available": True,
         "verdict": verdict,
         "phishing_votes": phishing_votes,

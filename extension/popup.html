@@ -13,20 +13,36 @@
     <style>
 
         body {
-            width: 350px;
+            width: 400px;
             margin: 0;
-            padding: 20px;
+            padding: 18px;
             box-sizing: border-box;
             font-family: Arial, sans-serif;
+            font-size: 13px;
+            color: #202124;
         }
 
         h2 {
             margin-top: 0;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
+            font-size: 18px;
+        }
+
+        h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
+        }
+
+        h4 {
+            margin: 0 0 6px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #5f6368;
         }
 
         .section {
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
 
         .label {
@@ -38,14 +54,14 @@
         }
 
         .features {
-            margin-top: 15px;
+            margin-top: 14px;
             padding: 12px;
             background: #f2f2f2;
             border-radius: 8px;
         }
 
         .feature {
-            margin: 8px 0;
+            margin: 6px 0;
         }
 
         #keywords {
@@ -55,7 +71,7 @@
         #verdict-box {
             padding: 14px;
             border-radius: 8px;
-            margin-bottom: 15px;
+            margin-bottom: 14px;
             text-align: center;
             background: #e8eaed;
         }
@@ -77,72 +93,150 @@
 
         #verdict-detail {
             margin-top: 6px;
+            font-size: 12px;
+        }
+
+        /* ---------- explanation ---------- */
+
+        #explanation-summary {
+            margin: 0 0 10px;
             font-size: 13px;
+            line-height: 1.45;
         }
 
-        #model-results {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12px;
-        }
-
-        #model-results td {
-            padding: 3px 0;
-        }
-
-        #model-results td:last-child {
-            text-align: right;
-        }
-
-        .reason {
-            margin: 8px 0;
-            font-size: 12px;
-        }
-
-        .reason-head {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .reason-value {
+        #explanation-note {
+            margin: 10px 0 0;
+            font-size: 11px;
+            line-height: 1.4;
             color: #5f6368;
+        }
+
+        .factor-group {
+            margin-bottom: 12px;
+        }
+
+        .factor-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .factor {
+            padding: 7px 0;
+            border-top: 1px solid #e3e3e3;
+        }
+
+        .factor-list.compact .factor {
+            padding: 5px 0;
+        }
+
+        .factor-text {
+            line-height: 1.4;
+        }
+
+        .factor-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 3px;
+        }
+
+        .chip {
+            display: inline-block;
+            padding: 1px 7px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
             white-space: nowrap;
         }
 
-        .reason-bar-track {
-            height: 6px;
-            margin-top: 3px;
+        .chip.phishing {
+            background: #fce8e6;
+            color: #a50e0e;
+        }
+
+        .chip.legitimate {
+            background: #e6f4ea;
+            color: #0d652d;
+        }
+
+        .agreement {
+            font-size: 11px;
+            color: #5f6368;
+        }
+
+        .bar-track {
+            height: 5px;
+            margin-top: 4px;
             background: #e0e0e0;
             border-radius: 3px;
             overflow: hidden;
         }
 
-        .reason-bar {
+        .bar {
             height: 100%;
             border-radius: 3px;
         }
 
-        .reason-bar.phishing {
+        .bar.phishing {
             background: #d93025;
         }
 
-        .reason-bar.legitimate {
+        .bar.legitimate {
             background: #188038;
         }
 
-        .reason-direction.phishing {
+        .empty {
+            margin: 0;
+            font-size: 12px;
+            color: #5f6368;
+        }
+
+        /* ---------- per-model cards ---------- */
+
+        .model-card {
+            padding: 9px 0;
+            border-top: 1px solid #e3e3e3;
+        }
+
+        .model-card:first-child {
+            border-top: none;
+        }
+
+        .model-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .model-name {
+            font-weight: bold;
+        }
+
+        .model-verdict.phishing {
             color: #a50e0e;
         }
 
-        .reason-direction.legitimate {
+        .model-verdict.legitimate {
             color: #0d652d;
         }
 
-        #explanation-note {
+        .model-why {
+            margin: 4px 0 0;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #3c4043;
+        }
+
+        details {
+            margin-top: 5px;
+        }
+
+        summary {
+            cursor: pointer;
             font-size: 11px;
-            color: #5f6368;
-            margin: 0 0 6px;
+            color: #1a73e8;
         }
 
     </style>
@@ -152,8 +246,7 @@
 
 <body>
 
-    <h2>🛡️ AI Phishing Detection</h2>
-
+    <h2>AI Phishing Detection</h2>
 
     <p>
         <strong>Backend:</strong>
@@ -161,22 +254,37 @@
     </p>
 
 
-    <!-- MODEL VERDICT -->
+    <!-- VERDICT -->
 
     <div id="verdict-box">
-        <div id="verdict">⏳ Analyzing...</div>
+        <div id="verdict">Analyzing...</div>
         <div id="verdict-detail"></div>
     </div>
 
-    <div class="features">
-        <h3>Why this verdict?</h3>
-        <p id="explanation-note">Waiting for analysis...</p>
-        <div id="explanation-list"></div>
-    </div>
+
+    <!-- WHY THIS VERDICT -->
 
     <div class="features">
-        <h3>Model Predictions</h3>
-        <table id="model-results"></table>
+
+        <h3>Why this verdict?</h3>
+
+        <p id="explanation-summary">Waiting for analysis...</p>
+
+        <div id="explanation-groups"></div>
+
+        <p id="explanation-note"></p>
+
+    </div>
+
+
+    <!-- PER MODEL -->
+
+    <div class="features">
+
+        <h3>Each model's own reasons</h3>
+
+        <div id="model-results"></div>
+
     </div>
 
 
@@ -304,34 +412,34 @@
         </div>
 
     </div>
-    
+
     <!-- SSL FEATURES -->
 
-<div class="features">
+    <div class="features">
 
-    <h3>SSL / Security Features</h3>
+        <h3>SSL / Security Features</h3>
 
-    <div class="feature">
-        <span class="label">HTTPS Enabled:</span>
-        <span id="https-enabled">-</span>
+        <div class="feature">
+            <span class="label">HTTPS Enabled:</span>
+            <span id="https-enabled">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Certificate Valid:</span>
+            <span id="certificate-valid">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Certificate Expiry:</span>
+            <span id="certificate-expiry">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Certificate Issuer:</span>
+            <span id="certificate-issuer">-</span>
+        </div>
+
     </div>
-
-    <div class="feature">
-        <span class="label">Certificate Valid:</span>
-        <span id="certificate-valid">-</span>
-    </div>
-
-    <div class="feature">
-        <span class="label">Certificate Expiry:</span>
-        <span id="certificate-expiry">-</span>
-    </div>
-
-    <div class="feature">
-        <span class="label">Certificate Issuer:</span>
-        <span id="certificate-issuer">-</span>
-    </div>
-
-</div>
 
     <script src="popup.js"></script>
 

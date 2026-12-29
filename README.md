@@ -16,8 +16,10 @@ Amritapuri Campus. Guide: **Dr. Remya S**.
   exactly as in training, looks up DNS / RDAP / TLS for the host, and runs six classifiers.
 - The six models vote. The toolbar badge turns red (`!`) for phishing, green (`OK`) for
   legitimate, `?` when the vote ties.
-- The popup shows the verdict, the vote count, a per-model table, the extracted features, and a
-  "Why this verdict?" panel with the top SHAP contributions from the Random Forest.
+- The popup shows the verdict, the vote count, the extracted features, and a "Why this verdict?"
+  panel. The panel states, in plain language, which features pushed the decision towards phishing
+  and which pulled it back, how many of the models agree on each, and then each model's own
+  reasons with its SHAP values.
 
 The verdict is a model output, not a guarantee that a site is safe.
 
@@ -30,7 +32,7 @@ content.js  --PAGE_DATA-->  background.js (service worker)  --POST /analyze-->  
                                                                                   |
                                                     feature_extraction/ (url, domain, ssl)
                                                     model/predictor.py  (6 models, vote)
-                                                    xai/shap_explainer.py (TreeExplainer, RF)
+                                                    xai/shap_explainer.py (SHAP, all 6 models)
                                                                                   |
 popup.js  <--chrome.storage.session, keyed by tab--  background.js  <---- JSON ----+
 ```
@@ -156,12 +158,52 @@ retraining, and they are exactly what `training/03_train_models.ipynb` writes.
 The model's URL features are recomputed server-side from `url`, so the values the extension sends
 in `url_features` are for display only.
 
-The response carries the extracted `domain_features` and `ssl_features`, plus a `prediction`
-object: `verdict`, `phishing_votes`, `legitimate_votes`, `total_models`,
-`phishing_probability` (mean across models), `models` (per-model prediction and confidence),
-`features_used` (the exact 16 values given to the models), and `explanation` (SHAP base value,
-predicted probability, and ranked contributions). If the model files cannot be loaded,
+The response carries the extracted `domain_features` and `ssl_features`, `model_url_features`
+(the URL features the models were actually served, including which suspicious words matched),
+plus a `prediction` object: `verdict`, `phishing_votes`, `legitimate_votes`, `total_models`,
+`phishing_probability` (mean across models), `models`, `features_used` (the exact 16 values given
+to the models), `explanations`, and `decision_explanation`. If the model files cannot be loaded,
 `prediction.available` is `false` and `prediction.error` says why.
+
+Each entry in `models` carries its own `explanation`:
+
+| Field | Meaning |
+| --- | --- |
+| `available` | `false` with an `error` when SHAP could not be computed for this model |
+| `method` | `TreeSHAP (exact)` for the Random Forest and Decision Tree, `KernelSHAP (approximate, 512 coalitions, seed 0)` for the other four |
+| `base_phishing_probability` | the model's phishing probability at the reference page |
+| `predicted_phishing_probability` | the model's phishing probability for this page |
+| `additivity_error` | `base + sum(contributions) - prediction`; zero means the explanation adds up |
+| `all_features` | every feature with `points` (percentage points of phishing probability), `direction`, `fact` and `sentence` |
+| `top_features`, `towards_phishing`, `towards_legitimate` | the same list filtered to contributions of at least one point |
+
+SHAP values are in probability points for the phishing class (label 0), measured against a
+reference page whose 16 features are all at their training medians. That reference is why the
+per-model baselines differ: each model scores the same reference page differently.
+
+`decision_explanation` explains the verdict rather than one model, because the verdict is a vote:
+`based_on_models` lists the models that voted with it, and each feature carries the mean of their
+contributions (`points`), the number that agree on its direction (`models_agreeing`), and a
+plain-language `fact`. `summary` is a sentence built from the strongest of them;
+`pushes_towards_phishing` and `pushes_towards_legitimate` split them by direction;
+`negligible_features` and `unused_features` list what moved the prediction by less than a point
+and what did not move it at all.
+
+Example contribution:
+
+```json
+{
+  "feature": "url_length",
+  "label": "URL length",
+  "value": "81",
+  "missing": false,
+  "shap_value": 0.198,
+  "points": 19.8,
+  "direction": "phishing",
+  "fact": "The URL is 81 characters long (a typical URL in the training data is 28 characters)",
+  "sentence": "The URL is 81 characters long (a typical URL in the training data is 28 characters), which pushed Random Forest strongly towards phishing (+19.8 points)."
+}
+```
 
 ---
 
@@ -181,6 +223,10 @@ the project rather than a footnote:
   (`www.google.com` instead of `google.com`).
 - **Five of the sixteen features are constant** in the training data and contribute nothing, so
   the models effectively use eleven.
+- **Only the two tree models are explained exactly.** KernelSHAP approximates the other four
+  against a single reference page. The RBF SVM's probabilities are saturated, so its
+  contributions are near zero however the page changes; the panel shows that rather than
+  inventing reasons.
 
 ---
 
@@ -191,14 +237,29 @@ backend/
   main.py                     FastAPI app, POST /analyze
   feature_extraction/         url_features.py, domain_features.py (DNS/RDAP), ssl_features.py
   model/                      predictor.py + trained_models.pkl, imputer.pkl, scaler.pkl
-  xai/shap_explainer.py       TreeExplainer on the Random Forest
+  xai/shap_explainer.py       SHAP for all six models plus the plain-language wording
 extension/                    manifest.json, background.js, content.js, popup.html/js
 training/                     the five Colab notebooks that build the dataset, train the
                               models and run the live tests
 training/README.md            what each stage takes in and writes out
 report/                       LaTeX source of the project report and its figures
-test_pages/                   a local page for trying the extension out
+test_pages/                   a local page for trying the extension out, plus a local
+                              imitation phishing page (collects nothing)
+tools/                        serve_test_pages.py, e2e_extension.py, verify_explanations.py
 ```
+
+### Checking the explanations
+
+```bash
+python3 tools/serve_test_pages.py 8099          # serves test_pages/, phishing sample at a
+                                                # phishing-looking URL
+python3 tools/e2e_extension.py                  # loads the extension in Chromium, opens a
+                                                # real page and the sample, screenshots the popup
+python3 tools/verify_explanations.py URL ...    # deletion test: does removing a top feature
+                                                # move the prediction the way SHAP claims?
+```
+
+`verify_explanations.py` also reports the additivity error, which is zero for every model.
 
 ---
 

@@ -44,7 +44,10 @@ def analyze_website(data: WebsiteData):
         ssl_features,
     )
 
-    prediction = predict(feature_vector)
+    prediction = predict(
+        feature_vector,
+        keywords=model_url_features.get("suspicious_keywords", []),
+    )
 
     return {
         "status": "success",
@@ -54,6 +57,9 @@ def analyze_website(data: WebsiteData):
 
         "url_features": data.url_features,
         "html_features": data.html_features,
+
+        # The URL features the models were actually served, recomputed here.
+        "model_url_features": model_url_features,
 
         "domain_features": domain_features,
         "ssl_features": ssl_features,
