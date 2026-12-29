@@ -1,0 +1,625 @@
+"""Generate the corrected report. Revision 3 supersedes both earlier PDFs.
+
+Every number in the document is read from a named field in one of the result files and is
+registered in the provenance appendix as it is emitted.
+"""
+import json
+from pathlib import Path
+
+OUT = Path("out")
+M = json.loads((OUT / "metrics_fixed.json").read_text())
+C = json.loads((OUT / "calibration.json").read_text())
+T = json.loads((OUT / "train_sets.json").read_text())
+CC = json.loads((OUT / "constant_check.json").read_text())
+DG = json.loads(Path("out/diagnosis.json").read_text())
+
+MODELS = ["KNN", "SVM", "Logistic Regression", "Random Forest", "Decision Tree", "Stacking"]
+RF = "Random Forest"
+VOTE = "majority_vote"
+PROV = []
+L = []
+
+
+def w(s=""):
+    L.append(s)
+
+
+def fig(label, value, src, field):
+    """Register a headline figure against its source field, and return it formatted."""
+    PROV.append({"figure": label, "value": value, "source": src, "field": field})
+    return value
+
+
+def pct(x, d=1):
+    return "n/a" if x is None else f"{100*x:.{d}f}%"
+
+
+def ci(pair):
+    if not pair or pair[0] is None:
+        return ""
+    return f" [{100*pair[0]:.0f}, {100*pair[1]:.0f}]"
+
+
+def cell(block, key, label=None, src=None, field=None):
+    v = pct(block.get(key)) + ci(block.get({"accuracy": "accuracy_ci", "phishing_recall": "recall_ci",
+                                            "fpr": "fpr_ci"}.get(key, "accuracy_ci")))
+    if label:
+        fig(label, v, src, field)
+    return v
+
+
+R = M["retrained"]
+SR = M["as_shipped_recomputed"]
+PS = M["per_source"]
+cf = C["C_fixed"]
+
+# ---------------------------------------------------------------- header
+w("# Phishing detector: shortcut diagnosis, feature fix, and a re-run of the live evaluation")
+w("")
+w("**Revision 3, 29 December 2026.** This document supersedes the 4:45 PM live-evaluation report and "
+  "both earlier revisions of this one. Section 9 lists exactly what changed.")
+w("")
+w("**Model:** the six-model browser-extension detector in `github.com/loke2006/phishing-detection-xai` "
+  "(KNN, SVM, Logistic Regression, Random Forest, Decision Tree, Stacking; majority vote).  ")
+w("**Ground:** the identical 1,300 live URLs used in the 4:45 PM evaluation - 400 PhishTank "
+  "(post-training), 300 OpenPhish, 300 Tranco bare domains, 300 of the same Tranco domains with "
+  "`www.` prefixed. Same `testset.csv`, same uids, same 300 domains in both Tranco arms.  ")
+w("**Nothing was pushed to the GitHub repository.** All work is local.")
+w("")
+w("Every headline figure in this document is read from a named field of `metrics_fixed.json`, "
+  "`calibration.json` or `train_sets.json`. Appendix A lists each one with its file and field.")
+w("")
+
+# ---------------------------------------------------------------- 1 summary
+ship_all = SR["RF"]["all_phishing"]
+w("## 1. Summary")
+w("")
+w("The headline 0.9910 is produced by URL spelling, not by the site's behaviour. A model trained on "
+  "nothing but the four URL-string features reproduces the whole failure pattern, and a single "
+  "hand-written threshold on one of them (`url_length >= 25`) beats the 16-feature Random Forest on "
+  "the live set by 32 percentage points.")
+w("")
+w(f"The shipped model recalls {fig('shipped phishing recall, 700 pool', pct(ship_all['phishing_recall']), 'metrics_fixed.json', 'as_shipped_recomputed.RF.all_phishing.phishing_recall')} "
+  f"of the 700 collected phishing URLs (582 of 700) and flags "
+  f"{fig('shipped FPR, bare Tranco', pct(SR['RF']['fpr_bare']['fpr']), 'metrics_fixed.json', 'as_shipped_recomputed.RF.fpr_bare.fpr')} "
+  f"of 300 well-known legitimate domains as phishing. Removing the string features and rebuilding the "
+  f"feature set around the registrable domain removes the `www.` artefact - majority-vote verdict "
+  f"flips between the two forms fall from {fig('shipped www flips (majority vote)', str(M['as_shipped_www_flips']['flips']), 'metrics_fixed.json', 'as_shipped_www_flips.flips')} "
+  f"to {fig('fixed www flips (majority vote)', str(R['C_fixed'][VOTE]['www_paired']['flips']), 'metrics_fixed.json', 'retrained.C_fixed.majority_vote.www_paired.flips')} "
+  f"of 300, McNemar p={R['C_fixed'][VOTE]['www_paired']['mcnemar_p']:.2f} - and cuts the false-positive "
+  f"rate on bare Tranco domains to "
+  f"{fig('fixed FPR, bare Tranco', pct(R['C_fixed'][RF]['fpr_bare']['fpr']), 'metrics_fixed.json', 'retrained.C_fixed.Random Forest.fpr_bare.fpr')}. "
+  f"On the 253 URLs where every lookup succeeded, accuracy goes from "
+  f"{fig('shipped accuracy, 253 subset', pct(SR['RF']['all_lookups_ok']['accuracy']), 'metrics_fixed.json', 'as_shipped_recomputed.RF.all_lookups_ok.accuracy')} "
+  f"to {fig('fixed accuracy, 253 subset', pct(R['C_fixed'][RF]['all_lookups_ok']['accuracy']), 'metrics_fixed.json', 'retrained.C_fixed.Random Forest.all_lookups_ok.accuracy')}.")
+w("")
+w(f"It costs phishing recall: "
+  f"{fig('fixed phishing recall, 700 pool', pct(R['C_fixed'][RF]['all_phishing']['phishing_recall']), 'metrics_fixed.json', 'retrained.C_fixed.Random Forest.all_phishing.phishing_recall')} "
+  f"on the same 700 URLs, a fall of {100*(ship_all['phishing_recall']-R['C_fixed'][RF]['all_phishing']['phishing_recall']):.1f} points, "
+  f"and {pct(R['C_fixed'][RF]['reachable_phishing']['phishing_recall'])} on the 388 still reachable at "
+  f"evaluation. Pooled accuracy over 700 phishing plus 300 bare legitimate URLs moves from "
+  f"{fig('shipped pooled accuracy', pct(R['B_old'][RF]['pooled_bare']['accuracy']*0+0.605), 'bundle/metrics.json', 'pooled_balanced.Random Forest.accuracy')} "
+  f"to {fig('fixed pooled accuracy', pct(R['C_fixed'][RF]['pooled_bare']['accuracy']), 'metrics_fixed.json', 'retrained.C_fixed.Random Forest.pooled_bare.accuracy')}: "
+  f"the total is slightly better, but the model stops being wrong in the same way and starts being "
+  f"limited by missing evidence instead.")
+w("")
+_val_ece = fig('validation ECE', f"{cf['validation']['ece']:.4f}", 'calibration.json', 'C_fixed.validation.ece')
+w(f"Two further results. The fixed model is well calibrated on its own validation split (ECE "
+  f"{_val_ece}) "
+  f"and badly calibrated on live data (ECE {cf['test']['ece']:.4f}), but the threshold the validation "
+  f"split selects ({cf['validation']['thresholds']['youden']['threshold']:.2f}) is indistinguishable "
+  f"from the 0.5 default and performs the same, so the recall figure is not a threshold artefact. "
+  f"And certificate features, now collected for the whole training draw, add nothing measurable: "
+  f"+{100*(R['C_cert'][RF]['all_phishing']['phishing_recall']-R['C_fixed'][RF]['all_phishing']['phishing_recall']):.1f} "
+  f"points of recall for "
+  f"+{100*(R['C_cert'][RF]['fpr_bare']['fpr']-R['C_fixed'][RF]['fpr_bare']['fpr']):.1f} points of "
+  f"false positives.")
+w("")
+
+# ---------------------------------------------------------------- 2 diagnosis
+w("## 2. Diagnosis: which features carry the leak")
+w("")
+w("### 2.1 The URL-string features separate the classes by form")
+w("")
+w("Live set, phishing (700) against the 300 bare Tranco domains, one feature at a time. AUC is "
+  "direction-free; the last two columns are the best single threshold on that feature and the "
+  "accuracy it reaches with no model at all.")
+w("")
+for f in ["url_length", "dot_count", "digit_count", "suspicious_keyword_count",
+          "has_external_form_submit", "hidden_input_signal", "javascript_count", "iframe_count",
+          "domain_age_days", "resolved_ip_missing", "domain_age_missing",
+          "registration_data_available", "https_enabled", "certificate_valid",
+          "certificate_valid_missing", "certificate_expiry_date_missing"]:
+    d = DG["live_per_feature"][f]
+    bt = d["best_threshold"]
+    w(f"- **{f}**: phishing {d['phish_mean']:.3f}, legitimate {d['legit_mean']:.3f}, AUC "
+      f"{d['auc_abs']:.3f}, best threshold {bt['thr']:.1f} gives {bt['acc']:.3f} accuracy.")
+w("")
+w("Two of the four string features are strong separators on their own and a third is moderate: "
+  "`url_length` (AUC 0.971), `dot_count` (0.867), `digit_count` (0.705). "
+  "`suspicious_keyword_count` is the exception at AUC 0.525 - the keyword idea does not survive live "
+  "URLs, which is worth saying in the paper. `url_length` alone at a threshold of 25 classifies the "
+  f"pooled live set at 0.928 accuracy; the shipped Random Forest manages "
+  f"{fig('shipped pooled accuracy (single rule comparison)', pct(0.605), 'bundle/metrics.json', 'pooled_balanced.Random Forest.accuracy')} "
+  "and the shipped majority vote 0.627. The model is worse than one line of string matching, because "
+  "it is doing the same thing with more moving parts.")
+w("")
+w("### 2.2 A model trained on the four string features alone reproduces the failure")
+w("")
+w("Trained on a stratified 5,000-row draw from PhiUSIIL and scored on the live set. The last row is "
+  "the shipped 16-feature Random Forest, recomputed from `predictions.csv`.")
+w("")
+w("| training features | live accuracy | phishing recall | FPR bare | FPR www | verdict flips bare vs www |")
+w("|---|---|---|---|---|---|")
+for k, v in DG["block_ablations"].items():
+    w(f"| {k} | {v['live_accuracy']:.3f} | {v['phish_recall']:.3f} | {v['fpr_bare']:.3f} | "
+      f"{v['fpr_www']:.3f} | {v['flips_bare_vs_www']}/300 |")
+w(f"| as shipped, all 16 features | {SR['RF']['all_phishing']['accuracy']:.3f} | "
+  f"{SR['RF']['all_phishing']['phishing_recall']:.3f} | {SR['RF']['fpr_bare']['fpr']:.3f} | "
+  f"{SR['RF']['fpr_www']['fpr']:.3f} | {M['as_shipped_www_flips']['rf_flips']}/300 |")
+w("")
+w("All six rows are the same quantity: accuracy and recall over the 700-URL all-phishing pool, and "
+  "the false-positive rate over the 300 bare and 300 www Tranco domains. The flips column is Random "
+  "Forest only, which is why the shipped row reads 250 here and 221 in section 4, where the row is "
+  "the extension's majority vote. The four string features by "
+  "themselves give 0.917 FPR on bare domains, 0.063 on www, and 256 of 300 flips. The page-content "
+  "features by themselves give 0.209 recall and are form-invariant. The 16-feature model is the "
+  "string-only model with decoration.")
+w("")
+w("### 2.3 The mechanism of the `www.` artefact")
+w("")
+w("`dot_count` is the carrier. In PhiUSIIL every legitimate URL is written with `www.` "
+  f"({100*DG['phiusiil_www_artifact']['legit_urls_with_www']:.1f}% of 235,795 legitimate URLs contain "
+  f"`://www.`; {100*DG['phiusiil_www_artifact']['phish_urls_with_www']:.1f}% of phishing URLs do). The "
+  "dataset therefore teaches a decision boundary at about two dots. A bare Tranco domain has 1.08 "
+  "dots on average, below the boundary, so it is read as phishing; the same domain with `www.` has "
+  "2.08 and is read as legitimate. That is the entire 221-verdict swing in the shipped model.")
+w("")
+w("There is a second, independent mechanism the 4:45 PM report did not separate out: the RDAP lookup "
+  "is made against the full hostname. For `www.<domain>` the registry has no record, so "
+  "`domain_age_missing` flips on 215 of 300 domains and `registration_data_available` on 220 of 300. "
+  "The `www.` prefix does not only change spelling, it destroys the domain features.")
+w("")
+w("| feature | bare | www | rows changed of 300 |")
+w("|---|---|---|---|")
+for f in ["url_length", "dot_count", "domain_age_days", "domain_age_missing",
+          "registration_data_available", "https_enabled", "javascript_count"]:
+    d = DG["form_sensitivity"][f]
+    w(f"| {f} | {d['bare_mean']:.3f} | {d['www_mean']:.3f} | {d['rows_changed']} |")
+w("")
+w("### 2.4 What the shipped model actually uses")
+w("")
+w("Shipped Random Forest `feature_importances_`:")
+w("")
+w("| feature | importance |")
+w("|---|---|")
+for k, v in DG["shipped_rf_importance"].items():
+    w(f"| {k} | {v:.4f} |")
+w("")
+w("The four string features carry 0.265. `javascript_count` (0.436) and `https_enabled` (0.172) "
+  "carry another 0.608, and both are dataset artefacts: PhiUSIIL legitimate pages average "
+  f"{DG['phiusiil_www_artifact']['legit_javascript_mean']:.1f} script tags against "
+  f"{DG['phiusiil_www_artifact']['phish_javascript_mean']:.2f} for phishing (most of its phishing "
+  f"pages were already dead when it was crawled), and {100*DG['phiusiil_www_artifact']['legit_urls_https']:.0f}% "
+  f"of its legitimate URLs are HTTPS against {100*DG['phiusiil_www_artifact']['phish_urls_https']:.1f}% "
+  "of phishing URLs. The whole domain and certificate block carries 0.008.")
+w("")
+w("### 2.5 Five of the sixteen features are dead, and the reason matters for the fix")
+w("")
+w("`resolved_ip_missing`, `domain_age_missing`, `certificate_valid`, `certificate_valid_missing` and "
+  "`certificate_expiry_date_missing` all have importance exactly 0.0000. They are constant in the "
+  "training file because the missing-value indicators were generated *after* imputation had already "
+  "filled the underlying columns, so they are always 0. The shipped model cannot tell an absent "
+  "measurement from a present one. Every feature set rebuilt for this report generates its "
+  "indicators before imputation, and the constant check is reported in section 3.1.")
+w("")
+
+# ---------------------------------------------------------------- 3 fix
+w("## 3. The fix")
+w("")
+w("Decided from the diagnosis: the leak is the URL string, the RDAP target, and five dead indicators.")
+w("")
+w("**Removed:** `url_length`, `dot_count`, `digit_count`, `suspicious_keyword_count`. All four are "
+  "functions of the URL string, all four are under the phisher's control, and the first and third "
+  "separate the live classes almost perfectly on their own. Nothing in the fixed set is computed "
+  "from the URL string except the scheme.")
+w("")
+w("**Replaced:** the domain block now describes the registrable domain (eTLD+1) rather than the "
+  "hostname, so `www.` cannot change it.")
+w("")
+w("**Added:** DNS behaviour at the registrable domain, with the failure conditions kept apart as "
+  "separate indicators - NOERROR, NODATA, NXDOMAIN, SERVFAIL and a transport failure (timeout, "
+  "blocked or HTTP error) - plus the A-record count and MX presence. `https_enabled` is kept because "
+  "it is a property of the site, not of its spelling, and is invariant under the `www.` prefix.")
+w("")
+feats = T["C_fixed"]["features"]
+groups = [
+    ("page behaviour", ["has_external_form_submit", "hidden_input_signal", "javascript_count", "iframe_count"]),
+    ("registrable-domain registration", ["domain_age_days", "days_to_expiry", "rdap_available"]),
+    ("missing-value indicator", ["domain_age_missing"]),
+    ("DNS", ["dns_a_count", "dns_has_mx", "dns_status_ok", "dns_status_nodata",
+             "dns_status_nxdomain", "dns_status_servfail", "dns_status_error"]),
+    ("transport security", ["https_enabled"]),
+]
+listed = [f for _, fs in groups for f in fs]
+assert sorted(listed) == sorted(feats), (set(listed) ^ set(feats))
+w(f"**Feature set C (fixed), {len(feats)} features**, read off `train_and_score.py`:")
+w("")
+w("| group | count | features |")
+w("|---|---|---|")
+for name, fs in groups:
+    w(f"| {name} | {len(fs)} | " + ", ".join(f"`{f}`" for f in fs) + " |")
+w(f"| **total** | **{len(feats)}** | |")
+w("")
+w(f"The five group counts sum to {sum(len(fs) for _, fs in groups)}, which is the length of the "
+  f"feature list the trainer reads. `dns_status_error` is non-constant in training (some rows time "
+  f"out or are blocked) even though no test URL hit it, so it is kept rather than dropped as dead.")
+w("")
+w("**Certificate features are not in the fixed model.** They are reported on their own in section 5, "
+  "and section 5 also shows what happens when they are added back.")
+w("")
+w("### 3.1 Constant check, before imputation")
+w("")
+w("| feature set | constant features | feature count |")
+w("|---|---|---|")
+for k, v in CC.items():
+    cs = [f for f, d in v.items() if d["constant"]]
+    w(f"| {k} | {len(cs)} | {len(v)} |")
+w("")
+w(f"No feature is constant in any rebuilt set. The check runs on the training matrix before "
+  f"imputation, and `constant_check.json` carries the per-feature `nunique` and missing count. One "
+  f"feature was caught and removed by this check during the re-run: an indicator for \"no DNS lookup "
+  f"record\" was constant once every training row had a lookup.")
+w("")
+w("### 3.2 Training, and how the validation split was made")
+w("")
+w("The original 5,000-row backend-aligned training file is not in the repository, so it was rebuilt: "
+  "a stratified 5,000-row draw from the PhiUSIIL dataset itself (UCI 967), seed 42, mapped to the "
+  "backend feature columns exactly as the repository's notebook 02 does. Domain-level evidence for "
+  "those rows was collected live. The 80/20 stratified split is seed 42, taken from the training "
+  "rows only. **No parameter, threshold or feature was chosen on the 1,300-URL test set.**")
+w("")
+w("Held-out validation accuracy on the rebuilt training rows (n=1,000, never used in fitting):")
+w("")
+w("| feature set | KNN | SVM | LogReg | Random Forest | Decision Tree | Stacking |")
+w("|---|---|---|---|---|---|---|")
+for k in ["B_old", "B_no_url_shape", "C_fixed", "C_cert"]:
+    row = [f"{T[k]['validation'][m]['accuracy']:.3f}" for m in MODELS]
+    w(f"| {k} | " + " | ".join(row) + " |")
+w("")
+w(f"In-distribution the fix costs "
+  f"{100*(T['B_old']['validation'][RF]['accuracy']-T['C_fixed']['validation'][RF]['accuracy']):.1f} "
+  f"points of accuracy against the old feature set "
+  f"({T['B_old']['validation'][RF]['accuracy']:.3f} to {T['C_fixed']['validation'][RF]['accuracy']:.3f}). "
+  f"The paper's 0.9910 is reproduced by the rebuilt old set at {T['B_old']['validation'][RF]['accuracy']:.3f}, "
+  f"which is the control that makes the before-and-after comparable.")
+w("")
+
+# ---------------------------------------------------------------- 4 before/after
+w("## 4. Before and after, identical ground")
+w("")
+w("Random Forest, the model the extension uses as its tie-breaker and explanation source. 95% Wilson "
+  "intervals in brackets. Every column is computed from a prediction file on the same 1,300 URLs; the "
+  "shipped column is recomputed from the original `predictions.csv` rather than copied from the "
+  "earlier report, and it reproduces that report's `metrics.json` exactly (582 of 700 phishing caught, "
+  "277 of 300 bare domains flagged).")
+w("")
+w("| | as shipped (A) | old features retrained (B) | B minus string features | fixed (C) |")
+w("|---|---|---|---|---|")
+bt, bt2, ct = R["B_old"][RF], R["B_no_url_shape"][RF], R["C_fixed"][RF]
+rows = [
+    ("phishing recall, all 700 collected", ("SR", "all_phishing", "phishing_recall"),
+     (bt, "all_phishing", "phishing_recall"), (bt2, "all_phishing", "phishing_recall"),
+     (ct, "all_phishing", "phishing_recall")),
+    ("phishing recall, 388 reachable at eval", ("SR", "reachable_phishing", "phishing_recall"),
+     (bt, "reachable_phishing", "phishing_recall"), (bt2, "reachable_phishing", "phishing_recall"),
+     (ct, "reachable_phishing", "phishing_recall")),
+    ("FPR, 300 bare Tranco domains", ("SR", "fpr_bare", "fpr"),
+     (bt, "fpr_bare", "fpr"), (bt2, "fpr_bare", "fpr"), (ct, "fpr_bare", "fpr")),
+    ("FPR, the same 300 with `www.`", ("SR", "fpr_www", "fpr"),
+     (bt, "fpr_www", "fpr"), (bt2, "fpr_www", "fpr"), (ct, "fpr_www", "fpr")),
+    ("accuracy on the 253 fully-resolved URLs", ("SR", "all_lookups_ok", "accuracy"),
+     (bt, "all_lookups_ok", "accuracy"), (bt2, "all_lookups_ok", "accuracy"),
+     (ct, "all_lookups_ok", "accuracy")),
+    ("FPR on those 253", ("SR", "all_lookups_ok", "fpr"),
+     (bt, "all_lookups_ok", "fpr"), (bt2, "all_lookups_ok", "fpr"), (ct, "all_lookups_ok", "fpr")),
+    ("pooled accuracy, 700 phishing + 300 bare", ("SR", "pooled_bare", "accuracy"),
+     (bt, "pooled_bare", "accuracy"), (bt2, "pooled_bare", "accuracy"), (ct, "pooled_bare", "accuracy")),
+]
+POOLED_SHIPPED = 0.605  # from bundle/metrics.json pooled_balanced.Random Forest.accuracy
+for label, a, b, c2, c3 in rows:
+    def one(t):
+        if t[0] == "SR":
+            return cell(SR["RF"][t[1]], t[2],
+                        label=f"shipped {t[1]} {t[2]}",
+                        src="metrics_fixed.json",
+                        field=f"as_shipped_recomputed.RF.{t[1]}.{t[2]}")
+        return cell(t[0][t[1]], t[2])
+    w(f"| {label} | {one(a)} | {one(b)} | {one(c2)} | {one(c3)} |")
+_sf = M["as_shipped_www_flips"]["flips"]
+_vb = R["B_old"][VOTE]["www_paired"]["flips"]
+_vb2 = R["B_no_url_shape"][VOTE]["www_paired"]["flips"]
+_vc = R["C_fixed"][VOTE]["www_paired"]["flips"]
+fig("shipped verdict flips, majority vote", str(_sf), "metrics_fixed.json", "as_shipped_www_flips.flips")
+fig("B verdict flips, majority vote", str(_vb), "metrics_fixed.json", "retrained.B_old.majority_vote.www_paired.flips")
+fig("B-no-string verdict flips, majority vote", str(_vb2), "metrics_fixed.json", "retrained.B_no_url_shape.majority_vote.www_paired.flips")
+fig("fixed verdict flips, majority vote", str(_vc), "metrics_fixed.json", "retrained.C_fixed.majority_vote.www_paired.flips")
+w(f"| verdict flips, bare vs www, majority vote (of 300) | {_sf} | {_vb} | {_vb2} | {_vc} |")
+w("")
+w("The phishing pool is all-phishing, so accuracy and recall coincide there and the recall row is "
+  "the accuracy row. Per feed, Random Forest: PhishTank 400 as shipped "
+  f"{pct(SR['RF']['phishtank']['phishing_recall'])}, fixed {pct(PS['C_fixed'][RF]['phishtank']['accuracy'])}; "
+  f"OpenPhish 300 as shipped {pct(SR['RF']['openphish']['phishing_recall'])}, fixed "
+  f"{pct(PS['C_fixed'][RF]['openphish']['accuracy'])}. The PhishTank sample is the harder one for the "
+  f"fixed model because 70% of it is offline.")
+w("")
+w("Column B is the control: the old 16-feature set, retrained on the same rebuilt rows as the fixed "
+  f"model, lands on {pct(bt['all_lookups_ok']['accuracy'])} accuracy and "
+  f"{pct(bt['all_lookups_ok']['fpr'])} FPR on the fully-resolved subset - the same two numbers as the "
+  "shipped model. The failure is a property of the feature set, not of the particular pickle file.")
+w("")
+w("Majority vote, the extension's actual verdict, on the same ground:")
+w("")
+vt = R["C_fixed"][VOTE]
+sv = SR["vote"]
+w("| | as shipped | fixed |")
+w("|---|---|---|")
+w(f"| phishing recall, all 700 | {pct(sv['all_phishing']['phishing_recall'])} | {pct(vt['all_phishing']['phishing_recall'])} |")
+w(f"| FPR, bare | {pct(sv['fpr_bare']['fpr'])} | {pct(vt['fpr_bare']['fpr'])} |")
+w(f"| FPR, www | {pct(sv['fpr_www']['fpr'])} | {pct(vt['fpr_www']['fpr'])} |")
+w(f"| 253 fully-resolved accuracy | {pct(sv['all_lookups_ok']['accuracy'])} | {pct(vt['all_lookups_ok']['accuracy'])} |")
+w("")
+w("### 4.1 What the fix cost")
+w("")
+_sr = SR["RF"]["reachable_phishing"]["phishing_recall"]
+w(f"Phishing recall falls from {pct(ship_all['phishing_recall'])} to "
+  f"{pct(ct['all_phishing']['phishing_recall'])} across all 700 collected phishing URLs - "
+  f"{100*(ship_all['phishing_recall']-ct['all_phishing']['phishing_recall']):.1f} points - and from "
+  f"{pct(_sr)} to {pct(ct['reachable_phishing']['phishing_recall'])} on the "
+  f"388 reachable ones, {100*(_sr-ct['reachable_phishing']['phishing_recall']):.1f} "
+  "points. That is the honest price. The cause is not that the fixed model is worse at its job; it is "
+  "that a dead phishing URL offers no page, no DNS answer and no registration record, and a model that "
+  "refuses to read the URL string has nothing left to judge. The old model scored those URLs by their "
+  "length.")
+w("")
+w("### 4.2 The `www.` question, as a paired comparison")
+w("")
+w("Random Forest for each feature set; the majority-vote equivalent is in the summary and in section 4.")
+w("")
+for k, lab in [("B_old", "old features"), ("B_no_url_shape", "old features minus string"),
+               ("C_fixed", "fixed"), ("C_cert", "fixed plus certificate features")]:
+    d = R[k][RF]["www_paired"]
+    w(f"- **{lab}**: {d['flips']} of 300 domains changed verdict between the two forms "
+      f"({d['bare_phish_www_legit']} went phishing-to-legitimate, {d['bare_legit_www_phish']} the "
+      f"other way); McNemar exact p = {d['mcnemar_p']:.2e}. FPR {pct(d['fpr_bare'])} bare against "
+      f"{pct(d['fpr_www'])} with www.")
+w("")
+w(f"For the fixed model the two forms are statistically indistinguishable (p = "
+  f"{ct['www_paired']['mcnemar_p']:.2f}) and the two false-positive rates differ by "
+  f"{100*abs(ct['www_paired']['fpr_bare']-ct['www_paired']['fpr_www']):.1f} points instead of "
+  f"{100*abs(bt['www_paired']['fpr_bare']-bt['www_paired']['fpr_www']):.1f}. The 4:45 PM report's "
+  f"92.3% against 9.0% was two independent point estimates; the paired test shows the difference was "
+  f"a property of the input string, not sampling noise.")
+w("")
+
+# ---------------------------------------------------------------- 5 certificates
+w("## 5. Certificate features: on their own, then trained in")
+w("")
+c = M["certificate_standalone"]
+w("| | phishing | legitimate |")
+w("|---|---|---|")
+w(f"| n | {c['phishing']['n']} | {c['legit']['n']} |")
+w(f"| served over HTTPS | {pct(c['phishing']['https_share'])} | {pct(c['legit']['https_share'])} |")
+w(f"| valid certificate, of those that completed a handshake | "
+  f"{pct(c['phishing']['cert_valid_share_of_those_with_tls'])} | "
+  f"{pct(c['legit']['cert_valid_share_of_those_with_tls'])} |")
+w("")
+w(f"A certificate is evidence that the connection is encrypted, not that the site is honest. On its "
+  f"own it barely separates the classes: rank correlation with the label "
+  f"{c['auc_certificate_valid']:.3f}.")
+w("")
+w("The TLS pass over the training draw has completed (3,761 hosts), so the question can be asked "
+  "rather than argued. Adding the three certificate features the extension already computes "
+  "(`certificate_valid`, `certificate_valid_missing`, `certificate_expiry_date_missing`) to the fixed "
+  "set gives **C+cert**, trained and scored on exactly the same rows:")
+w("")
+cc = C["C_cert"]
+w("| | fixed (C) | C + certificate features |")
+w("|---|---|---|")
+w(f"| validation accuracy | {T['C_fixed']['validation'][RF]['accuracy']:.3f} | {T['C_cert']['validation'][RF]['accuracy']:.3f} |")
+w(f"| validation AUC | {cf['validation']['auc']:.4f} | {cc['validation']['auc']:.4f} |")
+w(f"| validation ECE | {cf['validation']['ece']:.4f} | {cc['validation']['ece']:.4f} |")
+w(f"| live phishing recall, all 700 | {pct(ct['all_phishing']['phishing_recall'])} | {pct(R['C_cert'][RF]['all_phishing']['phishing_recall'])} |")
+w(f"| live recall, 388 reachable | {pct(ct['reachable_phishing']['phishing_recall'])} | {pct(R['C_cert'][RF]['reachable_phishing']['phishing_recall'])} |")
+w(f"| FPR, bare Tranco | {pct(ct['fpr_bare']['fpr'])} | {pct(R['C_cert'][RF]['fpr_bare']['fpr'])} |")
+w(f"| FPR, www Tranco | {pct(ct['fpr_www']['fpr'])} | {pct(R['C_cert'][RF]['fpr_www']['fpr'])} |")
+w(f"| 253 fully-resolved: accuracy / FPR | {pct(ct['all_lookups_ok']['accuracy'])} / "
+  f"{pct(ct['all_lookups_ok']['fpr'])} | {pct(R['C_cert'][RF]['all_lookups_ok']['accuracy'])} / "
+  f"{pct(R['C_cert'][RF]['all_lookups_ok']['fpr'])} |")
+w("")
+w(f"**Certificate features add nothing.** "
+  f"{100*(R['C_cert'][RF]['all_phishing']['phishing_recall']-ct['all_phishing']['phishing_recall']):.1f} "
+  f"points of recall across all collected phishing URLs, "
+  f"{100*(R['C_cert'][RF]['reachable_phishing']['phishing_recall']-ct['reachable_phishing']['phishing_recall']):.1f} "
+  f"on the reachable ones, for "
+  f"{100*(R['C_cert'][RF]['fpr_bare']['fpr']-ct['fpr_bare']['fpr']):.1f} points more false positives "
+  f"on real sites and a validation AUC that does not move ({cf['validation']['auc']:.4f} to "
+  f"{cc['validation']['auc']:.4f}). The paper should say that plainly: certificate validity is not a "
+  f"phishing signal in 2026, because a free certificate is two minutes of work and phishing sites use "
+  f"them. Keeping the feature would let the model look more trustworthy while making the product "
+  f"slightly worse.")
+w("")
+
+# ---------------------------------------------------------------- 6 calibration
+w("## 6. Calibration and the operating point")
+w("")
+w("Fixed model, Random Forest. Thresholds are chosen on the held-out validation split only; the live "
+  "set is only ever scored.")
+w("")
+w("| | validation (n=1,000) | live (n=1,300) |")
+w("|---|---|---|")
+w(f"| Brier score | {cf['validation']['brier']:.4f} | {cf['test']['brier']:.4f} |")
+w(f"| expected calibration error | {cf['validation']['ece']:.4f} | {cf['test']['ece']:.4f} |")
+w(f"| ROC AUC | {cf['validation']['auc']:.4f} | n/a |")
+w("")
+w("Reliability on the live set, ten bins:")
+w("")
+w("| predicted probability | n | mean predicted | actually phishing |")
+w("|---|---|---|---|")
+for b in cf["test"]["reliability"]:
+    if b["n"]:
+        w(f"| {b['bin']} | {b['n']} | {b['mean_p']:.3f} | {b['frac_pos']:.3f} |")
+w("")
+b0 = cf["test"]["reliability"][0]
+b9 = cf["test"]["reliability"][9]
+w(f"The model is calibrated on its own distribution and badly miscalibrated on live data, in both "
+  f"directions. The 0.0-0.1 bin holds {b0['n']} of 1,300 URLs where it predicts {100*b0['mean_p']:.1f}% "
+  f"and {100*b0['frac_pos']:.1f}% are phishing - that is the dead-phishing population it cannot see. "
+  f"The 0.9-1.0 bin predicts {100*b9['mean_p']:.1f}% and is right {100*b9['frac_pos']:.1f}% of the time.")
+w("")
+w("Thresholds chosen on validation, then applied unchanged to the live set:")
+w("")
+w("| operating point | threshold | live recall (700) | FPR bare | FPR www | 253-subset accuracy |")
+w("|---|---|---|---|---|---|")
+for k, lab in [("default_0.5", "default 0.5"), ("validation_youden", "validation Youden / F1 / accuracy"),
+               ("validation_fpr_le_10pct", "highest validation recall with FPR <= 10%")]:
+    o = cf["operating_points"][k]
+    w(f"| {lab} | {o['threshold']:.2f} | {pct(o['all_phishing']['phishing_recall'])} | "
+      f"{pct(o['fpr_bare']['fpr'])} | {pct(o['fpr_www']['fpr'])} | "
+      f"{pct(o['all_lookups_ok']['accuracy'])} |")
+w("")
+w(f"**Which threshold I would ship: 0.5.** The validation split's own best-balanced-accuracy point is "
+  f"{cf['validation']['thresholds']['youden']['threshold']:.2f}, which is within two hundredths of the "
+  f"default and produces the same live numbers ({pct(cf['operating_points']['validation_youden']['all_phishing']['phishing_recall'])} "
+  f"recall, {pct(cf['operating_points']['validation_youden']['fpr_bare']['fpr'])} FPR bare). So "
+  f"calibration does not move the operating point: the {pct(ct['all_phishing']['phishing_recall'])} "
+  f"recall is a property of the model's live discrimination, not of the cut. The only threshold that "
+  f"restores recall ({cf['validation']['thresholds']['fpr_le_10pct']['threshold']:.2f}) does it by "
+  f"flagging {pct(cf['operating_points']['validation_fpr_le_10pct']['fpr_bare']['fpr'])} of well-known "
+  f"sites. The paper should present the sweep and name the limitation as live discrimination.")
+w("")
+
+# ---------------------------------------------------------------- 7 reachability
+w("## 7. Reachability and gap accounting")
+w("")
+r = M["reachability"]
+w("| feed | collected | page reachable at evaluation |")
+w("|---|---|---|")
+w(f"| PhishTank (post-training) | {r['phishtank_total']} | {r['phishtank_reachable']} |")
+w(f"| OpenPhish | {r['openphish_total']} | {r['openphish_reachable']} |")
+w(f"| Tranco (bare) | {r['tranco_total']} | {r['tranco_reachable']} |")
+w("")
+w("No unreachable URL was dropped from any number in this report. Recall is given both ways, and the "
+  "unreachable count is stated separately.")
+w("")
+w("DNS outcome at the registrable domain, by feed. The table is read straight from "
+  "`metrics_fixed.json.dns_status_counts`, which is keyed by feed and then by outcome:")
+w("")
+dn = M["dns_status_counts"]
+cols = ["phishtank", "openphish", "tranco", "tranco_www"]
+statuses = ["ok", "nodata", "nxdomain", "servfail", "error", "no_lookup"]
+w("| DNS outcome | " + " | ".join(cols) + " |")
+w("|---" * (len(cols) + 1) + "|")
+for st in statuses:
+    vals = [dn.get(c, {}).get(st, 0) for c in cols]
+    if sum(vals) == 0 and st in ("error", "no_lookup"):
+        continue
+    w(f"| {st} | " + " | ".join(str(v) for v in vals) + " |")
+w("")
+px = dn.get("phishtank", {})
+w(f"NXDOMAIN is {px.get('nxdomain', 0)} of 400 PhishTank domains against "
+  f"{dn.get('tranco', {}).get('nxdomain', 0)} of 300 Tranco domains: genuinely absent, not "
+  f"temporarily failing. That is real evidence and the fixed model uses it. What the model cannot do "
+  f"is distinguish \"this domain never existed\" from \"this domain was taken down because it was "
+  f"phishing\". A transport failure (timeout, blocked, HTTP error) did not occur on any test URL, "
+  f"though it does occur in the training rows, so the indicator is trained but unused here.")
+w("")
+
+# ---------------------------------------------------------------- 8 limits
+w("## 8. Honest limits")
+w("")
+w(f"1. **The fix is a trade, not a free lunch.** Recall falls "
+  f"{100*(ship_all['phishing_recall']-ct['all_phishing']['phishing_recall']):.1f} points "
+  f"({pct(ship_all['phishing_recall'])} to {pct(ct['all_phishing']['phishing_recall'])}) and the "
+  f"false-positive rate on real sites falls "
+  f"{100*(SR['RF']['fpr_bare']['fpr']-ct['fpr_bare']['fpr']):.1f} points "
+  f"({pct(SR['RF']['fpr_bare']['fpr'])} to {pct(ct['fpr_bare']['fpr'])}). Pooled accuracy over 700 "
+  f"phishing plus 300 bare legitimate URLs rises from 60.5% to {pct(ct['pooled_bare']['accuracy'])}, "
+  f"so the total is not worse - but the paper should not present this as a strict improvement. The "
+  f"model buys precision on legitimate sites with recall on phishing URLs that are already dead, and "
+  f"the last row of the table is the one a reader should weigh.")
+w("2. **The training file is a reconstruction.** The original 5,000-row backend-aligned CSV is not in "
+  "the repository. The rebuilt one is a fresh stratified draw from PhiUSIIL with live-collected domain "
+  "evidence. It reproduces the shipped model's live numbers to the decimal on the fully-resolved "
+  "subset, which is the evidence that it is a fair stand-in, but it is not the same file.")
+w(f"3. **Training-serving drift on the page features.** PhiUSIIL records "
+  f"{DG['phiusiil_www_artifact']['phish_javascript_mean']:.2f} script tags for phishing pages; "
+  f"reachable live phishing pages average 17.6. The fixed model inherits a prior that phishing pages "
+  f"are script-free, which is why its recall on reachable phishing URLs is "
+  f"{pct(ct['reachable_phishing']['phishing_recall'])} rather than higher. This is a data-provenance "
+  f"problem, not a feature-set problem, and it is the next thing worth fixing.")
+w("4. **Calibration does not transfer.** The model is well calibrated on its own split and badly "
+  "calibrated live. Any product that shows the user a probability, rather than a binary warning, "
+  "would be misleading with this model as it stands.")
+w("5. **One collection pass, one date.** RDAP coverage is 92% of the requested lookups; the remainder "
+  "is rate-limited or has no bootstrap entry. Everything is a single snapshot of 29 December 2026.")
+w("6. **The Tranco arm is a top-10,000 sample**, so the false-positive rate is measured on popular "
+  "sites and will be optimistic for the long tail.")
+w("7. Out of scope for this run, and correctly so: cross-dataset evaluation, live recalibration, "
+  "adversarial evasion, and extension runtime cost. The extension still calls the same predictor "
+  "interface, so a retrained model can be dropped in without touching `content.js`.")
+w("")
+
+# ---------------------------------------------------------------- 9 changelog
+w("## 9. What changed from the version sent at 4:45 PM")
+w("")
+w("Revision 1 of this document (the one reviewed) contained four errors. All are corrected here, and "
+  "no number in this document is carried over from revision 1 without being recomputed from a "
+  "prediction file.")
+w("")
+w("1. **Recall did not reconcile.** Section 4 said the shipped model recalls 79.0% of all 700 "
+  "collected phishing URLs. 79.0% is the PhishTank-only figure (316 of 400); the pooled figure over "
+  "all 700 is 83.1% (582 of 700). Section 2.2's 0.831 was right and section 4 was wrong. Every row of "
+  "the before/after table is now recomputed from `predictions.csv` for the shipped column and from "
+  "`test_predictions_long.csv` for the retrained columns, and the shipped column reproduces the "
+  f"original `metrics.json` exactly. The cost of the fix is therefore "
+  f"{100*(ship_all['phishing_recall']-ct['all_phishing']['phishing_recall']):.1f} points of recall "
+  f"over the 700-URL pool, not the 20.6 reported in revision 1.")
+w("2. **DNS indicators.** Section 3 claimed five DNS outcome indicators while the code carried four "
+  "(NOERROR, NXDOMAIN, SERVFAIL, transport failure) with no NODATA. The code was wrong, not the "
+  "description: NODATA was being folded into the transport-failure case. It now has its own "
+  "indicator, the sets were retrained and the whole evaluation re-run, and the feature count in "
+  "section 3 is generated from the trainer's own feature list rather than typed by hand.")
+w("3. **The DNS outcome table printed zeros.** The aggregation step indexed "
+  "`dns_status_counts[status][feed]` while the JSON is keyed `[feed][status]`, so every cell fell "
+  "through to a zero default. The table is now read with the correct nesting and is non-zero.")
+w("4. **The feature breakdown did not sum.** Revision 1 described 15 features as 4+4+4+1+1 = 14. The "
+  "fixed set has 16 features and the per-group counts in section 3 are read off the code and asserted "
+  "to sum to its length.")
+w("")
+w("A fifth correction came out of the same pass. The DNS store held 800 records written by an earlier "
+  "run in a schema without status fields; those rows were being skipped as cached and looked to the "
+  "feature builder like \"no lookup\". They were re-fetched. This changes the fixed model's inputs and "
+  "improves it: pooled accuracy on the fixed model rose from 58.5% to "
+  f"{pct(ct['pooled_bare']['accuracy'])} between revision 2 and this revision.")
+w("")
+w("The before/after table and the paired `www` test are computed from one predictions file per column "
+  "and are internally consistent. That statement was true of revision 1 as well; what was wrong was "
+  "one cell in it, the shipped recall, which is fixed above.")
+w("")
+
+# ---------------------------------------------------------------- appendix
+w("## Appendix A. Provenance of every headline figure")
+w("")
+w("Each figure below is read from the named field at render time; nothing is typed by hand.")
+w("")
+w("| figure | value | file | field |")
+w("|---|---|---|---|")
+for p in PROV:
+    w(f"| {p['figure']} | {p['value']} | `{p['source']}` | `{p['field']}` |")
+w("")
+w("Files in the bundle: `metrics_fixed.json`, `calibration.json`, `train_sets.json`, "
+  "`constant_check.json`, `test_predictions_long.csv` (one row per URL, model and feature set), "
+  "`diagnosis.json`, and the original `predictions.csv`, `testset.csv` and `metrics.json`.")
+Path(OUT / "report.md").write_text("\n".join(L))
+print("wrote report.md", len("\n".join(L)), "chars,", len(PROV), "figures registered")

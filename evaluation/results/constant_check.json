@@ -1,0 +1,243 @@
+{
+ "B_old_features": {
+  "url_length": {
+   "nunique": 157,
+   "n_missing": 0,
+   "constant": false
+  },
+  "dot_count": {
+   "nunique": 12,
+   "n_missing": 0,
+   "constant": false
+  },
+  "digit_count": {
+   "nunique": 55,
+   "n_missing": 0,
+   "constant": false
+  },
+  "suspicious_keyword_count": {
+   "nunique": 3,
+   "n_missing": 0,
+   "constant": false
+  },
+  "has_external_form_submit": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "hidden_input_signal": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "javascript_count": {
+   "nunique": 104,
+   "n_missing": 0,
+   "constant": false
+  },
+  "iframe_count": {
+   "nunique": 40,
+   "n_missing": 0,
+   "constant": false
+  },
+  "domain_age_days_host": {
+   "nunique": 131,
+   "n_missing": 4796,
+   "constant": false
+  },
+  "rdap_available_host": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "https_enabled": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "domain_age_missing_host": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  }
+ },
+ "C_fixed_features": {
+  "has_external_form_submit": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "hidden_input_signal": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "javascript_count": {
+   "nunique": 104,
+   "n_missing": 0,
+   "constant": false
+  },
+  "iframe_count": {
+   "nunique": 40,
+   "n_missing": 0,
+   "constant": false
+  },
+  "domain_age_days": {
+   "nunique": 2247,
+   "n_missing": 1839,
+   "constant": false
+  },
+  "days_to_expiry": {
+   "nunique": 957,
+   "n_missing": 1871,
+   "constant": false
+  },
+  "rdap_available": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "dns_a_count": {
+   "nunique": 12,
+   "n_missing": 784,
+   "constant": false
+  },
+  "dns_has_mx": {
+   "nunique": 2,
+   "n_missing": 785,
+   "constant": false
+  },
+  "dns_status_ok": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "dns_status_nodata": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "dns_status_nxdomain": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "dns_status_servfail": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "dns_status_error": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "https_enabled": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "domain_age_missing": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  }
+ },
+ "C_plus_certificate": {
+  "has_external_form_submit": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "hidden_input_signal": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "javascript_count": {
+   "nunique": 104,
+   "n_missing": 0,
+   "constant": false
+  },
+  "iframe_count": {
+   "nunique": 40,
+   "n_missing": 0,
+   "constant": false
+  },
+  "domain_age_days": {
+   "nunique": 2247,
+   "n_missing": 1839,
+   "constant": false
+  },
+  "days_to_expiry": {
+   "nunique": 957,
+   "n_missing": 1871,
+   "constant": false
+  },
+  "rdap_available": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "dns_a_count": {
+   "nunique": 12,
+   "n_missing": 784,
+   "constant": false
+  },
+  "dns_has_mx": {
+   "nunique": 2,
+   "n_missing": 785,
+   "constant": false
+  },
+  "dns_status_ok": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "dns_status_nodata": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "dns_status_nxdomain": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "dns_status_servfail": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "dns_status_error": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "https_enabled": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "domain_age_missing": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "certificate_valid": {
+   "nunique": 2,
+   "n_missing": 1743,
+   "constant": false
+  },
+  "certificate_valid_missing": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  },
+  "certificate_expiry_date_missing": {
+   "nunique": 2,
+   "n_missing": 0,
+   "constant": false
+  }
+ }
+}

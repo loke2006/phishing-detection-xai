@@ -1,0 +1,6926 @@
+{
+ "as_shipped": {
+  "RF": {
+   "phishtank": {
+    "n": 400,
+    "accuracy": 0.79,
+    "fpr": NaN,
+    "phishing_recall": 0.79
+   },
+   "openphish": {
+    "n": 300,
+    "accuracy": 0.8866666666666667,
+    "fpr": NaN,
+    "phishing_recall": 0.8866666666666667
+   },
+   "tranco_bare": {
+    "n": 300,
+    "accuracy": 0.07666666666666666,
+    "fpr": 0.9233333333333333,
+    "phishing_recall": NaN
+   },
+   "tranco_www": {
+    "n": 300,
+    "accuracy": 0.91,
+    "fpr": 0.09,
+    "phishing_recall": NaN
+   },
+   "all_lookups_ok": {
+    "n": 253,
+    "tp": 62,
+    "fp": 175,
+    "tn": 16,
+    "fn": 0,
+    "accuracy": 0.308300395256917,
+    "phishing_precision": 0.2616033755274262,
+    "phishing_recall": 1.0,
+    "legit_precision": 1.0,
+    "legit_recall": 0.08376963350785341,
+    "fpr_legit": 0.9162303664921466
+   },
+   "vote_all_lookups_ok": {
+    "n": 253,
+    "tp": 61,
+    "fp": 167,
+    "tn": 24,
+    "fn": 1,
+    "accuracy": 0.3359683794466403,
+    "phishing_precision": 0.2675438596491228,
+    "phishing_recall": 0.9838709677419355,
+    "legit_precision": 0.96,
+    "legit_recall": 0.1256544502617801,
+    "fpr_legit": 0.8743455497382199
+   },
+   "vote_tranco_bare": {
+    "n": 300,
+    "accuracy": 0.16,
+    "fpr": 0.84,
+    "phishing_recall": NaN
+   },
+   "vote_tranco_www": {
+    "n": 300,
+    "accuracy": 0.89,
+    "fpr": 0.11,
+    "phishing_recall": NaN
+   },
+   "vote_phishtank": {
+    "n": 400,
+    "accuracy": 0.8025,
+    "fpr": NaN,
+    "phishing_recall": 0.8025
+   },
+   "vote_openphish": {
+    "n": 300,
+    "accuracy": 0.86,
+    "fpr": NaN,
+    "phishing_recall": 0.86
+   }
+  },
+  "www_sensitivity": {
+   "domains": 300,
+   "verdict_identical": 79,
+   "verdict_changed": 221,
+   "flagged_phishing_bare": 252,
+   "flagged_phishing_www": 33,
+   "www_page_ok": 232
+  }
+ },
+ "as_shipped_recomputed": {
+  "RF": {
+   "all_phishing": {
+    "name": "all_phishing",
+    "n": 700,
+    "tp": 582,
+    "fp": 0,
+    "tn": 0,
+    "fn": 118,
+    "accuracy": 0.8314285714285714,
+    "accuracy_ci": [
+     0.8019023799728232,
+     0.8573368579466177
+    ],
+    "phishing_recall": 0.8314285714285714,
+    "recall_ci": [
+     0.8019023799728232,
+     0.8573368579466177
+    ],
+    "fpr": null,
+    "fpr_ci": [
+     null,
+     null
+    ],
+    "n_phishing": 700,
+    "n_legit": 0
+   },
+   "phishtank": {
+    "name": "phishtank",
+    "n": 400,
+    "tp": 316,
+    "fp": 0,
+    "tn": 0,
+    "fn": 84,
+    "accuracy": 0.79,
+    "accuracy_ci": [
+     0.7474197657946615,
+     0.8270629026575238
+    ],
+    "phishing_recall": 0.79,
+    "recall_ci": [
+     0.7474197657946615,
+     0.8270629026575238
+    ],
+    "fpr": null,
+    "fpr_ci": [
+     null,
+     null
+    ],
+    "n_phishing": 400,
+    "n_legit": 0
+   },
+   "openphish": {
+    "name": "openphish",
+    "n": 300,
+    "tp": 266,
+    "fp": 0,
+    "tn": 0,
+    "fn": 34,
+    "accuracy": 0.8866666666666667,
+    "accuracy_ci": [
+     0.8457997619361538,
+     0.917755985532264
+    ],
+    "phishing_recall": 0.8866666666666667,
+    "recall_ci": [
+     0.8457997619361538,
+     0.917755985532264
+    ],
+    "fpr": null,
+    "fpr_ci": [
+     null,
+     null
+    ],
+    "n_phishing": 300,
+    "n_legit": 0
+   },
+   "fpr_bare": {
+    "name": "fpr_bare",
+    "n": 300,
+    "tp": 0,
+    "fp": 277,
+    "tn": 23,
+    "fn": 0,
+    "accuracy": 0.07666666666666666,
+    "accuracy_ci": [
+     0.05162723750301175,
+     0.11241086656173778
+    ],
+    "phishing_recall": null,
+    "recall_ci": [
+     null,
+     null
+    ],
+    "fpr": 0.9233333333333333,
+    "fpr_ci": [
+     0.8875891334382622,
+     0.9483727624969882
+    ],
+    "n_phishing": 0,
+    "n_legit": 300
+   },
+   "fpr_www": {
+    "name": "fpr_www",
+    "n": 300,
+    "tp": 0,
+    "fp": 27,
+    "tn": 273,
+    "fn": 0,
+    "accuracy": 0.91,
+    "accuracy_ci": [
+     0.8722221947968226,
+     0.9374101926050341
+    ],
+    "phishing_recall": null,
+    "recall_ci": [
+     null,
+     null
+    ],
+    "fpr": 0.09,
+    "fpr_ci": [
+     0.06258980739496589,
+     0.12777780520317736
+    ],
+    "n_phishing": 0,
+    "n_legit": 300
+   },
+   "reachable_phishing": {
+    "name": "reachable_phishing",
+    "n": 388,
+    "tp": 332,
+    "fp": 0,
+    "tn": 0,
+    "fn": 56,
+    "accuracy": 0.8556701030927835,
+    "accuracy_ci": [
+     0.8172126212464466,
+     0.8871536328725647
+    ],
+    "phishing_recall": 0.8556701030927835,
+    "recall_ci": [
+     0.8172126212464466,
+     0.8871536328725647
+    ],
+    "fpr": null,
+    "fpr_ci": [
+     null,
+     null
+    ],
+    "n_phishing": 388,
+    "n_legit": 0
+   },
+   "pooled_bare": {
+    "name": "pooled_bare",
+    "n": 1000,
+    "tp": 582,
+    "fp": 277,
+    "tn": 23,
+    "fn": 118,
+    "accuracy": 0.605,
+    "accuracy_ci": [
+     0.5743542580369126,
+     0.6348420932599453
+    ],
+    "phishing_recall": 0.8314285714285714,
+    "recall_ci": [
+     0.8019023799728232,
+     0.8573368579466177
+    ],
+    "fpr": 0.9233333333333333,
+    "fpr_ci": [
+     0.8875891334382622,
+     0.9483727624969882
+    ],
+    "n_phishing": 700,
+    "n_legit": 300
+   },
+   "all_lookups_ok": {
+    "name": "all_lookups_ok",
+    "n": 253,
+    "tp": 62,
+    "fp": 175,
+    "tn": 16,
+    "fn": 0,
+    "accuracy": 0.308300395256917,
+    "accuracy_ci": [
+     0.25461823960167707,
+     0.367717083025187
+    ],
+    "phishing_recall": 1.0,
+    "recall_ci": [
+     0.9416539087749995,
+     1.0
+    ],
+    "fpr": 0.9162303664921466,
+    "fpr_ci": [
+     0.8682665208746249,
+     0.9477809761691275
+    ],
+    "n_phishing": 62,
+    "n_legit": 191
+   }
+  },
+  "vote": {
+   "all_phishing": {
+    "name": "all_phishing",
+    "n": 700,
+    "tp": 579,
+    "fp": 0,
+    "tn": 0,
+    "fn": 121,
+    "accuracy": 0.8271428571428572,
+    "accuracy_ci": [
+     0.7973650417900913,
+     0.8533495508114259
+    ],
+    "phishing_recall": 0.8271428571428572,
+    "recall_ci": [
+     0.7973650417900913,
+     0.8533495508114259
+    ],
+    "fpr": null,
+    "fpr_ci": [
+     null,
+     null
+    ],
+    "n_phishing": 700,
+    "n_legit": 0
+   },
+   "phishtank": {
+    "name": "phishtank",
+    "n": 400,
+    "tp": 321,
+    "fp": 0,
+    "tn": 0,
+    "fn": 79,
+    "accuracy": 0.8025,
+    "accuracy_ci": [
+     0.7606869088608799,
+     0.8385579435763133
+    ],
+    "phishing_recall": 0.8025,
+    "recall_ci": [
+     0.7606869088608799,
+     0.8385579435763133
+    ],
+    "fpr": null,
+    "fpr_ci": [
+     null,
+     null
+    ],
+    "n_phishing": 400,
+    "n_legit": 0
+   },
+   "openphish": {
+    "name": "openphish",
+    "n": 300,
+    "tp": 258,
+    "fp": 0,
+    "tn": 0,
+    "fn": 42,
+    "accuracy": 0.86,
+    "accuracy_ci": [
+     0.8161675002526941,
+     0.8947292301489361
+    ],
+    "phishing_recall": 0.86,
+    "recall_ci": [
+     0.8161675002526941,
+     0.8947292301489361
+    ],
+    "fpr": null,
+    "fpr_ci": [
+     null,
+     null
+    ],
+    "n_phishing": 300,
+    "n_legit": 0
+   },
+   "fpr_bare": {
+    "name": "fpr_bare",
+    "n": 300,
+    "tp": 0,
+    "fp": 252,
+    "tn": 48,
+    "fn": 0,
+    "accuracy": 0.16,
+    "accuracy_ci": [
+     0.12285294152977377,
+     0.20574459086868646
+    ],
+    "phishing_recall": null,
+    "recall_ci": [
+     null,
+     null
+    ],
+    "fpr": 0.84,
+    "fpr_ci": [
+     0.7942554091313135,
+     0.8771470584702262
+    ],
+    "n_phishing": 0,
+    "n_legit": 300
+   },
+   "fpr_www": {
+    "name": "fpr_www",
+    "n": 300,
+    "tp": 0,
+    "fp": 33,
+    "tn": 267,
+    "fn": 0,
+    "accuracy": 0.89,
+    "accuracy_ci": [
+     0.8495429318702987,
+     0.9205951927314675
+    ],
+    "phishing_recall": null,
+    "recall_ci": [
+     null,
+     null
+    ],
+    "fpr": 0.11,
+    "fpr_ci": [
+     0.07940480726853252,
+     0.1504570681297013
+    ],
+    "n_phishing": 0,
+    "n_legit": 300
+   },
+   "reachable_phishing": {
+    "name": "reachable_phishing",
+    "n": 388,
+    "tp": 321,
+    "fp": 0,
+    "tn": 0,
+    "fn": 67,
+    "accuracy": 0.8273195876288659,
+    "accuracy_ci": [
+     0.7865484726926579,
+     0.8616726452284611
+    ],
+    "phishing_recall": 0.8273195876288659,
+    "recall_ci": [
+     0.7865484726926579,
+     0.8616726452284611
+    ],
+    "fpr": null,
+    "fpr_ci": [
+     null,
+     null
+    ],
+    "n_phishing": 388,
+    "n_legit": 0
+   },
+   "pooled_bare": {
+    "name": "pooled_bare",
+    "n": 1000,
+    "tp": 579,
+    "fp": 252,
+    "tn": 48,
+    "fn": 121,
+    "accuracy": 0.627,
+    "accuracy_ci": [
+     0.5965934756791803,
+     0.6564344920798765
+    ],
+    "phishing_recall": 0.8271428571428572,
+    "recall_ci": [
+     0.7973650417900913,
+     0.8533495508114259
+    ],
+    "fpr": 0.84,
+    "fpr_ci": [
+     0.7942554091313135,
+     0.8771470584702262
+    ],
+    "n_phishing": 700,
+    "n_legit": 300
+   },
+   "all_lookups_ok": {
+    "name": "all_lookups_ok",
+    "n": 253,
+    "tp": 61,
+    "fp": 167,
+    "tn": 24,
+    "fn": 1,
+    "accuracy": 0.3359683794466403,
+    "accuracy_ci": [
+     0.28060444341099744,
+     0.39623918316662854
+    ],
+    "phishing_recall": 0.9838709677419355,
+    "recall_ci": [
+     0.914130769926111,
+     0.9971472063077598
+    ],
+    "fpr": 0.8743455497382199,
+    "fpr_ci": [
+     0.8198410811866932,
+     0.9140884287331597
+    ],
+    "n_phishing": 62,
+    "n_legit": 191
+   }
+  }
+ },
+ "as_shipped_www_flips": {
+  "domains": 300,
+  "flips": 221,
+  "rf_flips": 250
+ },
+ "per_source": {
+  "B_old": {
+   "KNN": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.765
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.7533333333333333
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.39
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.9166666666666666
+    }
+   },
+   "SVM": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.7875
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.8533333333333334
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.19333333333333333
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.95
+    }
+   },
+   "Logistic Regression": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.765
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.7933333333333333
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.7333333333333333
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.9533333333333334
+    }
+   },
+   "Random Forest": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.7725
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.84
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.08
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.92
+    }
+   },
+   "Decision Tree": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.7475
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.8033333333333333
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.08666666666666667
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.9366666666666666
+    }
+   },
+   "Stacking": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.7825
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.83
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.13333333333333333
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.93
+    }
+   },
+   "majority_vote": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.765
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.8133333333333334
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.15
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.9366666666666666
+    }
+   }
+  },
+  "B_no_url_shape": {
+   "KNN": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.5525
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.57
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.5933333333333334
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.8433333333333334
+    }
+   },
+   "SVM": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.57
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.6266666666666667
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.5633333333333334
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.8033333333333333
+    }
+   },
+   "Logistic Regression": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.56
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.62
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.6633333333333333
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.8
+    }
+   },
+   "Random Forest": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.55
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.5866666666666667
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.6533333333333333
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.84
+    }
+   },
+   "Decision Tree": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.495
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.5833333333333334
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.7066666666666667
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.8366666666666667
+    }
+   },
+   "Stacking": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.55
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.5833333333333334
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.6366666666666667
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.8433333333333334
+    }
+   },
+   "majority_vote": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.55
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.5666666666666667
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.67
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.85
+    }
+   }
+  },
+  "C_fixed": {
+   "KNN": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.615
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.6433333333333333
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.7166666666666667
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.7233333333333334
+    }
+   },
+   "SVM": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.7625
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.76
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.69
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.69
+    }
+   },
+   "Logistic Regression": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.7375
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.7833333333333333
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.7166666666666667
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.7133333333333334
+    }
+   },
+   "Random Forest": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.515
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.5966666666666667
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.7933333333333333
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.8033333333333333
+    }
+   },
+   "Decision Tree": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.51
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.5733333333333334
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.7566666666666667
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.7733333333333333
+    }
+   },
+   "Stacking": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.5425
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.61
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.7733333333333333
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.7833333333333333
+    }
+   },
+   "majority_vote": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.535
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.5933333333333334
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.7766666666666666
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.79
+    }
+   }
+  },
+  "C_cert": {
+   "KNN": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.62
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.7133333333333334
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.7466666666666667
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.77
+    }
+   },
+   "SVM": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.7075
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.7433333333333333
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.74
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.76
+    }
+   },
+   "Logistic Regression": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.73
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.7766666666666666
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.72
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.7233333333333334
+    }
+   },
+   "Random Forest": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.52
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.5966666666666667
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.7766666666666666
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.7933333333333333
+    }
+   },
+   "Decision Tree": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.5275
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.5733333333333334
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.7366666666666667
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.73
+    }
+   },
+   "Stacking": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.5375
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.62
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.7766666666666666
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.7866666666666666
+    }
+   },
+   "majority_vote": {
+    "phishtank": {
+     "n": 400,
+     "accuracy": 0.5375
+    },
+    "openphish": {
+     "n": 300,
+     "accuracy": 0.5933333333333334
+    },
+    "tranco": {
+     "n": 300,
+     "accuracy": 0.77
+    },
+    "tranco_www": {
+     "n": 300,
+     "accuracy": 0.78
+    }
+   }
+  }
+ },
+ "retrained": {
+  "B_old": {
+   "KNN": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 532,
+     "fp": 0,
+     "tn": 0,
+     "fn": 168,
+     "accuracy": 0.76,
+     "accuracy_ci": [
+      0.7269967116638167,
+      0.7901651042902276
+     ],
+     "phishing_recall": 0.76,
+     "recall_ci": [
+      0.7269967116638167,
+      0.7901651042902276
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 287,
+     "fp": 0,
+     "tn": 0,
+     "fn": 101,
+     "accuracy": 0.7396907216494846,
+     "accuracy_ci": [
+      0.6938292088707768,
+      0.7808523971659483
+     ],
+     "phishing_recall": 0.7396907216494846,
+     "recall_ci": [
+      0.6938292088707768,
+      0.7808523971659483
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 183,
+     "tn": 117,
+     "fn": 0,
+     "accuracy": 0.39,
+     "accuracy_ci": [
+      0.3365290761052125,
+      0.44625247849428934
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.61,
+     "fpr_ci": [
+      0.5537475215057107,
+      0.6634709238947875
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 25,
+     "tn": 275,
+     "fn": 0,
+     "accuracy": 0.9166666666666666,
+     "accuracy_ci": [
+      0.8798776190248736,
+      0.94291952264368
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.08333333333333333,
+     "fpr_ci": [
+      0.05708047735632001,
+      0.12012238097512637
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 60,
+     "fp": 98,
+     "tn": 93,
+     "fn": 2,
+     "accuracy": 0.6047430830039525,
+     "accuracy_ci": [
+      0.5433631543634325,
+      0.6629897105930229
+     ],
+     "phishing_recall": 0.967741935483871,
+     "recall_ci": [
+      0.8897932286898178,
+      0.9911088150029237
+     ],
+     "fpr": 0.5130890052356021,
+     "fpr_ci": [
+      0.44264674281746186,
+      0.5830151281587568
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 287,
+     "fp": 158,
+     "tn": 316,
+     "fn": 101,
+     "accuracy": 0.6995359628770301,
+     "accuracy_ci": [
+      0.6680999975318562,
+      0.7292013102362158
+     ],
+     "phishing_recall": 0.7396907216494846,
+     "recall_ci": [
+      0.6938292088707768,
+      0.7808523971659483
+     ],
+     "fpr": 0.3333333333333333,
+     "fpr_ci": [
+      0.29238439047759407,
+      0.37696210426041105
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 532,
+     "fp": 183,
+     "tn": 117,
+     "fn": 168,
+     "accuracy": 0.649,
+     "accuracy_ci": [
+      0.618898642317261,
+      0.6779609419039948
+     ],
+     "phishing_recall": 0.76,
+     "recall_ci": [
+      0.7269967116638167,
+      0.7901651042902276
+     ],
+     "fpr": 0.61,
+     "fpr_ci": [
+      0.5537475215057107,
+      0.6634709238947875
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 166,
+     "bare_phish_www_legit": 162,
+     "bare_legit_www_phish": 4,
+     "mcnemar_p": 3.710806471178489e-34,
+     "fpr_bare": 0.61,
+     "fpr_www": 0.08333333333333333
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.9545454545454546
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.5529411764705883
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "SVM": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 571,
+     "fp": 0,
+     "tn": 0,
+     "fn": 129,
+     "accuracy": 0.8157142857142857,
+     "accuracy_ci": [
+      0.7852953297383795,
+      0.8426868753486744
+     ],
+     "phishing_recall": 0.8157142857142857,
+     "recall_ci": [
+      0.7852953297383795,
+      0.8426868753486744
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 320,
+     "fp": 0,
+     "tn": 0,
+     "fn": 68,
+     "accuracy": 0.8247422680412371,
+     "accuracy_ci": [
+      0.7837798750809662,
+      0.8593371395494352
+     ],
+     "phishing_recall": 0.8247422680412371,
+     "recall_ci": [
+      0.7837798750809662,
+      0.8593371395494352
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 242,
+     "tn": 58,
+     "fn": 0,
+     "accuracy": 0.19333333333333333,
+     "accuracy_ci": [
+      0.15263659272359453,
+      0.24178471100834997
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.8066666666666666,
+     "fpr_ci": [
+      0.7582152889916499,
+      0.8473634072764055
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 15,
+     "tn": 285,
+     "fn": 0,
+     "accuracy": 0.95,
+     "accuracy_ci": [
+      0.9191522802928904,
+      0.9694686327091473
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.05,
+     "fpr_ci": [
+      0.030531367290852585,
+      0.08084771970710952
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 62,
+     "fp": 172,
+     "tn": 19,
+     "fn": 0,
+     "accuracy": 0.3201581027667984,
+     "accuracy_ci": [
+      0.265727552997803,
+      0.3799684713222447
+     ],
+     "phishing_recall": 1.0,
+     "recall_ci": [
+      0.9416539087749995,
+      1.0
+     ],
+     "fpr": 0.900523560209424,
+     "fpr_ci": [
+      0.8498646624854914,
+      0.9353885893867985
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 320,
+     "fp": 205,
+     "tn": 269,
+     "fn": 68,
+     "accuracy": 0.6832946635730859,
+     "accuracy_ci": [
+      0.6514845277790642,
+      0.7134783014497463
+     ],
+     "phishing_recall": 0.8247422680412371,
+     "recall_ci": [
+      0.7837798750809662,
+      0.8593371395494352
+     ],
+     "fpr": 0.43248945147679324,
+     "fpr_ci": [
+      0.38860783561139234,
+      0.4774565673204577
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 571,
+     "fp": 242,
+     "tn": 58,
+     "fn": 129,
+     "accuracy": 0.629,
+     "accuracy_ci": [
+      0.5986184573375601,
+      0.6583942028271512
+     ],
+     "phishing_recall": 0.8157142857142857,
+     "recall_ci": [
+      0.7852953297383795,
+      0.8426868753486744
+     ],
+     "fpr": 0.8066666666666666,
+     "fpr_ci": [
+      0.7582152889916499,
+      0.8473634072764055
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 227,
+     "bare_phish_www_legit": 227,
+     "bare_legit_www_phish": 0,
+     "mcnemar_p": 7.325707447382558e-51,
+     "fpr_bare": 0.8066666666666666,
+     "fpr_www": 0.05
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.9545454545454546
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.7843137254901961
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Logistic Regression": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 544,
+     "fp": 0,
+     "tn": 0,
+     "fn": 156,
+     "accuracy": 0.7771428571428571,
+     "accuracy_ci": [
+      0.7448474568652316,
+      0.8064129403605079
+     ],
+     "phishing_recall": 0.7771428571428571,
+     "recall_ci": [
+      0.7448474568652316,
+      0.8064129403605079
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 298,
+     "fp": 0,
+     "tn": 0,
+     "fn": 90,
+     "accuracy": 0.7680412371134021,
+     "accuracy_ci": [
+      0.7235383233282634,
+      0.8072884189063539
+     ],
+     "phishing_recall": 0.7680412371134021,
+     "recall_ci": [
+      0.7235383233282634,
+      0.8072884189063539
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 80,
+     "tn": 220,
+     "fn": 0,
+     "accuracy": 0.7333333333333333,
+     "accuracy_ci": [
+      0.6805715919237879,
+      0.7801948074106021
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.26666666666666666,
+     "fpr_ci": [
+      0.21980519258939787,
+      0.31942840807621214
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 14,
+     "tn": 286,
+     "fn": 0,
+     "accuracy": 0.9533333333333334,
+     "accuracy_ci": [
+      0.9232019646862172,
+      0.9720013254491692
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.04666666666666667,
+     "fpr_ci": [
+      0.02799867455083086,
+      0.07679803531378282
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 57,
+     "fp": 42,
+     "tn": 149,
+     "fn": 5,
+     "accuracy": 0.8142292490118577,
+     "accuracy_ci": [
+      0.7617328860488639,
+      0.8573257088205029
+     ],
+     "phishing_recall": 0.9193548387096774,
+     "recall_ci": [
+      0.824712077925188,
+      0.9650621681441662
+     ],
+     "fpr": 0.2198952879581152,
+     "fpr_ci": [
+      0.1669996607289932,
+      0.28383630037992813
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 298,
+     "fp": 58,
+     "tn": 416,
+     "fn": 90,
+     "accuracy": 0.8283062645011601,
+     "accuracy_ci": [
+      0.8016880070429759,
+      0.8520112377149567
+     ],
+     "phishing_recall": 0.7680412371134021,
+     "recall_ci": [
+      0.7235383233282634,
+      0.8072884189063539
+     ],
+     "fpr": 0.12236286919831224,
+     "fpr_ci": [
+      0.09585942637749988,
+      0.15493832752253728
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 544,
+     "fp": 80,
+     "tn": 220,
+     "fn": 156,
+     "accuracy": 0.764,
+     "accuracy_ci": [
+      0.7367023285873138,
+      0.789277068959072
+     ],
+     "phishing_recall": 0.7771428571428571,
+     "recall_ci": [
+      0.7448474568652316,
+      0.8064129403605079
+     ],
+     "fpr": 0.26666666666666666,
+     "fpr_ci": [
+      0.21980519258939787,
+      0.31942840807621214
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 70,
+     "bare_phish_www_legit": 68,
+     "bare_legit_www_phish": 2,
+     "mcnemar_p": 7.911693573789098e-15,
+     "fpr_bare": 0.26666666666666666,
+     "fpr_www": 0.04666666666666667
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.7272727272727273
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.18823529411764706
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Random Forest": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 561,
+     "fp": 0,
+     "tn": 0,
+     "fn": 139,
+     "accuracy": 0.8014285714285714,
+     "accuracy_ci": [
+      0.7702654902673517,
+      0.8293012304266226
+     ],
+     "phishing_recall": 0.8014285714285714,
+     "recall_ci": [
+      0.7702654902673517,
+      0.8293012304266226
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 316,
+     "fp": 0,
+     "tn": 0,
+     "fn": 72,
+     "accuracy": 0.8144329896907216,
+     "accuracy_ci": [
+      0.772734316136896,
+      0.8499662853306358
+     ],
+     "phishing_recall": 0.8144329896907216,
+     "recall_ci": [
+      0.772734316136896,
+      0.8499662853306358
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 276,
+     "tn": 24,
+     "fn": 0,
+     "accuracy": 0.08,
+     "accuracy_ci": [
+      0.05434646978454494,
+      0.11627401141355304
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.92,
+     "fpr_ci": [
+      0.883725988586447,
+      0.9456535302154552
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 24,
+     "tn": 276,
+     "fn": 0,
+     "accuracy": 0.92,
+     "accuracy_ci": [
+      0.883725988586447,
+      0.9456535302154552
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.08,
+     "fpr_ci": [
+      0.05434646978454494,
+      0.11627401141355304
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 62,
+     "fp": 175,
+     "tn": 16,
+     "fn": 0,
+     "accuracy": 0.308300395256917,
+     "accuracy_ci": [
+      0.25461823960167707,
+      0.367717083025187
+     ],
+     "phishing_recall": 1.0,
+     "recall_ci": [
+      0.9416539087749995,
+      1.0
+     ],
+     "fpr": 0.9162303664921466,
+     "fpr_ci": [
+      0.8682665208746249,
+      0.9477809761691275
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 316,
+     "fp": 247,
+     "tn": 227,
+     "fn": 72,
+     "accuracy": 0.6299303944315545,
+     "accuracy_ci": [
+      0.5971880963692962,
+      0.6615197319447972
+     ],
+     "phishing_recall": 0.8144329896907216,
+     "recall_ci": [
+      0.772734316136896,
+      0.8499662853306358
+     ],
+     "fpr": 0.5210970464135021,
+     "fpr_ci": [
+      0.4761354560178582,
+      0.5657194180659385
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 561,
+     "fp": 276,
+     "tn": 24,
+     "fn": 139,
+     "accuracy": 0.585,
+     "accuracy_ci": [
+      0.554192241352641,
+      0.6151571858876725
+     ],
+     "phishing_recall": 0.8014285714285714,
+     "recall_ci": [
+      0.7702654902673517,
+      0.8293012304266226
+     ],
+     "fpr": 0.92,
+     "fpr_ci": [
+      0.883725988586447,
+      0.9456535302154552
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 252,
+     "bare_phish_www_legit": 252,
+     "bare_legit_www_phish": 0,
+     "mcnemar_p": 2.5916393454103904e-56,
+     "fpr_bare": 0.92,
+     "fpr_www": 0.08
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.9772727272727273
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.9137254901960784
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Decision Tree": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 540,
+     "fp": 0,
+     "tn": 0,
+     "fn": 160,
+     "accuracy": 0.7714285714285715,
+     "accuracy_ci": [
+      0.7388892024127043,
+      0.8010050010558034
+     ],
+     "phishing_recall": 0.7714285714285715,
+     "recall_ci": [
+      0.7388892024127043,
+      0.8010050010558034
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 303,
+     "fp": 0,
+     "tn": 0,
+     "fn": 85,
+     "accuracy": 0.7809278350515464,
+     "accuracy_ci": [
+      0.7371267902136337,
+      0.8192204684745709
+     ],
+     "phishing_recall": 0.7809278350515464,
+     "recall_ci": [
+      0.7371267902136337,
+      0.8192204684745709
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 274,
+     "tn": 26,
+     "fn": 0,
+     "accuracy": 0.08666666666666667,
+     "accuracy_ci": [
+      0.05982848995477098,
+      0.12395674551002385
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.9133333333333333,
+     "fpr_ci": [
+      0.8760432544899761,
+      0.940171510045229
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 19,
+     "tn": 281,
+     "fn": 0,
+     "accuracy": 0.9366666666666666,
+     "accuracy_ci": [
+      0.9032079605174259,
+      0.9590834439512181
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.06333333333333334,
+     "fpr_ci": [
+      0.04091655604878176,
+      0.09679203948257407
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 58,
+     "fp": 172,
+     "tn": 19,
+     "fn": 4,
+     "accuracy": 0.30434782608695654,
+     "accuracy_ci": [
+      0.2509245898806901,
+      0.3636238321817795
+     ],
+     "phishing_recall": 0.9354838709677419,
+     "recall_ci": [
+      0.8455226734181273,
+      0.974627505192356
+     ],
+     "fpr": 0.900523560209424,
+     "fpr_ci": [
+      0.8498646624854914,
+      0.9353885893867985
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 303,
+     "fp": 241,
+     "tn": 233,
+     "fn": 85,
+     "accuracy": 0.6218097447795824,
+     "accuracy_ci": [
+      0.5889634159168853,
+      0.6535751731275774
+     ],
+     "phishing_recall": 0.7809278350515464,
+     "recall_ci": [
+      0.7371267902136337,
+      0.8192204684745709
+     ],
+     "fpr": 0.5084388185654009,
+     "fpr_ci": [
+      0.4635457237277519,
+      0.5531962259057669
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 540,
+     "fp": 274,
+     "tn": 26,
+     "fn": 160,
+     "accuracy": 0.566,
+     "accuracy_ci": [
+      0.5350860732775359,
+      0.5964087761090605
+     ],
+     "phishing_recall": 0.7714285714285715,
+     "recall_ci": [
+      0.7388892024127043,
+      0.8010050010558034
+     ],
+     "fpr": 0.9133333333333333,
+     "fpr_ci": [
+      0.8760432544899761,
+      0.940171510045229
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 257,
+     "bare_phish_www_legit": 256,
+     "bare_legit_www_phish": 1,
+     "mcnemar_p": 1.5445356384326593e-56,
+     "fpr_bare": 0.9133333333333333,
+     "fpr_www": 0.06333333333333334
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.9545454545454546
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.9098039215686274
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Stacking": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 562,
+     "fp": 0,
+     "tn": 0,
+     "fn": 138,
+     "accuracy": 0.8028571428571428,
+     "accuracy_ci": [
+      0.771765747569667,
+      0.8306425215636152
+     ],
+     "phishing_recall": 0.8028571428571428,
+     "recall_ci": [
+      0.771765747569667,
+      0.8306425215636152
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 311,
+     "fp": 0,
+     "tn": 0,
+     "fn": 77,
+     "accuracy": 0.8015463917525774,
+     "accuracy_ci": [
+      0.7589888562458026,
+      0.8381912287681418
+     ],
+     "phishing_recall": 0.8015463917525774,
+     "recall_ci": [
+      0.7589888562458026,
+      0.8381912287681418
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 260,
+     "tn": 40,
+     "fn": 0,
+     "accuracy": 0.13333333333333333,
+     "accuracy_ci": [
+      0.09946587636064691,
+      0.17647263897102589
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.8666666666666667,
+     "fpr_ci": [
+      0.8235273610289742,
+      0.9005341236393531
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 21,
+     "tn": 279,
+     "fn": 0,
+     "accuracy": 0.93,
+     "accuracy_ci": [
+      0.8953632441625534,
+      0.953763406039394
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.07,
+     "fpr_ci": [
+      0.04623659396060609,
+      0.10463675583744661
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 62,
+     "fp": 173,
+     "tn": 18,
+     "fn": 0,
+     "accuracy": 0.31620553359683795,
+     "accuracy_ci": [
+      0.26201976916299874,
+      0.3758893545926545
+     ],
+     "phishing_recall": 1.0,
+     "recall_ci": [
+      0.9416539087749995,
+      1.0
+     ],
+     "fpr": 0.9057591623036649,
+     "fpr_ci": [
+      0.8559619228343031,
+      0.9395560774284745
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 311,
+     "fp": 228,
+     "tn": 246,
+     "fn": 77,
+     "accuracy": 0.6461716937354989,
+     "accuracy_ci": [
+      0.6136667226311115,
+      0.6773795842222438
+     ],
+     "phishing_recall": 0.8015463917525774,
+     "recall_ci": [
+      0.7589888562458026,
+      0.8381912287681418
+     ],
+     "fpr": 0.4810126582278481,
+     "fpr_ci": [
+      0.43636579810413084,
+      0.5259648152204519
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 562,
+     "fp": 260,
+     "tn": 40,
+     "fn": 138,
+     "accuracy": 0.602,
+     "accuracy_ci": [
+      0.5713266254213354,
+      0.631892687267041
+     ],
+     "phishing_recall": 0.8028571428571428,
+     "recall_ci": [
+      0.771765747569667,
+      0.8306425215636152
+     ],
+     "fpr": 0.8666666666666667,
+     "fpr_ci": [
+      0.8235273610289742,
+      0.9005341236393531
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 239,
+     "bare_phish_www_legit": 239,
+     "bare_legit_www_phish": 0,
+     "mcnemar_p": 1.7698802710004457e-53,
+     "fpr_bare": 0.8666666666666667,
+     "fpr_www": 0.07
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.9772727272727273
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.8509803921568627
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "majority_vote": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 550,
+     "fp": 0,
+     "tn": 0,
+     "fn": 150,
+     "accuracy": 0.7857142857142857,
+     "accuracy_ci": [
+      0.7538004599978542,
+      0.8145092278637328
+     ],
+     "phishing_recall": 0.7857142857142857,
+     "recall_ci": [
+      0.7538004599978542,
+      0.8145092278637328
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 304,
+     "fp": 0,
+     "tn": 0,
+     "fn": 84,
+     "accuracy": 0.7835051546391752,
+     "accuracy_ci": [
+      0.7398512297137039,
+      0.8216001322652182
+     ],
+     "phishing_recall": 0.7835051546391752,
+     "recall_ci": [
+      0.7398512297137039,
+      0.8216001322652182
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 255,
+     "tn": 45,
+     "fn": 0,
+     "accuracy": 0.15,
+     "accuracy_ci": [
+      0.1140318876347062,
+      0.19481851336370873
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.85,
+     "fpr_ci": [
+      0.8051814866362912,
+      0.8859681123652938
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 19,
+     "tn": 281,
+     "fn": 0,
+     "accuracy": 0.9366666666666666,
+     "accuracy_ci": [
+      0.9032079605174259,
+      0.9590834439512181
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.06333333333333334,
+     "fpr_ci": [
+      0.04091655604878176,
+      0.09679203948257407
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 62,
+     "fp": 167,
+     "tn": 24,
+     "fn": 0,
+     "accuracy": 0.33992094861660077,
+     "accuracy_ci": [
+      0.2843348985453551,
+      0.40029562859666534
+     ],
+     "phishing_recall": 1.0,
+     "recall_ci": [
+      0.9416539087749995,
+      1.0
+     ],
+     "fpr": 0.8743455497382199,
+     "fpr_ci": [
+      0.8198410811866932,
+      0.9140884287331597
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 304,
+     "fp": 221,
+     "tn": 253,
+     "fn": 84,
+     "accuracy": 0.6461716937354989,
+     "accuracy_ci": [
+      0.6136667226311115,
+      0.6773795842222438
+     ],
+     "phishing_recall": 0.7835051546391752,
+     "recall_ci": [
+      0.7398512297137039,
+      0.8216001322652182
+     ],
+     "fpr": 0.46624472573839665,
+     "fpr_ci": [
+      0.42178597262536277,
+      0.5112462288405623
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 550,
+     "fp": 255,
+     "tn": 45,
+     "fn": 150,
+     "accuracy": 0.595,
+     "accuracy_ci": [
+      0.5642667383571589,
+      0.6250061509114269
+     ],
+     "phishing_recall": 0.7857142857142857,
+     "recall_ci": [
+      0.7538004599978542,
+      0.8145092278637328
+     ],
+     "fpr": 0.85,
+     "fpr_ci": [
+      0.8051814866362912,
+      0.8859681123652938
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 236,
+     "bare_phish_www_legit": 236,
+     "bare_legit_www_phish": 0,
+     "mcnemar_p": 7.982100638251465e-53,
+     "fpr_bare": 0.85,
+     "fpr_www": 0.06333333333333334
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.9772727272727273
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.8313725490196079
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   }
+  },
+  "B_no_url_shape": {
+   "KNN": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 392,
+     "fp": 0,
+     "tn": 0,
+     "fn": 308,
+     "accuracy": 0.56,
+     "accuracy_ci": [
+      0.5229986867867018,
+      0.5963463476642317
+     ],
+     "phishing_recall": 0.56,
+     "recall_ci": [
+      0.5229986867867018,
+      0.5963463476642317
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 219,
+     "fp": 0,
+     "tn": 0,
+     "fn": 169,
+     "accuracy": 0.5644329896907216,
+     "accuracy_ci": [
+      0.5147025414892553,
+      0.6129000407786814
+     ],
+     "phishing_recall": 0.5644329896907216,
+     "recall_ci": [
+      0.5147025414892553,
+      0.6129000407786814
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 122,
+     "tn": 178,
+     "fn": 0,
+     "accuracy": 0.5933333333333334,
+     "accuracy_ci": [
+      0.5369073596366767,
+      0.6473992000970794
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.4066666666666667,
+     "fpr_ci": [
+      0.3526007999029206,
+      0.4630926403633234
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 47,
+     "tn": 253,
+     "fn": 0,
+     "accuracy": 0.8433333333333334,
+     "accuracy_ci": [
+      0.7978910650197151,
+      0.8800937797151731
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.15666666666666668,
+     "fpr_ci": [
+      0.11990622028482688,
+      0.20210893498028493
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 60,
+     "fp": 78,
+     "tn": 113,
+     "fn": 2,
+     "accuracy": 0.6837944664031621,
+     "accuracy_ci": [
+      0.6241106454073455,
+      0.7379802308370014
+     ],
+     "phishing_recall": 0.967741935483871,
+     "recall_ci": [
+      0.8897932286898178,
+      0.9911088150029237
+     ],
+     "fpr": 0.4083769633507853,
+     "fpr_ci": [
+      0.3411408586472944,
+      0.47922604451917505
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 219,
+     "fp": 135,
+     "tn": 339,
+     "fn": 169,
+     "accuracy": 0.6473317865429234,
+     "accuracy_ci": [
+      0.6148452829908302,
+      0.6785109151867579
+     ],
+     "phishing_recall": 0.5644329896907216,
+     "recall_ci": [
+      0.5147025414892553,
+      0.6129000407786814
+     ],
+     "fpr": 0.2848101265822785,
+     "fpr_ci": [
+      0.24603604149693897,
+      0.3270442428483336
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 392,
+     "fp": 122,
+     "tn": 178,
+     "fn": 308,
+     "accuracy": 0.57,
+     "accuracy_ci": [
+      0.53910460324665,
+      0.6003596309512553
+     ],
+     "phishing_recall": 0.56,
+     "recall_ci": [
+      0.5229986867867018,
+      0.5963463476642317
+     ],
+     "fpr": 0.4066666666666667,
+     "fpr_ci": [
+      0.3526007999029206,
+      0.4630926403633234
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 105,
+     "bare_phish_www_legit": 90,
+     "bare_legit_www_phish": 15,
+     "mcnemar_p": 5.135654408803038e-13,
+     "fpr_bare": 0.4066666666666667,
+     "fpr_www": 0.15666666666666668
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.6590909090909091
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.36470588235294116
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "SVM": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 416,
+     "fp": 0,
+     "tn": 0,
+     "fn": 284,
+     "accuracy": 0.5942857142857143,
+     "accuracy_ci": [
+      0.5574908632063162,
+      0.6300513337880076
+     ],
+     "phishing_recall": 0.5942857142857143,
+     "recall_ci": [
+      0.5574908632063162,
+      0.6300513337880076
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 243,
+     "fp": 0,
+     "tn": 0,
+     "fn": 145,
+     "accuracy": 0.6262886597938144,
+     "accuracy_ci": [
+      0.5771322492431282,
+      0.672968812002028
+     ],
+     "phishing_recall": 0.6262886597938144,
+     "recall_ci": [
+      0.5771322492431282,
+      0.672968812002028
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 131,
+     "tn": 169,
+     "fn": 0,
+     "accuracy": 0.5633333333333334,
+     "accuracy_ci": [
+      0.5067581755681922,
+      0.6183069899654279
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.43666666666666665,
+     "fpr_ci": [
+      0.38169301003457207,
+      0.4932418244318077
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 59,
+     "tn": 241,
+     "fn": 0,
+     "accuracy": 0.8033333333333333,
+     "accuracy_ci": [
+      0.7546402726922234,
+      0.8443560464424835
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.19666666666666666,
+     "fpr_ci": [
+      0.15564395355751642,
+      0.2453597273077765
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 57,
+     "fp": 75,
+     "tn": 116,
+     "fn": 5,
+     "accuracy": 0.6837944664031621,
+     "accuracy_ci": [
+      0.6241106454073455,
+      0.7379802308370014
+     ],
+     "phishing_recall": 0.9193548387096774,
+     "recall_ci": [
+      0.824712077925188,
+      0.9650621681441662
+     ],
+     "fpr": 0.39267015706806285,
+     "fpr_ci": [
+      0.32618252473022424,
+      0.46339013326478296
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 243,
+     "fp": 149,
+     "tn": 325,
+     "fn": 145,
+     "accuracy": 0.6589327146171694,
+     "accuracy_ci": [
+      0.6266422071505134,
+      0.6898129042694044
+     ],
+     "phishing_recall": 0.6262886597938144,
+     "recall_ci": [
+      0.5771322492431282,
+      0.672968812002028
+     ],
+     "fpr": 0.3143459915611814,
+     "fpr_ci": [
+      0.274185239747682,
+      0.35749186831490604
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 416,
+     "fp": 131,
+     "tn": 169,
+     "fn": 284,
+     "accuracy": 0.585,
+     "accuracy_ci": [
+      0.554192241352641,
+      0.6151571858876725
+     ],
+     "phishing_recall": 0.5942857142857143,
+     "recall_ci": [
+      0.5574908632063162,
+      0.6300513337880076
+     ],
+     "fpr": 0.43666666666666665,
+     "fpr_ci": [
+      0.38169301003457207,
+      0.4932418244318077
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 106,
+     "bare_phish_www_legit": 89,
+     "bare_legit_www_phish": 17,
+     "mcnemar_p": 5.343843893604082e-12,
+     "fpr_bare": 0.43666666666666665,
+     "fpr_www": 0.19666666666666666
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.7954545454545454
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.3764705882352941
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Logistic Regression": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 410,
+     "fp": 0,
+     "tn": 0,
+     "fn": 290,
+     "accuracy": 0.5857142857142857,
+     "accuracy_ci": [
+      0.5488509796109355,
+      0.6216419267475406
+     ],
+     "phishing_recall": 0.5857142857142857,
+     "recall_ci": [
+      0.5488509796109355,
+      0.6216419267475406
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 238,
+     "fp": 0,
+     "tn": 0,
+     "fn": 150,
+     "accuracy": 0.6134020618556701,
+     "accuracy_ci": [
+      0.564060123537366,
+      0.660520421254203
+     ],
+     "phishing_recall": 0.6134020618556701,
+     "recall_ci": [
+      0.564060123537366,
+      0.660520421254203
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 101,
+     "tn": 199,
+     "fn": 0,
+     "accuracy": 0.6633333333333333,
+     "accuracy_ci": [
+      0.6080909561297259,
+      0.7144455234043472
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.33666666666666667,
+     "fpr_ci": [
+      0.28555447659565275,
+      0.3919090438702742
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 60,
+     "tn": 240,
+     "fn": 0,
+     "accuracy": 0.8,
+     "accuracy_ci": [
+      0.7510701139033206,
+      0.8413438280980382
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.2,
+     "fpr_ci": [
+      0.15865617190196185,
+      0.24892988609667954
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 52,
+     "fp": 49,
+     "tn": 142,
+     "fn": 10,
+     "accuracy": 0.766798418972332,
+     "accuracy_ci": [
+      0.7109375923372759,
+      0.8146781957593564
+     ],
+     "phishing_recall": 0.8387096774193549,
+     "recall_ci": [
+      0.7279343069043936,
+      0.9099602764593157
+     ],
+     "fpr": 0.25654450261780104,
+     "fpr_ci": [
+      0.19983392576813855,
+      0.3228552740741949
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 238,
+     "fp": 123,
+     "tn": 351,
+     "fn": 150,
+     "accuracy": 0.6832946635730859,
+     "accuracy_ci": [
+      0.6514845277790642,
+      0.7134783014497463
+     ],
+     "phishing_recall": 0.6134020618556701,
+     "recall_ci": [
+      0.564060123537366,
+      0.660520421254203
+     ],
+     "fpr": 0.25949367088607594,
+     "fpr_ci": [
+      0.22207522406119873,
+      0.3007792113835176
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 410,
+     "fp": 101,
+     "tn": 199,
+     "fn": 290,
+     "accuracy": 0.609,
+     "accuracy_ci": [
+      0.5783929481543383,
+      0.6387727879538286
+     ],
+     "phishing_recall": 0.5857142857142857,
+     "recall_ci": [
+      0.5488509796109355,
+      0.6216419267475406
+     ],
+     "fpr": 0.33666666666666667,
+     "fpr_ci": [
+      0.28555447659565275,
+      0.3919090438702742
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 81,
+     "bare_phish_www_legit": 61,
+     "bare_legit_www_phish": 20,
+     "mcnemar_p": 8.811927405178393e-06,
+     "fpr_bare": 0.33666666666666667,
+     "fpr_www": 0.2
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.7727272727272727
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.2627450980392157
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Random Forest": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 396,
+     "fp": 0,
+     "tn": 0,
+     "fn": 304,
+     "accuracy": 0.5657142857142857,
+     "accuracy_ci": [
+      0.528734986621622,
+      0.6019762415865431
+     ],
+     "phishing_recall": 0.5657142857142857,
+     "recall_ci": [
+      0.528734986621622,
+      0.6019762415865431
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 224,
+     "fp": 0,
+     "tn": 0,
+     "fn": 164,
+     "accuracy": 0.5773195876288659,
+     "accuracy_ci": [
+      0.5276437221816881,
+      0.6254793765398361
+     ],
+     "phishing_recall": 0.5773195876288659,
+     "recall_ci": [
+      0.5276437221816881,
+      0.6254793765398361
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 104,
+     "tn": 196,
+     "fn": 0,
+     "accuracy": 0.6533333333333333,
+     "accuracy_ci": [
+      0.5978469867996586,
+      0.7049423613343692
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.3466666666666667,
+     "fpr_ci": [
+      0.29505763866563084,
+      0.40215301320034147
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 48,
+     "tn": 252,
+     "fn": 0,
+     "accuracy": 0.84,
+     "accuracy_ci": [
+      0.7942554091313135,
+      0.8771470584702262
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.16,
+     "fpr_ci": [
+      0.12285294152977377,
+      0.20574459086868646
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 58,
+     "fp": 72,
+     "tn": 119,
+     "fn": 4,
+     "accuracy": 0.6996047430830039,
+     "accuracy_ci": [
+      0.640474229154023,
+      0.7527642493479018
+     ],
+     "phishing_recall": 0.9354838709677419,
+     "recall_ci": [
+      0.8455226734181273,
+      0.974627505192356
+     ],
+     "fpr": 0.3769633507853403,
+     "fpr_ci": [
+      0.31129700564782564,
+      0.4474814071757191
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 224,
+     "fp": 127,
+     "tn": 347,
+     "fn": 164,
+     "accuracy": 0.6624129930394431,
+     "accuracy_ci": [
+      0.6301853423704299,
+      0.693199443022187
+     ],
+     "phishing_recall": 0.5773195876288659,
+     "recall_ci": [
+      0.5276437221816881,
+      0.6254793765398361
+     ],
+     "fpr": 0.2679324894514768,
+     "fpr_ci": [
+      0.23004416342830075,
+      0.3095522216499343
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 396,
+     "fp": 104,
+     "tn": 196,
+     "fn": 304,
+     "accuracy": 0.592,
+     "accuracy_ci": [
+      0.5612430287912437,
+      0.6220528218688605
+     ],
+     "phishing_recall": 0.5657142857142857,
+     "recall_ci": [
+      0.528734986621622,
+      0.6019762415865431
+     ],
+     "fpr": 0.3466666666666667,
+     "fpr_ci": [
+      0.29505763866563084,
+      0.40215301320034147
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 74,
+     "bare_phish_www_legit": 65,
+     "bare_legit_www_phish": 9,
+     "mcnemar_p": 1.6200360732097777e-10,
+     "fpr_bare": 0.3466666666666667,
+     "fpr_www": 0.16
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.4772727272727273
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.3254901960784314
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Decision Tree": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 373,
+     "fp": 0,
+     "tn": 0,
+     "fn": 327,
+     "accuracy": 0.5328571428571428,
+     "accuracy_ci": [
+      0.49581792018679105,
+      0.5695376939172913
+     ],
+     "phishing_recall": 0.5328571428571428,
+     "recall_ci": [
+      0.49581792018679105,
+      0.5695376939172913
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 222,
+     "fp": 0,
+     "tn": 0,
+     "fn": 166,
+     "accuracy": 0.5721649484536082,
+     "accuracy_ci": [
+      0.5224632210349998,
+      0.6204516711050894
+     ],
+     "phishing_recall": 0.5721649484536082,
+     "recall_ci": [
+      0.5224632210349998,
+      0.6204516711050894
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 88,
+     "tn": 212,
+     "fn": 0,
+     "accuracy": 0.7066666666666667,
+     "accuracy_ci": [
+      0.6527928854718688,
+      0.7553144967957339
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.29333333333333333,
+     "fpr_ci": [
+      0.24468550320426607,
+      0.34720711452813136
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 49,
+     "tn": 251,
+     "fn": 0,
+     "accuracy": 0.8366666666666667,
+     "accuracy_ci": [
+      0.7906259121631731,
+      0.8741941783050182
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.16333333333333333,
+     "fpr_ci": [
+      0.12580582169498175,
+      0.2093740878368269
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 56,
+     "fp": 61,
+     "tn": 130,
+     "fn": 6,
+     "accuracy": 0.7351778656126482,
+     "accuracy_ci": [
+      0.6775826857689929,
+      0.7857378978124828
+     ],
+     "phishing_recall": 0.9032258064516129,
+     "recall_ci": [
+      0.8045095713255586,
+      0.9548887422026668
+     ],
+     "fpr": 0.3193717277486911,
+     "fpr_ci": [
+      0.2573698938650381,
+      0.3884962866631447
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 222,
+     "fp": 115,
+     "tn": 359,
+     "fn": 166,
+     "accuracy": 0.6740139211136891,
+     "accuracy_ci": [
+      0.6420095796574823,
+      0.7044741189774641
+     ],
+     "phishing_recall": 0.5721649484536082,
+     "recall_ci": [
+      0.5224632210349998,
+      0.6204516711050894
+     ],
+     "fpr": 0.24261603375527427,
+     "fpr_ci": [
+      0.20619416464442847,
+      0.2831763715332505
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 373,
+     "fp": 88,
+     "tn": 212,
+     "fn": 327,
+     "accuracy": 0.585,
+     "accuracy_ci": [
+      0.554192241352641,
+      0.6151571858876725
+     ],
+     "phishing_recall": 0.5328571428571428,
+     "recall_ci": [
+      0.49581792018679105,
+      0.5695376939172913
+     ],
+     "fpr": 0.29333333333333333,
+     "fpr_ci": [
+      0.24468550320426607,
+      0.34720711452813136
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 75,
+     "bare_phish_www_legit": 57,
+     "bare_legit_www_phish": 18,
+     "mcnemar_p": 1.1447034215390387e-05,
+     "fpr_bare": 0.29333333333333333,
+     "fpr_www": 0.16333333333333333
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.4318181818181818
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.27058823529411763
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Stacking": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 395,
+     "fp": 0,
+     "tn": 0,
+     "fn": 305,
+     "accuracy": 0.5642857142857143,
+     "accuracy_ci": [
+      0.5273004508231937,
+      0.6005692289456633
+     ],
+     "phishing_recall": 0.5642857142857143,
+     "recall_ci": [
+      0.5273004508231937,
+      0.6005692289456633
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 223,
+     "fp": 0,
+     "tn": 0,
+     "fn": 165,
+     "accuracy": 0.5747422680412371,
+     "accuracy_ci": [
+      0.5250527981080276,
+      0.622966197322779
+     ],
+     "phishing_recall": 0.5747422680412371,
+     "recall_ci": [
+      0.5250527981080276,
+      0.622966197322779
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 109,
+     "tn": 191,
+     "fn": 0,
+     "accuracy": 0.6366666666666667,
+     "accuracy_ci": [
+      0.5808305794961457,
+      0.68904688297114
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.36333333333333334,
+     "fpr_ci": [
+      0.31095311702886,
+      0.41916942050385436
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 47,
+     "tn": 253,
+     "fn": 0,
+     "accuracy": 0.8433333333333334,
+     "accuracy_ci": [
+      0.7978910650197151,
+      0.8800937797151731
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.15666666666666668,
+     "fpr_ci": [
+      0.11990622028482688,
+      0.20210893498028493
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 57,
+     "fp": 71,
+     "tn": 120,
+     "fn": 5,
+     "accuracy": 0.6996047430830039,
+     "accuracy_ci": [
+      0.640474229154023,
+      0.7527642493479018
+     ],
+     "phishing_recall": 0.9193548387096774,
+     "recall_ci": [
+      0.824712077925188,
+      0.9650621681441662
+     ],
+     "fpr": 0.3717277486910995,
+     "fpr_ci": [
+      0.3063516247355437,
+      0.4421620396975136
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 223,
+     "fp": 126,
+     "tn": 348,
+     "fn": 165,
+     "accuracy": 0.6624129930394431,
+     "accuracy_ci": [
+      0.6301853423704299,
+      0.693199443022187
+     ],
+     "phishing_recall": 0.5747422680412371,
+     "recall_ci": [
+      0.5250527981080276,
+      0.622966197322779
+     ],
+     "fpr": 0.26582278481012656,
+     "fpr_ci": [
+      0.22805020379889096,
+      0.3073606938709643
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 395,
+     "fp": 109,
+     "tn": 191,
+     "fn": 305,
+     "accuracy": 0.586,
+     "accuracy_ci": [
+      0.5551991092840345,
+      0.6161426641591063
+     ],
+     "phishing_recall": 0.5642857142857143,
+     "recall_ci": [
+      0.5273004508231937,
+      0.6005692289456633
+     ],
+     "fpr": 0.36333333333333334,
+     "fpr_ci": [
+      0.31095311702886,
+      0.41916942050385436
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 78,
+     "bare_phish_www_legit": 70,
+     "bare_legit_www_phish": 8,
+     "mcnemar_p": 4.953940778907502e-12,
+     "fpr_bare": 0.36333333333333334,
+     "fpr_www": 0.15666666666666668
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.5909090909090909
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.3254901960784314
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "majority_vote": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 390,
+     "fp": 0,
+     "tn": 0,
+     "fn": 310,
+     "accuracy": 0.5571428571428572,
+     "accuracy_ci": [
+      0.5201323769454439,
+      0.5935295606268735
+     ],
+     "phishing_recall": 0.5571428571428572,
+     "recall_ci": [
+      0.5201323769454439,
+      0.5935295606268735
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 218,
+     "fp": 0,
+     "tn": 0,
+     "fn": 170,
+     "accuracy": 0.5618556701030928,
+     "accuracy_ci": [
+      0.5121183226819509,
+      0.6103801562952685
+     ],
+     "phishing_recall": 0.5618556701030928,
+     "recall_ci": [
+      0.5121183226819509,
+      0.6103801562952685
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 99,
+     "tn": 201,
+     "fn": 0,
+     "accuracy": 0.67,
+     "accuracy_ci": [
+      0.6149348137768542,
+      0.7207664200239157
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.33,
+     "fpr_ci": [
+      0.27923357997608433,
+      0.3850651862231458
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 45,
+     "tn": 255,
+     "fn": 0,
+     "accuracy": 0.85,
+     "accuracy_ci": [
+      0.8051814866362912,
+      0.8859681123652938
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.15,
+     "fpr_ci": [
+      0.1140318876347062,
+      0.19481851336370873
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 57,
+     "fp": 59,
+     "tn": 132,
+     "fn": 5,
+     "accuracy": 0.7470355731225297,
+     "accuracy_ci": [
+      0.6900476516136176,
+      0.796633633661042
+     ],
+     "phishing_recall": 0.9193548387096774,
+     "recall_ci": [
+      0.824712077925188,
+      0.9650621681441662
+     ],
+     "fpr": 0.3089005235602094,
+     "fpr_ci": [
+      0.24768141607352573,
+      0.3776552676736821
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 218,
+     "fp": 114,
+     "tn": 360,
+     "fn": 170,
+     "accuracy": 0.6705336426914154,
+     "accuracy_ci": [
+      0.6384600620982649,
+      0.7010939625639828
+     ],
+     "phishing_recall": 0.5618556701030928,
+     "recall_ci": [
+      0.5121183226819509,
+      0.6103801562952685
+     ],
+     "fpr": 0.24050632911392406,
+     "fpr_ci": [
+      0.20421455159783136,
+      0.28097049717146794
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 390,
+     "fp": 99,
+     "tn": 201,
+     "fn": 310,
+     "accuracy": 0.591,
+     "accuracy_ci": [
+      0.5602353853201139,
+      0.621068119137163
+     ],
+     "phishing_recall": 0.5571428571428572,
+     "recall_ci": [
+      0.5201323769454439,
+      0.5935295606268735
+     ],
+     "fpr": 0.33,
+     "fpr_ci": [
+      0.27923357997608433,
+      0.3850651862231458
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 82,
+     "bare_phish_www_legit": 68,
+     "bare_legit_www_phish": 14,
+     "mcnemar_p": 4.831592248201723e-09,
+     "fpr_bare": 0.33,
+     "fpr_www": 0.15
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.5909090909090909
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.28627450980392155
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   }
+  },
+  "C_fixed": {
+   "KNN": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 439,
+     "fp": 0,
+     "tn": 0,
+     "fn": 261,
+     "accuracy": 0.6271428571428571,
+     "accuracy_ci": [
+      0.5907170970162727,
+      0.6621807140821334
+     ],
+     "phishing_recall": 0.6271428571428571,
+     "recall_ci": [
+      0.5907170970162727,
+      0.6621807140821334
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 237,
+     "fp": 0,
+     "tn": 0,
+     "fn": 151,
+     "accuracy": 0.6108247422680413,
+     "accuracy_ci": [
+      0.5614499461689878,
+      0.6580264953318636
+     ],
+     "phishing_recall": 0.6108247422680413,
+     "recall_ci": [
+      0.5614499461689878,
+      0.6580264953318636
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 85,
+     "tn": 215,
+     "fn": 0,
+     "accuracy": 0.7166666666666667,
+     "accuracy_ci": [
+      0.6631845423956875,
+      0.7646699712719605
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.2833333333333333,
+     "fpr_ci": [
+      0.23533002872803954,
+      0.33681545760431253
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 83,
+     "tn": 217,
+     "fn": 0,
+     "accuracy": 0.7233333333333334,
+     "accuracy_ci": [
+      0.6701290366526463,
+      0.7708902312816984
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.27666666666666667,
+     "fpr_ci": [
+      0.22910976871830163,
+      0.3298709633473536
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 37,
+     "fp": 34,
+     "tn": 157,
+     "fn": 25,
+     "accuracy": 0.766798418972332,
+     "accuracy_ci": [
+      0.7109375923372759,
+      0.8146781957593564
+     ],
+     "phishing_recall": 0.5967741935483871,
+     "recall_ci": [
+      0.4725024243632989,
+      0.7097531708834752
+     ],
+     "fpr": 0.17801047120418848,
+     "fpr_ci": [
+      0.1302731272638168,
+      0.23844484672120486
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 237,
+     "fp": 83,
+     "tn": 391,
+     "fn": 151,
+     "accuracy": 0.728538283062645,
+     "accuracy_ci": [
+      0.6978847442632506,
+      0.757163846610646
+     ],
+     "phishing_recall": 0.6108247422680413,
+     "recall_ci": [
+      0.5614499461689878,
+      0.6580264953318636
+     ],
+     "fpr": 0.1751054852320675,
+     "fpr_ci": [
+      0.14354036996305225,
+      0.21189456914647692
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 439,
+     "fp": 85,
+     "tn": 215,
+     "fn": 261,
+     "accuracy": 0.654,
+     "accuracy_ci": [
+      0.6239774579247238,
+      0.682843857310668
+     ],
+     "phishing_recall": 0.6271428571428571,
+     "recall_ci": [
+      0.5907170970162727,
+      0.6621807140821334
+     ],
+     "fpr": 0.2833333333333333,
+     "fpr_ci": [
+      0.23533002872803954,
+      0.33681545760431253
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 6,
+     "bare_phish_www_legit": 4,
+     "bare_legit_www_phish": 2,
+     "mcnemar_p": 0.6830913983096086,
+     "fpr_bare": 0.2833333333333333,
+     "fpr_www": 0.27666666666666667
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.8409090909090909
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.18823529411764706
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "SVM": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 533,
+     "fp": 0,
+     "tn": 0,
+     "fn": 167,
+     "accuracy": 0.7614285714285715,
+     "accuracy_ci": [
+      0.7284815622737673,
+      0.7915218021195849
+     ],
+     "phishing_recall": 0.7614285714285715,
+     "recall_ci": [
+      0.7284815622737673,
+      0.7915218021195849
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 282,
+     "fp": 0,
+     "tn": 0,
+     "fn": 106,
+     "accuracy": 0.7268041237113402,
+     "accuracy_ci": [
+      0.68040342588355,
+      0.7687576636995875
+     ],
+     "phishing_recall": 0.7268041237113402,
+     "recall_ci": [
+      0.68040342588355,
+      0.7687576636995875
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 93,
+     "tn": 207,
+     "fn": 0,
+     "accuracy": 0.69,
+     "accuracy_ci": [
+      0.6355381623460284,
+      0.7396573342548319
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.31,
+     "fpr_ci": [
+      0.260342665745168,
+      0.3644618376539715
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 93,
+     "tn": 207,
+     "fn": 0,
+     "accuracy": 0.69,
+     "accuracy_ci": [
+      0.6355381623460284,
+      0.7396573342548319
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.31,
+     "fpr_ci": [
+      0.260342665745168,
+      0.3644618376539715
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 50,
+     "fp": 38,
+     "tn": 153,
+     "fn": 12,
+     "accuracy": 0.8023715415019763,
+     "accuracy_ci": [
+      0.7489386253861504,
+      0.846759267790033
+     ],
+     "phishing_recall": 0.8064516129032258,
+     "recall_ci": [
+      0.6914796824829172,
+      0.885663035798534
+     ],
+     "fpr": 0.19895287958115182,
+     "fpr_ci": [
+      0.14851945837662475,
+      0.26125750917034674
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 282,
+     "fp": 95,
+     "tn": 379,
+     "fn": 106,
+     "accuracy": 0.7668213457076566,
+     "accuracy_ci": [
+      0.7374464291522049,
+      0.7938285754213799
+     ],
+     "phishing_recall": 0.7268041237113402,
+     "recall_ci": [
+      0.68040342588355,
+      0.7687576636995875
+     ],
+     "fpr": 0.20042194092827004,
+     "fpr_ci": [
+      0.16685606980538525,
+      0.23880471820470006
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 533,
+     "fp": 93,
+     "tn": 207,
+     "fn": 167,
+     "accuracy": 0.74,
+     "accuracy_ci": [
+      0.7119312432576527,
+      0.76623184542088
+     ],
+     "phishing_recall": 0.7614285714285715,
+     "recall_ci": [
+      0.7284815622737673,
+      0.7915218021195849
+     ],
+     "fpr": 0.31,
+     "fpr_ci": [
+      0.260342665745168,
+      0.3644618376539715
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 8,
+     "bare_phish_www_legit": 4,
+     "bare_legit_www_phish": 4,
+     "mcnemar_p": 0.7236736098317629,
+     "fpr_bare": 0.31,
+     "fpr_www": 0.31
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.8863636363636364
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.21176470588235294
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Logistic Regression": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 530,
+     "fp": 0,
+     "tn": 0,
+     "fn": 170,
+     "accuracy": 0.7571428571428571,
+     "accuracy_ci": [
+      0.7240284468749779,
+      0.7874502722004505
+     ],
+     "phishing_recall": 0.7571428571428571,
+     "recall_ci": [
+      0.7240284468749779,
+      0.7874502722004505
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 284,
+     "fp": 0,
+     "tn": 0,
+     "fn": 104,
+     "accuracy": 0.7319587628865979,
+     "accuracy_ci": [
+      0.685768123382858,
+      0.7736011727817146
+     ],
+     "phishing_recall": 0.7319587628865979,
+     "recall_ci": [
+      0.685768123382858,
+      0.7736011727817146
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 85,
+     "tn": 215,
+     "fn": 0,
+     "accuracy": 0.7166666666666667,
+     "accuracy_ci": [
+      0.6631845423956875,
+      0.7646699712719605
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.2833333333333333,
+     "fpr_ci": [
+      0.23533002872803954,
+      0.33681545760431253
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 86,
+     "tn": 214,
+     "fn": 0,
+     "accuracy": 0.7133333333333334,
+     "accuracy_ci": [
+      0.6597173468493974,
+      0.7615547896849021
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.2866666666666667,
+     "fpr_ci": [
+      0.238445210315098,
+      0.3402826531506026
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 50,
+     "fp": 38,
+     "tn": 153,
+     "fn": 12,
+     "accuracy": 0.8023715415019763,
+     "accuracy_ci": [
+      0.7489386253861504,
+      0.846759267790033
+     ],
+     "phishing_recall": 0.8064516129032258,
+     "recall_ci": [
+      0.6914796824829172,
+      0.885663035798534
+     ],
+     "fpr": 0.19895287958115182,
+     "fpr_ci": [
+      0.14851945837662475,
+      0.26125750917034674
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 284,
+     "fp": 92,
+     "tn": 382,
+     "fn": 104,
+     "accuracy": 0.7726218097447796,
+     "accuracy_ci": [
+      0.7434673698996457,
+      0.799357091295104
+     ],
+     "phishing_recall": 0.7319587628865979,
+     "recall_ci": [
+      0.685768123382858,
+      0.7736011727817146
+     ],
+     "fpr": 0.1940928270042194,
+     "fpr_ci": [
+      0.16100513914234177,
+      0.23209918664260454
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 530,
+     "fp": 85,
+     "tn": 215,
+     "fn": 170,
+     "accuracy": 0.745,
+     "accuracy_ci": [
+      0.7170828966141466,
+      0.771041923078522
+     ],
+     "phishing_recall": 0.7571428571428571,
+     "recall_ci": [
+      0.7240284468749779,
+      0.7874502722004505
+     ],
+     "fpr": 0.2833333333333333,
+     "fpr_ci": [
+      0.23533002872803954,
+      0.33681545760431253
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 11,
+     "bare_phish_www_legit": 5,
+     "bare_legit_www_phish": 6,
+     "mcnemar_p": 1.0,
+     "fpr_bare": 0.2833333333333333,
+     "fpr_www": 0.2866666666666667
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.7272727272727273
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.20784313725490197
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Random Forest": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 385,
+     "fp": 0,
+     "tn": 0,
+     "fn": 315,
+     "accuracy": 0.55,
+     "accuracy_ci": [
+      0.5129719494685977,
+      0.5864822459071802
+     ],
+     "phishing_recall": 0.55,
+     "recall_ci": [
+      0.5129719494685977,
+      0.5864822459071802
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 217,
+     "fp": 0,
+     "tn": 0,
+     "fn": 171,
+     "accuracy": 0.5592783505154639,
+     "accuracy_ci": [
+      0.5095354365963297,
+      0.6078589390901722
+     ],
+     "phishing_recall": 0.5592783505154639,
+     "recall_ci": [
+      0.5095354365963297,
+      0.6078589390901722
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 62,
+     "tn": 238,
+     "fn": 0,
+     "accuracy": 0.7933333333333333,
+     "accuracy_ci": [
+      0.7439440144288735,
+      0.8353051733057882
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.20666666666666667,
+     "fpr_ci": [
+      0.16469482669421182,
+      0.25605598557112647
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 59,
+     "tn": 241,
+     "fn": 0,
+     "accuracy": 0.8033333333333333,
+     "accuracy_ci": [
+      0.7546402726922234,
+      0.8443560464424835
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.19666666666666666,
+     "fpr_ci": [
+      0.15564395355751642,
+      0.2453597273077765
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 39,
+     "fp": 34,
+     "tn": 157,
+     "fn": 23,
+     "accuracy": 0.7747035573122529,
+     "accuracy_ci": [
+      0.7193360407044536,
+      0.8218535485209677
+     ],
+     "phishing_recall": 0.6290322580645161,
+     "recall_ci": [
+      0.504577349121774,
+      0.7384301112072582
+     ],
+     "fpr": 0.17801047120418848,
+     "fpr_ci": [
+      0.1302731272638168,
+      0.23844484672120486
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 217,
+     "fp": 74,
+     "tn": 400,
+     "fn": 171,
+     "accuracy": 0.7157772621809745,
+     "accuracy_ci": [
+      0.684760819619344,
+      0.7448789666879898
+     ],
+     "phishing_recall": 0.5592783505154639,
+     "recall_ci": [
+      0.5095354365963297,
+      0.6078589390901722
+     ],
+     "fpr": 0.15611814345991562,
+     "fpr_ci": [
+      0.12622076154237932,
+      0.19154479089173276
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 385,
+     "fp": 62,
+     "tn": 238,
+     "fn": 315,
+     "accuracy": 0.623,
+     "accuracy_ci": [
+      0.5925451445892167,
+      0.6525134383585312
+     ],
+     "phishing_recall": 0.55,
+     "recall_ci": [
+      0.5129719494685977,
+      0.5864822459071802
+     ],
+     "fpr": 0.20666666666666667,
+     "fpr_ci": [
+      0.16469482669421182,
+      0.25605598557112647
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 15,
+     "bare_phish_www_legit": 9,
+     "bare_legit_www_phish": 6,
+     "mcnemar_p": 0.6055766163353462,
+     "fpr_bare": 0.20666666666666667,
+     "fpr_www": 0.19666666666666666
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.5
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.1568627450980392
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Decision Tree": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 376,
+     "fp": 0,
+     "tn": 0,
+     "fn": 324,
+     "accuracy": 0.5371428571428571,
+     "accuracy_ci": [
+      0.5001023395638322,
+      0.5737779198581741
+     ],
+     "phishing_recall": 0.5371428571428571,
+     "recall_ci": [
+      0.5001023395638322,
+      0.5737779198581741
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 206,
+     "fp": 0,
+     "tn": 0,
+     "fn": 182,
+     "accuracy": 0.5309278350515464,
+     "accuracy_ci": [
+      0.4812110128458239,
+      0.5800382266427858
+     ],
+     "phishing_recall": 0.5309278350515464,
+     "recall_ci": [
+      0.4812110128458239,
+      0.5800382266427858
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 73,
+     "tn": 227,
+     "fn": 0,
+     "accuracy": 0.7566666666666667,
+     "accuracy_ci": [
+      0.7050638169697229,
+      0.8017792222981063
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.24333333333333335,
+     "fpr_ci": [
+      0.19822077770189378,
+      0.29493618303027724
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 68,
+     "tn": 232,
+     "fn": 0,
+     "accuracy": 0.7733333333333333,
+     "accuracy_ci": [
+      0.7226736931316665,
+      0.8170812318029047
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.22666666666666666,
+     "fpr_ci": [
+      0.18291876819709538,
+      0.2773263068683335
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 31,
+     "fp": 36,
+     "tn": 155,
+     "fn": 31,
+     "accuracy": 0.7351778656126482,
+     "accuracy_ci": [
+      0.6775826857689929,
+      0.7857378978124828
+     ],
+     "phishing_recall": 0.5,
+     "recall_ci": [
+      0.37922532216457727,
+      0.6207746778354227
+     ],
+     "fpr": 0.18848167539267016,
+     "fpr_ci": [
+      0.13936531665596513,
+      0.24988215411003145
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 206,
+     "fp": 77,
+     "tn": 397,
+     "fn": 182,
+     "accuracy": 0.6995359628770301,
+     "accuracy_ci": [
+      0.6680999975318562,
+      0.7292013102362158
+     ],
+     "phishing_recall": 0.5309278350515464,
+     "recall_ci": [
+      0.4812110128458239,
+      0.5800382266427858
+     ],
+     "fpr": 0.16244725738396623,
+     "fpr_ci": [
+      0.13197664722821517,
+      0.19834536743103592
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 376,
+     "fp": 73,
+     "tn": 227,
+     "fn": 324,
+     "accuracy": 0.603,
+     "accuracy_ci": [
+      0.5723357047362359,
+      0.6328759541549678
+     ],
+     "phishing_recall": 0.5371428571428571,
+     "recall_ci": [
+      0.5001023395638322,
+      0.5737779198581741
+     ],
+     "fpr": 0.24333333333333335,
+     "fpr_ci": [
+      0.19822077770189378,
+      0.29493618303027724
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 13,
+     "bare_phish_www_legit": 9,
+     "bare_legit_www_phish": 4,
+     "mcnemar_p": 0.2672574931543847,
+     "fpr_bare": 0.24333333333333335,
+     "fpr_www": 0.22666666666666666
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.7045454545454546
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.16470588235294117
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Stacking": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 400,
+     "fp": 0,
+     "tn": 0,
+     "fn": 300,
+     "accuracy": 0.5714285714285714,
+     "accuracy_ci": [
+      0.5344762113824562,
+      0.6076012105829405
+     ],
+     "phishing_recall": 0.5714285714285714,
+     "recall_ci": [
+      0.5344762113824562,
+      0.6076012105829405
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 225,
+     "fp": 0,
+     "tn": 0,
+     "fn": 163,
+     "accuracy": 0.5798969072164949,
+     "accuracy_ci": [
+      0.5302359964697958,
+      0.6279912055424459
+     ],
+     "phishing_recall": 0.5798969072164949,
+     "recall_ci": [
+      0.5302359964697958,
+      0.6279912055424459
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 68,
+     "tn": 232,
+     "fn": 0,
+     "accuracy": 0.7733333333333333,
+     "accuracy_ci": [
+      0.7226736931316665,
+      0.8170812318029047
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.22666666666666666,
+     "fpr_ci": [
+      0.18291876819709538,
+      0.2773263068683335
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 65,
+     "tn": 235,
+     "fn": 0,
+     "accuracy": 0.7833333333333333,
+     "accuracy_ci": [
+      0.7332891734257104,
+      0.826212882908906
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.21666666666666667,
+     "fpr_ci": [
+      0.173787117091094,
+      0.2667108265742896
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 44,
+     "fp": 36,
+     "tn": 155,
+     "fn": 18,
+     "accuracy": 0.7865612648221344,
+     "accuracy_ci": [
+      0.7319819582027469,
+      0.8325683327158582
+     ],
+     "phishing_recall": 0.7096774193548387,
+     "recall_ci": [
+      0.5871211868886292,
+      0.8077659361460481
+     ],
+     "fpr": 0.18848167539267016,
+     "fpr_ci": [
+      0.13936531665596513,
+      0.24988215411003145
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 225,
+     "fp": 80,
+     "tn": 394,
+     "fn": 163,
+     "accuracy": 0.7180974477958236,
+     "accuracy_ci": [
+      0.6871447667819118,
+      0.7471148021738879
+     ],
+     "phishing_recall": 0.5798969072164949,
+     "recall_ci": [
+      0.5302359964697958,
+      0.6279912055424459
+     ],
+     "fpr": 0.16877637130801687,
+     "fpr_ci": [
+      0.13775010963227943,
+      0.20512836725211067
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 400,
+     "fp": 68,
+     "tn": 232,
+     "fn": 300,
+     "accuracy": 0.632,
+     "accuracy_ci": [
+      0.6016569549774633,
+      0.6613327437957297
+     ],
+     "phishing_recall": 0.5714285714285714,
+     "recall_ci": [
+      0.5344762113824562,
+      0.6076012105829405
+     ],
+     "fpr": 0.22666666666666666,
+     "fpr_ci": [
+      0.18291876819709538,
+      0.2773263068683335
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 15,
+     "bare_phish_www_legit": 9,
+     "bare_legit_www_phish": 6,
+     "mcnemar_p": 0.6055766163353462,
+     "fpr_bare": 0.22666666666666666,
+     "fpr_www": 0.21666666666666667
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.5681818181818182
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.16862745098039217
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "majority_vote": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 392,
+     "fp": 0,
+     "tn": 0,
+     "fn": 308,
+     "accuracy": 0.56,
+     "accuracy_ci": [
+      0.5229986867867018,
+      0.5963463476642317
+     ],
+     "phishing_recall": 0.56,
+     "recall_ci": [
+      0.5229986867867018,
+      0.5963463476642317
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 215,
+     "fp": 0,
+     "tn": 0,
+     "fn": 173,
+     "accuracy": 0.5541237113402062,
+     "accuracy_ci": [
+      0.5043736526794923,
+      0.6028125164255748
+     ],
+     "phishing_recall": 0.5541237113402062,
+     "recall_ci": [
+      0.5043736526794923,
+      0.6028125164255748
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 67,
+     "tn": 233,
+     "fn": 0,
+     "accuracy": 0.7766666666666666,
+     "accuracy_ci": [
+      0.726207930343667,
+      0.8201293717242524
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.22333333333333333,
+     "fpr_ci": [
+      0.1798706282757476,
+      0.27379206965633285
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 63,
+     "tn": 237,
+     "fn": 0,
+     "accuracy": 0.79,
+     "accuracy_ci": [
+      0.7403879054849664,
+      0.832278905116347
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.21,
+     "fpr_ci": [
+      0.16772109488365303,
+      0.25961209451503364
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 41,
+     "fp": 29,
+     "tn": 162,
+     "fn": 21,
+     "accuracy": 0.8023715415019763,
+     "accuracy_ci": [
+      0.7489386253861504,
+      0.846759267790033
+     ],
+     "phishing_recall": 0.6612903225806451,
+     "recall_ci": [
+      0.5371746717131097,
+      0.7665846536981803
+     ],
+     "fpr": 0.1518324607329843,
+     "fpr_ci": [
+      0.10784236666714009,
+      0.2095518653654443
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 215,
+     "fp": 68,
+     "tn": 406,
+     "fn": 173,
+     "accuracy": 0.7204176334106729,
+     "accuracy_ci": [
+      0.6895296922961122,
+      0.7493496593081536
+     ],
+     "phishing_recall": 0.5541237113402062,
+     "recall_ci": [
+      0.5043736526794923,
+      0.6028125164255748
+     ],
+     "fpr": 0.14345991561181434,
+     "fpr_ci": [
+      0.11476524029589986,
+      0.1778873876879341
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 392,
+     "fp": 67,
+     "tn": 233,
+     "fn": 308,
+     "accuracy": 0.625,
+     "accuracy_ci": [
+      0.5945690386793249,
+      0.6544742366740776
+     ],
+     "phishing_recall": 0.56,
+     "recall_ci": [
+      0.5229986867867018,
+      0.5963463476642317
+     ],
+     "fpr": 0.22333333333333333,
+     "fpr_ci": [
+      0.1798706282757476,
+      0.27379206965633285
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 12,
+     "bare_phish_www_legit": 8,
+     "bare_legit_www_phish": 4,
+     "mcnemar_p": 0.3864762307712325,
+     "fpr_bare": 0.22333333333333333,
+     "fpr_www": 0.21
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.6818181818181818
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.1450980392156863
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   }
+  },
+  "C_cert": {
+   "KNN": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 462,
+     "fp": 0,
+     "tn": 0,
+     "fn": 238,
+     "accuracy": 0.66,
+     "accuracy_ci": [
+      0.6241188819395825,
+      0.6941345432629064
+     ],
+     "phishing_recall": 0.66,
+     "recall_ci": [
+      0.6241188819395825,
+      0.6941345432629064
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 263,
+     "fp": 0,
+     "tn": 0,
+     "fn": 125,
+     "accuracy": 0.6778350515463918,
+     "accuracy_ci": [
+      0.6297884656921654,
+      0.7223946613673403
+     ],
+     "phishing_recall": 0.6778350515463918,
+     "recall_ci": [
+      0.6297884656921654,
+      0.7223946613673403
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 76,
+     "tn": 224,
+     "fn": 0,
+     "accuracy": 0.7466666666666667,
+     "accuracy_ci": [
+      0.6945448785767366,
+      0.7925510292910473
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.25333333333333335,
+     "fpr_ci": [
+      0.2074489707089529,
+      0.3054551214232634
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 69,
+     "tn": 231,
+     "fn": 0,
+     "accuracy": 0.77,
+     "accuracy_ci": [
+      0.7191436245386645,
+      0.8140289232625583
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.23,
+     "fpr_ci": [
+      0.18597107673744184,
+      0.28085637546133546
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 36,
+     "fp": 40,
+     "tn": 151,
+     "fn": 26,
+     "accuracy": 0.7391304347826086,
+     "accuracy_ci": [
+      0.6817321265359253,
+      0.7893753576099449
+     ],
+     "phishing_recall": 0.5806451612903226,
+     "recall_ci": [
+      0.45665361737846166,
+      0.6952260453271835
+     ],
+     "fpr": 0.2094240837696335,
+     "fpr_ci": [
+      0.15773195758275677,
+      0.2725745067451896
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 263,
+     "fp": 87,
+     "tn": 387,
+     "fn": 125,
+     "accuracy": 0.7540603248259861,
+     "accuracy_ci": [
+      0.7242260042753264,
+      0.7816401957316956
+     ],
+     "phishing_recall": 0.6778350515463918,
+     "recall_ci": [
+      0.6297884656921654,
+      0.7223946613673403
+     ],
+     "fpr": 0.18354430379746836,
+     "fpr_ci": [
+      0.1512856294255371,
+      0.22089125931751083
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 462,
+     "fp": 76,
+     "tn": 224,
+     "fn": 238,
+     "accuracy": 0.686,
+     "accuracy_ci": [
+      0.6565682399199134,
+      0.7140081538059494
+     ],
+     "phishing_recall": 0.66,
+     "recall_ci": [
+      0.6241188819395825,
+      0.6941345432629064
+     ],
+     "fpr": 0.25333333333333335,
+     "fpr_ci": [
+      0.2074489707089529,
+      0.3054551214232634
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 11,
+     "bare_phish_www_legit": 9,
+     "bare_legit_www_phish": 2,
+     "mcnemar_p": 0.070440429272088,
+     "fpr_bare": 0.25333333333333335,
+     "fpr_www": 0.23
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.6136363636363636
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.19215686274509805
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "SVM": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 506,
+     "fp": 0,
+     "tn": 0,
+     "fn": 194,
+     "accuracy": 0.7228571428571429,
+     "accuracy_ci": [
+      0.6885512698694933,
+      0.7547302866625445
+     ],
+     "phishing_recall": 0.7228571428571429,
+     "recall_ci": [
+      0.6885512698694933,
+      0.7547302866625445
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 281,
+     "fp": 0,
+     "tn": 0,
+     "fn": 107,
+     "accuracy": 0.7242268041237113,
+     "accuracy_ci": [
+      0.6777238350795783,
+      0.7663331512128418
+     ],
+     "phishing_recall": 0.7242268041237113,
+     "recall_ci": [
+      0.6777238350795783,
+      0.7663331512128418
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 78,
+     "tn": 222,
+     "fn": 0,
+     "accuracy": 0.74,
+     "accuracy_ci": [
+      0.6875509670609357,
+      0.7863801865401512
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.26,
+     "fpr_ci": [
+      0.2136198134598488,
+      0.3124490329390644
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 72,
+     "tn": 228,
+     "fn": 0,
+     "accuracy": 0.76,
+     "accuracy_ci": [
+      0.7085778152541881,
+      0.8048476011469895
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.24,
+     "fpr_ci": [
+      0.1951523988530105,
+      0.29142218474581205
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 52,
+     "fp": 38,
+     "tn": 153,
+     "fn": 10,
+     "accuracy": 0.8102766798418972,
+     "accuracy_ci": [
+      0.757460492244596,
+      0.8538112020603763
+     ],
+     "phishing_recall": 0.8387096774193549,
+     "recall_ci": [
+      0.7279343069043936,
+      0.9099602764593157
+     ],
+     "fpr": 0.19895287958115182,
+     "fpr_ci": [
+      0.14851945837662475,
+      0.26125750917034674
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 281,
+     "fp": 89,
+     "tn": 385,
+     "fn": 107,
+     "accuracy": 0.7726218097447796,
+     "accuracy_ci": [
+      0.7434673698996457,
+      0.799357091295104
+     ],
+     "phishing_recall": 0.7242268041237113,
+     "recall_ci": [
+      0.6777238350795783,
+      0.7663331512128418
+     ],
+     "fpr": 0.1877637130801688,
+     "fpr_ci": [
+      0.1551685064831994,
+      0.2253793570766079
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 506,
+     "fp": 78,
+     "tn": 222,
+     "fn": 194,
+     "accuracy": 0.728,
+     "accuracy_ci": [
+      0.6995857085708711,
+      0.7546692256737347
+     ],
+     "phishing_recall": 0.7228571428571429,
+     "recall_ci": [
+      0.6885512698694933,
+      0.7547302866625445
+     ],
+     "fpr": 0.26,
+     "fpr_ci": [
+      0.2136198134598488,
+      0.3124490329390644
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 12,
+     "bare_phish_www_legit": 9,
+     "bare_legit_www_phish": 3,
+     "mcnemar_p": 0.14891467317876161,
+     "fpr_bare": 0.26,
+     "fpr_www": 0.24
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.6590909090909091
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.19215686274509805
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Logistic Regression": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 525,
+     "fp": 0,
+     "tn": 0,
+     "fn": 175,
+     "accuracy": 0.75,
+     "accuracy_ci": [
+      0.7166160324444459,
+      0.7806549444344428
+     ],
+     "phishing_recall": 0.75,
+     "recall_ci": [
+      0.7166160324444459,
+      0.7806549444344428
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 283,
+     "fp": 0,
+     "tn": 0,
+     "fn": 105,
+     "accuracy": 0.729381443298969,
+     "accuracy_ci": [
+      0.6830848499175196,
+      0.7711803429563354
+     ],
+     "phishing_recall": 0.729381443298969,
+     "recall_ci": [
+      0.6830848499175196,
+      0.7711803429563354
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 84,
+     "tn": 216,
+     "fn": 0,
+     "accuracy": 0.72,
+     "accuracy_ci": [
+      0.6666550937163631,
+      0.7677817970846332
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.28,
+     "fpr_ci": [
+      0.23221820291536688,
+      0.3333449062836369
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 83,
+     "tn": 217,
+     "fn": 0,
+     "accuracy": 0.7233333333333334,
+     "accuracy_ci": [
+      0.6701290366526463,
+      0.7708902312816984
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.27666666666666667,
+     "fpr_ci": [
+      0.22910976871830163,
+      0.3298709633473536
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 50,
+     "fp": 38,
+     "tn": 153,
+     "fn": 12,
+     "accuracy": 0.8023715415019763,
+     "accuracy_ci": [
+      0.7489386253861504,
+      0.846759267790033
+     ],
+     "phishing_recall": 0.8064516129032258,
+     "recall_ci": [
+      0.6914796824829172,
+      0.885663035798534
+     ],
+     "fpr": 0.19895287958115182,
+     "fpr_ci": [
+      0.14851945837662475,
+      0.26125750917034674
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 283,
+     "fp": 92,
+     "tn": 382,
+     "fn": 105,
+     "accuracy": 0.771461716937355,
+     "accuracy_ci": [
+      0.7422625838094934,
+      0.7982519860610233
+     ],
+     "phishing_recall": 0.729381443298969,
+     "recall_ci": [
+      0.6830848499175196,
+      0.7711803429563354
+     ],
+     "fpr": 0.1940928270042194,
+     "fpr_ci": [
+      0.16100513914234177,
+      0.23209918664260454
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 525,
+     "fp": 84,
+     "tn": 216,
+     "fn": 175,
+     "accuracy": 0.741,
+     "accuracy_ci": [
+      0.7129612066968414,
+      0.7671942281845183
+     ],
+     "phishing_recall": 0.75,
+     "recall_ci": [
+      0.7166160324444459,
+      0.7806549444344428
+     ],
+     "fpr": 0.28,
+     "fpr_ci": [
+      0.23221820291536688,
+      0.3333449062836369
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 13,
+     "bare_phish_www_legit": 7,
+     "bare_legit_www_phish": 6,
+     "mcnemar_p": 1.0,
+     "fpr_bare": 0.28,
+     "fpr_www": 0.27666666666666667
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.7272727272727273
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.20392156862745098
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Random Forest": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 387,
+     "fp": 0,
+     "tn": 0,
+     "fn": 313,
+     "accuracy": 0.5528571428571428,
+     "accuracy_ci": [
+      0.5158352052585512,
+      0.5893020869958424
+     ],
+     "phishing_recall": 0.5528571428571428,
+     "recall_ci": [
+      0.5158352052585512,
+      0.5893020869958424
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 222,
+     "fp": 0,
+     "tn": 0,
+     "fn": 166,
+     "accuracy": 0.5721649484536082,
+     "accuracy_ci": [
+      0.5224632210349998,
+      0.6204516711050894
+     ],
+     "phishing_recall": 0.5721649484536082,
+     "recall_ci": [
+      0.5224632210349998,
+      0.6204516711050894
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 67,
+     "tn": 233,
+     "fn": 0,
+     "accuracy": 0.7766666666666666,
+     "accuracy_ci": [
+      0.726207930343667,
+      0.8201293717242524
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.22333333333333333,
+     "fpr_ci": [
+      0.1798706282757476,
+      0.27379206965633285
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 62,
+     "tn": 238,
+     "fn": 0,
+     "accuracy": 0.7933333333333333,
+     "accuracy_ci": [
+      0.7439440144288735,
+      0.8353051733057882
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.20666666666666667,
+     "fpr_ci": [
+      0.16469482669421182,
+      0.25605598557112647
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 41,
+     "fp": 38,
+     "tn": 153,
+     "fn": 21,
+     "accuracy": 0.766798418972332,
+     "accuracy_ci": [
+      0.7109375923372759,
+      0.8146781957593564
+     ],
+     "phishing_recall": 0.6612903225806451,
+     "recall_ci": [
+      0.5371746717131097,
+      0.7665846536981803
+     ],
+     "fpr": 0.19895287958115182,
+     "fpr_ci": [
+      0.14851945837662475,
+      0.26125750917034674
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 222,
+     "fp": 86,
+     "tn": 388,
+     "fn": 166,
+     "accuracy": 0.7076566125290024,
+     "accuracy_ci": [
+      0.6764246063927463,
+      0.7370459406449567
+     ],
+     "phishing_recall": 0.5721649484536082,
+     "recall_ci": [
+      0.5224632210349998,
+      0.6204516711050894
+     ],
+     "fpr": 0.18143459915611815,
+     "fpr_ci": [
+      0.1493467185043284,
+      0.21864468283033983
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 387,
+     "fp": 67,
+     "tn": 233,
+     "fn": 313,
+     "accuracy": 0.62,
+     "accuracy_ci": [
+      0.5895103176750073,
+      0.6495712266642589
+     ],
+     "phishing_recall": 0.5528571428571428,
+     "recall_ci": [
+      0.5158352052585512,
+      0.5893020869958424
+     ],
+     "fpr": 0.22333333333333333,
+     "fpr_ci": [
+      0.1798706282757476,
+      0.27379206965633285
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 15,
+     "bare_phish_www_legit": 10,
+     "bare_legit_www_phish": 5,
+     "mcnemar_p": 0.30169958247834494,
+     "fpr_bare": 0.22333333333333333,
+     "fpr_www": 0.20666666666666667
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.5
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.17647058823529413
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Decision Tree": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 383,
+     "fp": 0,
+     "tn": 0,
+     "fn": 317,
+     "accuracy": 0.5471428571428572,
+     "accuracy_ci": [
+      0.5101099114076605,
+      0.5836611870895013
+     ],
+     "phishing_recall": 0.5471428571428572,
+     "recall_ci": [
+      0.5101099114076605,
+      0.5836611870895013
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 212,
+     "fp": 0,
+     "tn": 0,
+     "fn": 176,
+     "accuracy": 0.5463917525773195,
+     "accuracy_ci": [
+      0.49664091324736864,
+      0.5952329459855458
+     ],
+     "phishing_recall": 0.5463917525773195,
+     "recall_ci": [
+      0.49664091324736864,
+      0.5952329459855458
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 79,
+     "tn": 221,
+     "fn": 0,
+     "accuracy": 0.7366666666666667,
+     "accuracy_ci": [
+      0.6840594845533765,
+      0.7832892919143619
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.2633333333333333,
+     "fpr_ci": [
+      0.21671070808563797,
+      0.3159405154466235
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 81,
+     "tn": 219,
+     "fn": 0,
+     "accuracy": 0.73,
+     "accuracy_ci": [
+      0.6770872468075737,
+      0.7770967753934679
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.27,
+     "fpr_ci": [
+      0.22290322460653214,
+      0.32291275319242624
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 31,
+     "fp": 37,
+     "tn": 154,
+     "fn": 31,
+     "accuracy": 0.7312252964426877,
+     "accuracy_ci": [
+      0.6734386877190739,
+      0.7820949952980074
+     ],
+     "phishing_recall": 0.5,
+     "recall_ci": [
+      0.37922532216457727,
+      0.6207746778354227
+     ],
+     "fpr": 0.193717277486911,
+     "fpr_ci": [
+      0.14393487941975225,
+      0.2555773397367318
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 212,
+     "fp": 77,
+     "tn": 397,
+     "fn": 176,
+     "accuracy": 0.7064965197215777,
+     "accuracy_ci": [
+      0.6752346726497266,
+      0.7359259830637433
+     ],
+     "phishing_recall": 0.5463917525773195,
+     "recall_ci": [
+      0.49664091324736864,
+      0.5952329459855458
+     ],
+     "fpr": 0.16244725738396623,
+     "fpr_ci": [
+      0.13197664722821517,
+      0.19834536743103592
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 383,
+     "fp": 79,
+     "tn": 221,
+     "fn": 317,
+     "accuracy": 0.604,
+     "accuracy_ci": [
+      0.573344915551407,
+      0.6338590895426237
+     ],
+     "phishing_recall": 0.5471428571428572,
+     "recall_ci": [
+      0.5101099114076605,
+      0.5836611870895013
+     ],
+     "fpr": 0.2633333333333333,
+     "fpr_ci": [
+      0.21671070808563797,
+      0.3159405154466235
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 14,
+     "bare_phish_www_legit": 6,
+     "bare_legit_www_phish": 8,
+     "mcnemar_p": 0.7892680261342813,
+     "fpr_bare": 0.2633333333333333,
+     "fpr_www": 0.27
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.8181818181818182
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.16862745098039217
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "Stacking": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 401,
+     "fp": 0,
+     "tn": 0,
+     "fn": 299,
+     "accuracy": 0.5728571428571428,
+     "accuracy_ci": [
+      0.5359122898023935,
+      0.6090066806023112
+     ],
+     "phishing_recall": 0.5728571428571428,
+     "recall_ci": [
+      0.5359122898023935,
+      0.6090066806023112
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 235,
+     "fp": 0,
+     "tn": 0,
+     "fn": 153,
+     "accuracy": 0.6056701030927835,
+     "accuracy_ci": [
+      0.5562337976489388,
+      0.6530344372704776
+     ],
+     "phishing_recall": 0.6056701030927835,
+     "recall_ci": [
+      0.5562337976489388,
+      0.6530344372704776
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 67,
+     "tn": 233,
+     "fn": 0,
+     "accuracy": 0.7766666666666666,
+     "accuracy_ci": [
+      0.726207930343667,
+      0.8201293717242524
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.22333333333333333,
+     "fpr_ci": [
+      0.1798706282757476,
+      0.27379206965633285
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 64,
+     "tn": 236,
+     "fn": 0,
+     "accuracy": 0.7866666666666666,
+     "accuracy_ci": [
+      0.7368363171534565,
+      0.8292481163145083
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.21333333333333335,
+     "fpr_ci": [
+      0.1707518836854917,
+      0.26316368284654346
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 46,
+     "fp": 38,
+     "tn": 153,
+     "fn": 16,
+     "accuracy": 0.7865612648221344,
+     "accuracy_ci": [
+      0.7319819582027469,
+      0.8325683327158582
+     ],
+     "phishing_recall": 0.7419354838709677,
+     "recall_ci": [
+      0.621186360610032,
+      0.8344526275069032
+     ],
+     "fpr": 0.19895287958115182,
+     "fpr_ci": [
+      0.14851945837662475,
+      0.26125750917034674
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 235,
+     "fp": 86,
+     "tn": 388,
+     "fn": 153,
+     "accuracy": 0.722737819025522,
+     "accuracy_ci": [
+      0.6919156035437813,
+      0.7515835307089503
+     ],
+     "phishing_recall": 0.6056701030927835,
+     "recall_ci": [
+      0.5562337976489388,
+      0.6530344372704776
+     ],
+     "fpr": 0.18143459915611815,
+     "fpr_ci": [
+      0.1493467185043284,
+      0.21864468283033983
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 401,
+     "fp": 67,
+     "tn": 233,
+     "fn": 299,
+     "accuracy": 0.634,
+     "accuracy_ci": [
+      0.6036833061797525,
+      0.6632910849990948
+     ],
+     "phishing_recall": 0.5728571428571428,
+     "recall_ci": [
+      0.5359122898023935,
+      0.6090066806023112
+     ],
+     "fpr": 0.22333333333333333,
+     "fpr_ci": [
+      0.1798706282757476,
+      0.27379206965633285
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 13,
+     "bare_phish_www_legit": 8,
+     "bare_legit_www_phish": 5,
+     "mcnemar_p": 0.5790997419539188,
+     "fpr_bare": 0.22333333333333333,
+     "fpr_www": 0.21333333333333335
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.5
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.17647058823529413
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   },
+   "majority_vote": {
+    "all_phishing": {
+     "name": "all collected phishing",
+     "n": 700,
+     "tp": 393,
+     "fp": 0,
+     "tn": 0,
+     "fn": 307,
+     "accuracy": 0.5614285714285714,
+     "accuracy_ci": [
+      0.5244323012401221,
+      0.597754281650119
+     ],
+     "phishing_recall": 0.5614285714285714,
+     "recall_ci": [
+      0.5244323012401221,
+      0.597754281650119
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 700,
+     "n_legit": 0
+    },
+    "reachable_phishing": {
+     "name": "phishing reachable at eval",
+     "n": 388,
+     "tp": 226,
+     "fp": 0,
+     "tn": 0,
+     "fn": 162,
+     "accuracy": 0.5824742268041238,
+     "accuracy_ci": [
+      0.5328296243085674,
+      0.6305016809943919
+     ],
+     "phishing_recall": 0.5824742268041238,
+     "recall_ci": [
+      0.5328296243085674,
+      0.6305016809943919
+     ],
+     "fpr": null,
+     "fpr_ci": [
+      null,
+      null
+     ],
+     "n_phishing": 388,
+     "n_legit": 0
+    },
+    "fpr_bare": {
+     "name": "Tranco bare",
+     "n": 300,
+     "tp": 0,
+     "fp": 69,
+     "tn": 231,
+     "fn": 0,
+     "accuracy": 0.77,
+     "accuracy_ci": [
+      0.7191436245386645,
+      0.8140289232625583
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.23,
+     "fpr_ci": [
+      0.18597107673744184,
+      0.28085637546133546
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "fpr_www": {
+     "name": "Tranco www",
+     "n": 300,
+     "tp": 0,
+     "fp": 66,
+     "tn": 234,
+     "fn": 0,
+     "accuracy": 0.78,
+     "accuracy_ci": [
+      0.7297464012422271,
+      0.8231732779590409
+     ],
+     "phishing_recall": null,
+     "recall_ci": [
+      null,
+      null
+     ],
+     "fpr": 0.22,
+     "fpr_ci": [
+      0.17682672204095912,
+      0.2702535987577729
+     ],
+     "n_phishing": 0,
+     "n_legit": 300
+    },
+    "all_lookups_ok": {
+     "name": "page+rdap+dns+tls all ok",
+     "n": 253,
+     "tp": 45,
+     "fp": 34,
+     "tn": 157,
+     "fn": 17,
+     "accuracy": 0.7984189723320159,
+     "accuracy_ci": [
+      0.7446888103963035,
+      0.8432221822154852
+     ],
+     "phishing_recall": 0.7258064516129032,
+     "recall_ci": [
+      0.6040722415667276,
+      0.8211908140090788
+     ],
+     "fpr": 0.17801047120418848,
+     "fpr_ci": [
+      0.1302731272638168,
+      0.23844484672120486
+     ],
+     "n_phishing": 62,
+     "n_legit": 191
+    },
+    "page_ok": {
+     "name": "page fetched",
+     "n": 862,
+     "tp": 226,
+     "fp": 80,
+     "tn": 394,
+     "fn": 162,
+     "accuracy": 0.7192575406032483,
+     "accuracy_ci": [
+      0.6883371067876914,
+      0.7482323534923413
+     ],
+     "phishing_recall": 0.5824742268041238,
+     "recall_ci": [
+      0.5328296243085674,
+      0.6305016809943919
+     ],
+     "fpr": 0.16877637130801687,
+     "fpr_ci": [
+      0.13775010963227943,
+      0.20512836725211067
+     ],
+     "n_phishing": 388,
+     "n_legit": 474
+    },
+    "pooled_bare": {
+     "name": "pooled: 700 phishing vs 300 bare",
+     "n": 1000,
+     "tp": 393,
+     "fp": 69,
+     "tn": 231,
+     "fn": 307,
+     "accuracy": 0.624,
+     "accuracy_ci": [
+      0.5935570238784045,
+      0.6534939052721707
+     ],
+     "phishing_recall": 0.5614285714285714,
+     "recall_ci": [
+      0.5244323012401221,
+      0.597754281650119
+     ],
+     "fpr": 0.23,
+     "fpr_ci": [
+      0.18597107673744184,
+      0.28085637546133546
+     ],
+     "n_phishing": 700,
+     "n_legit": 300
+    },
+    "www_paired": {
+     "domains": 300,
+     "flips": 13,
+     "bare_phish_www_legit": 8,
+     "bare_legit_www_phish": 5,
+     "mcnemar_p": 0.5790997419539188,
+     "fpr_bare": 0.23,
+     "fpr_www": 0.22
+    },
+    "fpr_by_dns_status": {
+     "nodata": {
+      "n": 44,
+      "fpr": 0.5909090909090909
+     },
+     "ok": {
+      "n": 255,
+      "fpr": 0.16862745098039217
+     },
+     "servfail": {
+      "n": 1,
+      "fpr": 0.0
+     }
+    }
+   }
+  }
+ },
+ "training_sets": {
+  "B_old": {
+   "features": [
+    "url_length",
+    "dot_count",
+    "digit_count",
+    "suspicious_keyword_count",
+    "has_external_form_submit",
+    "hidden_input_signal",
+    "javascript_count",
+    "iframe_count",
+    "domain_age_days_host",
+    "rdap_available_host",
+    "https_enabled",
+    "domain_age_missing_host"
+   ],
+   "validation": {
+    "KNN": {
+     "accuracy": 0.989,
+     "phishing_recall": 0.9883177570093458,
+     "fpr": 0.01048951048951049,
+     "auc": 0.9958642408992876,
+     "n": 1000
+    },
+    "SVM": {
+     "accuracy": 0.977,
+     "phishing_recall": 0.969626168224299,
+     "fpr": 0.017482517482517484,
+     "auc": 0.9983865433631788,
+     "n": 1000
+    },
+    "Logistic Regression": {
+     "accuracy": 0.978,
+     "phishing_recall": 0.9602803738317757,
+     "fpr": 0.008741258741258742,
+     "auc": 0.9978514476178026,
+     "n": 1000
+    },
+    "Random Forest": {
+     "accuracy": 0.99,
+     "phishing_recall": 0.9883177570093458,
+     "fpr": 0.008741258741258742,
+     "auc": 0.9993546173452716,
+     "n": 1000
+    },
+    "Decision Tree": {
+     "accuracy": 0.987,
+     "phishing_recall": 0.9883177570093458,
+     "fpr": 0.013986013986013986,
+     "auc": 0.9871291092085483,
+     "n": 1000
+    },
+    "Stacking": {
+     "accuracy": 0.99,
+     "phishing_recall": 0.985981308411215,
+     "fpr": 0.006993006993006993,
+     "auc": 0.9995874452650153,
+     "n": 1000
+    }
+   }
+  },
+  "B_no_url_shape": {
+   "features": [
+    "has_external_form_submit",
+    "hidden_input_signal",
+    "javascript_count",
+    "iframe_count",
+    "domain_age_days_host",
+    "rdap_available_host",
+    "https_enabled",
+    "domain_age_missing_host"
+   ],
+   "validation": {
+    "KNN": {
+     "accuracy": 0.947,
+     "phishing_recall": 0.9462616822429907,
+     "fpr": 0.05244755244755245,
+     "auc": 0.9755918730801909,
+     "n": 1000
+    },
+    "SVM": {
+     "accuracy": 0.939,
+     "phishing_recall": 0.9228971962616822,
+     "fpr": 0.04895104895104895,
+     "auc": 0.9817087118488987,
+     "n": 1000
+    },
+    "Logistic Regression": {
+     "accuracy": 0.955,
+     "phishing_recall": 0.9579439252336449,
+     "fpr": 0.0472027972027972,
+     "auc": 0.9867696555780668,
+     "n": 1000
+    },
+    "Random Forest": {
+     "accuracy": 0.954,
+     "phishing_recall": 0.9509345794392523,
+     "fpr": 0.043706293706293704,
+     "auc": 0.988168665446703,
+     "n": 1000
+    },
+    "Decision Tree": {
+     "accuracy": 0.954,
+     "phishing_recall": 0.9509345794392523,
+     "fpr": 0.043706293706293704,
+     "auc": 0.9820661231292073,
+     "n": 1000
+    },
+    "Stacking": {
+     "accuracy": 0.954,
+     "phishing_recall": 0.9509345794392523,
+     "fpr": 0.043706293706293704,
+     "auc": 0.9905765963008955,
+     "n": 1000
+    }
+   }
+  },
+  "C_fixed": {
+   "features": [
+    "has_external_form_submit",
+    "hidden_input_signal",
+    "javascript_count",
+    "iframe_count",
+    "domain_age_days",
+    "days_to_expiry",
+    "rdap_available",
+    "dns_a_count",
+    "dns_has_mx",
+    "dns_status_ok",
+    "dns_status_nodata",
+    "dns_status_nxdomain",
+    "dns_status_servfail",
+    "dns_status_error",
+    "https_enabled",
+    "domain_age_missing"
+   ],
+   "validation": {
+    "KNN": {
+     "accuracy": 0.958,
+     "phishing_recall": 0.9485981308411215,
+     "fpr": 0.03496503496503497,
+     "auc": 0.9874232076334879,
+     "n": 1000
+    },
+    "SVM": {
+     "accuracy": 0.953,
+     "phishing_recall": 0.9462616822429907,
+     "fpr": 0.04195804195804196,
+     "auc": 0.991256698908568,
+     "n": 1000
+    },
+    "Logistic Regression": {
+     "accuracy": 0.949,
+     "phishing_recall": 0.9369158878504673,
+     "fpr": 0.04195804195804196,
+     "auc": 0.9899822724004967,
+     "n": 1000
+    },
+    "Random Forest": {
+     "accuracy": 0.98,
+     "phishing_recall": 0.9742990654205608,
+     "fpr": 0.015734265734265736,
+     "auc": 0.9957478269394158,
+     "n": 1000
+    },
+    "Decision Tree": {
+     "accuracy": 0.968,
+     "phishing_recall": 0.9742990654205608,
+     "fpr": 0.03671328671328671,
+     "auc": 0.9708229854257892,
+     "n": 1000
+    },
+    "Stacking": {
+     "accuracy": 0.981,
+     "phishing_recall": 0.9813084112149533,
+     "fpr": 0.019230769230769232,
+     "auc": 0.9963013038363506,
+     "n": 1000
+    }
+   }
+  },
+  "C_cert": {
+   "features": [
+    "has_external_form_submit",
+    "hidden_input_signal",
+    "javascript_count",
+    "iframe_count",
+    "domain_age_days",
+    "days_to_expiry",
+    "rdap_available",
+    "dns_a_count",
+    "dns_has_mx",
+    "dns_status_ok",
+    "dns_status_nodata",
+    "dns_status_nxdomain",
+    "dns_status_servfail",
+    "dns_status_error",
+    "https_enabled",
+    "domain_age_missing",
+    "certificate_valid",
+    "certificate_valid_missing",
+    "certificate_expiry_date_missing"
+   ],
+   "validation": {
+    "KNN": {
+     "accuracy": 0.954,
+     "phishing_recall": 0.9439252336448598,
+     "fpr": 0.038461538461538464,
+     "auc": 0.9863203385399648,
+     "n": 1000
+    },
+    "SVM": {
+     "accuracy": 0.958,
+     "phishing_recall": 0.9532710280373832,
+     "fpr": 0.038461538461538464,
+     "auc": 0.9909952780863995,
+     "n": 1000
+    },
+    "Logistic Regression": {
+     "accuracy": 0.948,
+     "phishing_recall": 0.9322429906542056,
+     "fpr": 0.04020979020979021,
+     "auc": 0.9901497451146982,
+     "n": 1000
+    },
+    "Random Forest": {
+     "accuracy": 0.978,
+     "phishing_recall": 0.9766355140186916,
+     "fpr": 0.02097902097902098,
+     "auc": 0.9951453336383245,
+     "n": 1000
+    },
+    "Decision Tree": {
+     "accuracy": 0.968,
+     "phishing_recall": 0.9742990654205608,
+     "fpr": 0.03671328671328671,
+     "auc": 0.9709557381870465,
+     "n": 1000
+    },
+    "Stacking": {
+     "accuracy": 0.981,
+     "phishing_recall": 0.9789719626168224,
+     "fpr": 0.017482517482517484,
+     "auc": 0.9961991863276911,
+     "n": 1000
+    }
+   }
+  }
+ },
+ "reachability": {
+  "phishtank_total": 400,
+  "phishtank_reachable": 119,
+  "openphish_total": 300,
+  "openphish_reachable": 269,
+  "tranco_total": 300,
+  "tranco_reachable": 242
+ },
+ "dns_status_counts": {
+  "openphish": {
+   "nodata": 20,
+   "nxdomain": 16,
+   "ok": 264,
+   "servfail": 0
+  },
+  "phishtank": {
+   "nodata": 18,
+   "nxdomain": 155,
+   "ok": 221,
+   "servfail": 6
+  },
+  "tranco": {
+   "nodata": 44,
+   "nxdomain": 0,
+   "ok": 255,
+   "servfail": 1
+  },
+  "tranco_www": {
+   "nodata": 44,
+   "nxdomain": 0,
+   "ok": 255,
+   "servfail": 1
+  }
+ },
+ "certificate_standalone": {
+  "phishing": {
+   "n": 700,
+   "https_share": 0.7514285714285714,
+   "cert_valid_share_of_those_with_tls": 0.9264705882352942,
+   "cert_valid_observed": 340
+  },
+  "legit": {
+   "n": 600,
+   "https_share": 1.0,
+   "cert_valid_share_of_those_with_tls": 0.9749478079331941,
+   "cert_valid_observed": 479
+  },
+  "auc_certificate_valid": -0.04711039580375086
+ },
+ "test_set": {
+  "n": 1300,
+  "phishing": 700,
+  "legit": 600
+ }
+}

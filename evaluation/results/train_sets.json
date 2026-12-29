@@ -1,0 +1,249 @@
+{
+ "B_old": {
+  "features": [
+   "url_length",
+   "dot_count",
+   "digit_count",
+   "suspicious_keyword_count",
+   "has_external_form_submit",
+   "hidden_input_signal",
+   "javascript_count",
+   "iframe_count",
+   "domain_age_days_host",
+   "rdap_available_host",
+   "https_enabled",
+   "domain_age_missing_host"
+  ],
+  "validation": {
+   "KNN": {
+    "accuracy": 0.989,
+    "phishing_recall": 0.9883177570093458,
+    "fpr": 0.01048951048951049,
+    "auc": 0.9958642408992876,
+    "n": 1000
+   },
+   "SVM": {
+    "accuracy": 0.977,
+    "phishing_recall": 0.969626168224299,
+    "fpr": 0.017482517482517484,
+    "auc": 0.9983865433631788,
+    "n": 1000
+   },
+   "Logistic Regression": {
+    "accuracy": 0.978,
+    "phishing_recall": 0.9602803738317757,
+    "fpr": 0.008741258741258742,
+    "auc": 0.9978514476178026,
+    "n": 1000
+   },
+   "Random Forest": {
+    "accuracy": 0.99,
+    "phishing_recall": 0.9883177570093458,
+    "fpr": 0.008741258741258742,
+    "auc": 0.9993546173452716,
+    "n": 1000
+   },
+   "Decision Tree": {
+    "accuracy": 0.987,
+    "phishing_recall": 0.9883177570093458,
+    "fpr": 0.013986013986013986,
+    "auc": 0.9871291092085483,
+    "n": 1000
+   },
+   "Stacking": {
+    "accuracy": 0.99,
+    "phishing_recall": 0.985981308411215,
+    "fpr": 0.006993006993006993,
+    "auc": 0.9995874452650153,
+    "n": 1000
+   }
+  }
+ },
+ "B_no_url_shape": {
+  "features": [
+   "has_external_form_submit",
+   "hidden_input_signal",
+   "javascript_count",
+   "iframe_count",
+   "domain_age_days_host",
+   "rdap_available_host",
+   "https_enabled",
+   "domain_age_missing_host"
+  ],
+  "validation": {
+   "KNN": {
+    "accuracy": 0.947,
+    "phishing_recall": 0.9462616822429907,
+    "fpr": 0.05244755244755245,
+    "auc": 0.9755918730801909,
+    "n": 1000
+   },
+   "SVM": {
+    "accuracy": 0.939,
+    "phishing_recall": 0.9228971962616822,
+    "fpr": 0.04895104895104895,
+    "auc": 0.9817087118488987,
+    "n": 1000
+   },
+   "Logistic Regression": {
+    "accuracy": 0.955,
+    "phishing_recall": 0.9579439252336449,
+    "fpr": 0.0472027972027972,
+    "auc": 0.9867696555780668,
+    "n": 1000
+   },
+   "Random Forest": {
+    "accuracy": 0.954,
+    "phishing_recall": 0.9509345794392523,
+    "fpr": 0.043706293706293704,
+    "auc": 0.988168665446703,
+    "n": 1000
+   },
+   "Decision Tree": {
+    "accuracy": 0.954,
+    "phishing_recall": 0.9509345794392523,
+    "fpr": 0.043706293706293704,
+    "auc": 0.9820661231292073,
+    "n": 1000
+   },
+   "Stacking": {
+    "accuracy": 0.954,
+    "phishing_recall": 0.9509345794392523,
+    "fpr": 0.043706293706293704,
+    "auc": 0.9905765963008955,
+    "n": 1000
+   }
+  }
+ },
+ "C_fixed": {
+  "features": [
+   "has_external_form_submit",
+   "hidden_input_signal",
+   "javascript_count",
+   "iframe_count",
+   "domain_age_days",
+   "days_to_expiry",
+   "rdap_available",
+   "dns_a_count",
+   "dns_has_mx",
+   "dns_status_ok",
+   "dns_status_nodata",
+   "dns_status_nxdomain",
+   "dns_status_servfail",
+   "dns_status_error",
+   "https_enabled",
+   "domain_age_missing"
+  ],
+  "validation": {
+   "KNN": {
+    "accuracy": 0.958,
+    "phishing_recall": 0.9485981308411215,
+    "fpr": 0.03496503496503497,
+    "auc": 0.9874232076334879,
+    "n": 1000
+   },
+   "SVM": {
+    "accuracy": 0.953,
+    "phishing_recall": 0.9462616822429907,
+    "fpr": 0.04195804195804196,
+    "auc": 0.991256698908568,
+    "n": 1000
+   },
+   "Logistic Regression": {
+    "accuracy": 0.949,
+    "phishing_recall": 0.9369158878504673,
+    "fpr": 0.04195804195804196,
+    "auc": 0.9899822724004967,
+    "n": 1000
+   },
+   "Random Forest": {
+    "accuracy": 0.98,
+    "phishing_recall": 0.9742990654205608,
+    "fpr": 0.015734265734265736,
+    "auc": 0.9957478269394158,
+    "n": 1000
+   },
+   "Decision Tree": {
+    "accuracy": 0.968,
+    "phishing_recall": 0.9742990654205608,
+    "fpr": 0.03671328671328671,
+    "auc": 0.9708229854257892,
+    "n": 1000
+   },
+   "Stacking": {
+    "accuracy": 0.981,
+    "phishing_recall": 0.9813084112149533,
+    "fpr": 0.019230769230769232,
+    "auc": 0.9963013038363506,
+    "n": 1000
+   }
+  }
+ },
+ "C_cert": {
+  "features": [
+   "has_external_form_submit",
+   "hidden_input_signal",
+   "javascript_count",
+   "iframe_count",
+   "domain_age_days",
+   "days_to_expiry",
+   "rdap_available",
+   "dns_a_count",
+   "dns_has_mx",
+   "dns_status_ok",
+   "dns_status_nodata",
+   "dns_status_nxdomain",
+   "dns_status_servfail",
+   "dns_status_error",
+   "https_enabled",
+   "domain_age_missing",
+   "certificate_valid",
+   "certificate_valid_missing",
+   "certificate_expiry_date_missing"
+  ],
+  "validation": {
+   "KNN": {
+    "accuracy": 0.954,
+    "phishing_recall": 0.9439252336448598,
+    "fpr": 0.038461538461538464,
+    "auc": 0.9863203385399648,
+    "n": 1000
+   },
+   "SVM": {
+    "accuracy": 0.958,
+    "phishing_recall": 0.9532710280373832,
+    "fpr": 0.038461538461538464,
+    "auc": 0.9909952780863995,
+    "n": 1000
+   },
+   "Logistic Regression": {
+    "accuracy": 0.948,
+    "phishing_recall": 0.9322429906542056,
+    "fpr": 0.04020979020979021,
+    "auc": 0.9901497451146982,
+    "n": 1000
+   },
+   "Random Forest": {
+    "accuracy": 0.978,
+    "phishing_recall": 0.9766355140186916,
+    "fpr": 0.02097902097902098,
+    "auc": 0.9951453336383245,
+    "n": 1000
+   },
+   "Decision Tree": {
+    "accuracy": 0.968,
+    "phishing_recall": 0.9742990654205608,
+    "fpr": 0.03671328671328671,
+    "auc": 0.9709557381870465,
+    "n": 1000
+   },
+   "Stacking": {
+    "accuracy": 0.981,
+    "phishing_recall": 0.9789719626168224,
+    "fpr": 0.017482517482517484,
+    "auc": 0.9961991863276911,
+    "n": 1000
+   }
+  }
+ }
+}
