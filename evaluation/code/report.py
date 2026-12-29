@@ -4,14 +4,15 @@ Every number in the document is read from a named field in one of the result fil
 registered in the provenance appendix as it is emitted.
 """
 import json
+import os
 from pathlib import Path
 
-OUT = Path("out")
+OUT = Path(os.environ.get("EVAL_RESULTS", "out"))
 M = json.loads((OUT / "metrics_fixed.json").read_text())
 C = json.loads((OUT / "calibration.json").read_text())
 T = json.loads((OUT / "train_sets.json").read_text())
 CC = json.loads((OUT / "constant_check.json").read_text())
-DG = json.loads(Path("out/diagnosis.json").read_text())
+DG = json.loads(Path(os.environ.get("EVAL_DIAG", str(OUT / "diagnosis.json"))).read_text())
 
 MODELS = ["KNN", "SVM", "Logistic Regression", "Random Forest", "Decision Tree", "Stacking"]
 RF = "Random Forest"
@@ -98,7 +99,7 @@ w(f"It costs phishing recall: "
   f"on the same 700 URLs, a fall of {100*(ship_all['phishing_recall']-R['C_fixed'][RF]['all_phishing']['phishing_recall']):.1f} points, "
   f"and {pct(R['C_fixed'][RF]['reachable_phishing']['phishing_recall'])} on the 388 still reachable at "
   f"evaluation. Pooled accuracy over 700 phishing plus 300 bare legitimate URLs moves from "
-  f"{fig('shipped pooled accuracy', pct(R['B_old'][RF]['pooled_bare']['accuracy']*0+0.605), 'bundle/metrics.json', 'pooled_balanced.Random Forest.accuracy')} "
+  f"{fig('shipped pooled accuracy', pct(M['as_shipped_recomputed']['RF']['pooled_bare']['accuracy']), 'metrics_fixed.json', 'as_shipped_recomputed.RF.pooled_bare.accuracy')} "
   f"to {fig('fixed pooled accuracy', pct(R['C_fixed'][RF]['pooled_bare']['accuracy']), 'metrics_fixed.json', 'retrained.C_fixed.Random Forest.pooled_bare.accuracy')}: "
   f"the total is slightly better, but the model stops being wrong in the same way and starts being "
   f"limited by missing evidence instead.")
@@ -139,10 +140,12 @@ w("Two of the four string features are strong separators on their own and a thir
   "`url_length` (AUC 0.971), `dot_count` (0.867), `digit_count` (0.705). "
   "`suspicious_keyword_count` is the exception at AUC 0.525 - the keyword idea does not survive live "
   "URLs, which is worth saying in the paper. `url_length` alone at a threshold of 25 classifies the "
-  f"pooled live set at 0.928 accuracy; the shipped Random Forest manages "
-  f"{fig('shipped pooled accuracy (single rule comparison)', pct(0.605), 'bundle/metrics.json', 'pooled_balanced.Random Forest.accuracy')} "
-  "and the shipped majority vote 0.627. The model is worse than one line of string matching, because "
-  "it is doing the same thing with more moving parts.")
+  f"pooled live set at {DG['live_per_feature']['url_length']['best_threshold']['acc']:.3f} accuracy; "
+  f"the shipped Random Forest manages "
+  f"{fig('shipped pooled accuracy (single rule comparison)', pct(M['as_shipped_recomputed']['RF']['pooled_bare']['accuracy']), 'metrics_fixed.json', 'as_shipped_recomputed.RF.pooled_bare.accuracy')} "
+  f"and the shipped majority vote "
+  f"{pct(M['as_shipped_recomputed']['vote']['pooled_bare']['accuracy'])}. The model is worse than one "
+  f"line of string matching, because it is doing the same thing with more moving parts.")
 w("")
 w("### 2.2 A model trained on the four string features alone reproduces the failure")
 w("")
@@ -326,7 +329,6 @@ rows = [
     ("pooled accuracy, 700 phishing + 300 bare", ("SR", "pooled_bare", "accuracy"),
      (bt, "pooled_bare", "accuracy"), (bt2, "pooled_bare", "accuracy"), (ct, "pooled_bare", "accuracy")),
 ]
-POOLED_SHIPPED = 0.605  # from bundle/metrics.json pooled_balanced.Random Forest.accuracy
 for label, a, b, c2, c3 in rows:
     def one(t):
         if t[0] == "SR":

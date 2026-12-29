@@ -7,6 +7,33 @@ before/after comparison on identical ground.
 Nothing here changes the shipped model. `backend/model/` on `main` is untouched: it is the
 paper's "before" baseline.
 
+## To reproduce the tables without re-collecting
+
+```
+pip install -r requirements.txt
+python3 code/show.py
+```
+
+One command, a few seconds, no network. It needs nothing but the JSON already committed in
+`results/`: no dataset download, no RDAP/DNS/TLS collection, no retraining. It prints the
+before/after table, the per-feed numbers, the paired `www.` test, the calibration table and the
+certificate comparison, then regenerates `reports/fixed_feature_report.pdf` from `results/`.
+Every number it prints is read from a named field of `results/metrics_fixed.json`,
+`calibration.json`, `train_sets.json`, `constant_check.json`, `diagnosis.json` or
+`metrics_live_baseline.json`, and each block says which. Nothing is recomputed from raw URLs
+and nothing is typed in by hand. `--no-pdf` skips the PDF step.
+
+Two things it cannot rebuild from `results/` alone, and does not pretend to:
+
+- `reports/live_evaluation_report.pdf` is a frozen artefact of the original run. Its generator
+  needs `out/predictions.csv`, the per-URL feature dump for the 1,300 URLs, which is not
+  committed because it is a bulk evidence dump. Its numbers are not lost: table 2 of `show.py`
+  reproduces them from `metrics_live_baseline.json`.
+- Anything needing the raw RDAP, DNS or TLS stores, or a retrain. Those need the collection pass
+  in the section below.
+
+The PDF is built with `xhtml2pdf` directly, so pandoc is not required.
+
 ## What was found
 
 | | shipped | fixed |
@@ -57,6 +84,8 @@ reports/             fixed_feature_report.pdf, live_evaluation_report.pdf
 
 Run from this directory. Python 3.10 with `requirements.txt` installed, plus `pandoc` and
 `xhtml2pdf` for the report.
+
+The long way, which needs the dataset and the collection pass:
 
 ```
 mkdir -p data work out
