@@ -1,0 +1,293 @@
+\chapter{Proposed Methodology}
+\label{ch:method}
+
+\section{Design (architecture) and conceptual framework}
+The system consists of two pipelines that share one feature definition. The \emph{training pipeline} enriches the PhiUSIIL subset, derives the sixteen backend-aligned features, trains six classifiers and serialises the models together with the fitted imputer and scaler. The \emph{inference pipeline} runs whenever a user loads a page: the browser extension extracts page features, the backend computes URL, domain and certificate features, the same imputer and scaler are applied, the six models vote, and SHAP explains the Random Forest prediction. Figure~\ref{fig:arch} shows the deployed architecture and Figure~\ref{fig:workflow} the training workflow.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm and 6mm]
+% Browser side
+\node[box=3.4cm] (page) {Web page loaded\\in the browser};
+\node[box=3.4cm, below=of page] (cs) {\textbf{content.js}\\URL + DOM features};
+\node[box=3.4cm, below=of cs] (bg) {\textbf{background.js}\\per-tab state, badge};
+\node[box=3.4cm, below=of bg] (pop) {\textbf{popup}\\verdict, votes, SHAP};
+\begin{scope}[on background layer]
+\node[draw,dashed,rounded corners,fit=(page)(cs)(bg)(pop),inner sep=3mm,label={above:\footnotesize Chromium extension (MV3)}] (ext) {};
+\end{scope}
+% Backend side
+\node[box=3.6cm, right=22mm of cs] (api) {\textbf{FastAPI} \texttt{POST /analyze}};
+\node[box=3.6cm, below=of api] (fe) {URL features (training-identical)\\Domain: DNS + RDAP\\TLS: certificate check};
+\node[box=3.6cm, below=of fe] (vec) {16-feature vector\\$\rightarrow$ imputer $\rightarrow$ scaler};
+\node[hl=3.6cm, below=of vec] (ens) {6 models: KNN, SVM, LR,\\RF, DT, Stacking\\majority vote};
+\node[hl=3.6cm, below=of ens] (shap) {SHAP TreeExplainer\\(Random Forest)};
+\begin{scope}[on background layer]
+\node[draw,dashed,rounded corners,fit=(api)(fe)(vec)(ens)(shap),inner sep=3mm,label={above:\footnotesize Python backend (127.0.0.1:8000)}] (be) {};
+\end{scope}
+\node[box=2.6cm, right=8mm of fe] (ext1) {DNS resolver\\rdap.org\\target TLS server};
+\draw[arr] (page) -- (cs);
+\draw[arr] (cs) -- (bg);
+\draw[arr] (bg.east) -- node[above,font=\scriptsize,sloped]{page data (JSON)} (api.west);
+\draw[arr] (api) -- (fe);
+\draw[arr,dashed] (fe) -- (ext1);
+\draw[arr] (fe) -- (vec);
+\draw[arr] (vec) -- (ens);
+\draw[arr] (ens) -- (shap);
+\draw[arr] (shap.west) -- node[below,font=\scriptsize,sloped]{prediction + explanation} (bg.south east);
+\draw[arr] (bg) -- (pop);
+\end{tikzpicture}
+\caption{Deployed architecture of the explainable phishing detection system.}
+\label{fig:arch}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[box=9cm] (a) {PhiUSIIL subset: 5,000 URLs (2,500 phishing / 2,500 legitimate)};
+\node[box=9cm, below=of a] (b) {Enrichment checkpoint: RDAP registration data, DNS resolution, TLS certificate (87 columns)};
+\node[box=9cm, below=of b] (c) {V4 ML-ready step: boolean conversion, missing indicators, median / mode imputation (88 columns)};
+\node[box=9cm, below=of c] (d) {Backend-aligned dataset: 16 features + label in fixed order};
+\node[box=9cm, below=of d] (e) {Stratified 80/20 split (4,000 train / 1,000 test, seed 42)};
+\node[box=9cm, below=of e] (f) {Median imputer + StandardScaler fitted on the training partition only};
+\node[hl=9cm, below=of f] (g) {Train KNN, SVM, LR, RF, DT and Stacking; evaluate on the test partition};
+\node[box=9cm, below=of g] (h) {Serialise \texttt{trained\_models.pkl}, \texttt{imputer.pkl}, \texttt{scaler.pkl} (joblib)};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g,g/h} \draw[arr] (\x) -- (\y);
+\end{tikzpicture}
+\caption{Training workflow from dataset preparation to serialised models.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection*{Functional Modules}
+The system is organised into the following functional modules:
+\begin{enumerate}
+\item \textbf{Dataset enrichment and preparation:} loads the enrichment checkpoint, converts boolean-like values, adds missing-value indicators, and preserves the original 5,000 rows.
+\item \textbf{Feature derivation:} builds the sixteen backend-aligned features from the enriched columns in a fixed order.
+\item \textbf{Model training and evaluation:} splits, imputes, scales, trains the six models and computes metrics, confusion matrices and ROC curves.
+\item \textbf{Browser feature extraction:} the content script computes URL statistics for display and the four page features from the live DOM.
+\item \textbf{Backend feature extraction:} recomputes URL features exactly as in training and collects domain and certificate features.
+\item \textbf{Prediction and voting:} applies the serialised imputer and scaler, runs the six models and combines them by majority vote.
+\item \textbf{Explanation:} computes SHAP values for the Random Forest and maps them to plain-language feature labels.
+\item \textbf{Presentation:} stores results per tab, sets the toolbar badge, and renders the verdict, model votes, explanation and features in the popup.
+\end{enumerate}
+
+\subsection*{Training and Inference Workflows}
+During training, the stratified split is performed before any statistic is estimated. The imputer medians and the scaler means and standard deviations are computed from the training partition and then applied unchanged to the test partition, which prevents information from the test set influencing preprocessing.
+
+During inference, the serialised imputer and scaler are applied to the live feature vector. The same column order is enforced by constructing a one-row DataFrame with the training feature names. Distance-based and linear models (KNN, SVM, Logistic Regression, Stacking) receive the scaled vector; the tree models (Random Forest, Decision Tree) receive the imputed vector, mirroring the training code.
+
+\subsection*{Input Validation and Failure Handling}
+The system handles the following conditions without failing:
+\begin{itemize}
+\item Pages without a valid URL or hostname (for example \texttt{chrome://} pages): the content script does not run and the popup reports that no data is available.
+\item DNS resolution failure: \texttt{resolved\_ip\_missing} is set to 1.
+\item RDAP unavailable or without a registration event: domain age is NaN, \texttt{domain\_age\_missing} is 1 and \texttt{registration\_data\_available} is 0.
+\item TLS handshake failure: the certificate is marked \emph{unavailable} (NaN validity, missing indicator 1), which is distinguished from a certificate that was obtained but failed verification (validity 0, missing indicator 0).
+\item Plain HTTP pages: \texttt{https\_enabled} is 0 and certificate validity is treated as missing.
+\item Backend unreachable: the background script records an error state and the popup shows that the backend is not running instead of polling indefinitely.
+\item Model files missing or incompatible: the backend still returns the extracted features with \texttt{prediction.available = false} and a descriptive error.
+\end{itemize}
+
+\subsection*{Prototype Interface}
+The interface consists of a toolbar badge and a popup. The badge shows a red ``!'' for a phishing verdict, a green ``OK'' for a legitimate verdict and ``?'' when the verdict is uncertain. The popup contains:
+\begin{itemize}
+\item the verdict, the number of models voting phishing, and the average phishing probability;
+\item a ``Why this verdict?'' panel listing the top SHAP contributions with coloured bars (red towards phishing, green towards legitimate);
+\item a table of each model's prediction and confidence;
+\item the extracted URL, page, domain and certificate features.
+\end{itemize}
+The verdict is a model output and is presented as such; it is not a guarantee that a site is safe or malicious.
+
+\subsection*{Data Flow and Interface Contracts}
+The content script sends a \texttt{PAGE\_DATA} message to the service worker containing the URL, page title, display URL features, and page features. The service worker forwards it to the backend as JSON. The backend response contains the domain features, SSL features and a \texttt{prediction} object with the fields \texttt{verdict}, \texttt{phishing\_votes}, \texttt{total\_models}, \texttt{phishing\_probability}, \texttt{models} (per-model prediction and confidence), \texttt{explanation} (SHAP base value, predicted probability and ranked contributions), and \texttt{features\_used} (the exact sixteen values given to the models).
+
+The label convention, 0 for phishing and 1 for legitimate, is enforced in the backend by reading each model's \texttt{classes\_} attribute instead of assuming a column order.
+
+\subsection*{Feature Definitions}
+Table~\ref{tab:features} defines the sixteen features, their source during training and their source during inference.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{2.4cm}}
+\caption{The sixteen backend-aligned model features.}\label{tab:features}\\
+\toprule
+\textbf{Feature} & \textbf{Definition} & \textbf{Training source} & \textbf{Inference source}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Feature} & \textbf{Definition} & \textbf{Training source} & \textbf{Inference source}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\multicolumn{4}{l}{\textit{URL features}}\\[2pt]
+\nolinkurl{url_length} & Number of characters in the URL & PhiUSIIL \texttt{URLLength} & Backend, \texttt{len(url)}\\
+\nolinkurl{dot_count} & Number of ``.'' characters in the URL & Computed from URL & Backend\\
+\nolinkurl{digit_count} & Number of digits in the URL & Computed from URL & Backend\\
+\nolinkurl{suspicious_keyword_count} & Whole-word occurrences of 19 keywords (login, signin, verify, account, password, bank, wallet, \dots) & Computed from URL & Backend (same regex)\\
+\midrule
+\multicolumn{4}{l}{\textit{Page (HTML/DOM) features}}\\[2pt]
+\nolinkurl{has_external_form_submit} & 1 if any form submits to a different host & PhiUSIIL \texttt{HasExternal\allowbreak FormSubmit} & Content script\\
+\nolinkurl{hidden_input_signal} & 1 if the page has hidden input fields & PhiUSIIL \texttt{HasHidden\allowbreak Fields} & Content script\\
+\nolinkurl{javascript_count} & Number of \texttt{<script>} elements & PhiUSIIL \texttt{NoOfJS} & Content script\\
+\nolinkurl{iframe_count} & Number of \texttt{<iframe>} elements & PhiUSIIL \texttt{NoOfiFrame} & Content script\\
+\midrule
+\multicolumn{4}{l}{\textit{Domain features}}\\[2pt]
+\nolinkurl{domain_age_days} & Days since the RDAP registration event & Enrichment (RDAP) & Backend (RDAP)\\
+\nolinkurl{resolved_ip_missing} & 1 if DNS resolution failed & Enrichment (DNS) & Backend (DNS)\\
+\nolinkurl{domain_age_missing} & 1 if domain age is unavailable & Derived & Derived\\
+\nolinkurl{registration_data_available} & 1 if RDAP returned data & Enrichment (RDAP) & Backend (RDAP)\\
+\midrule
+\multicolumn{4}{l}{\textit{SSL/TLS features}}\\[2pt]
+\nolinkurl{https_enabled} & 1 if the URL scheme is HTTPS & Enrichment & Backend\\
+\nolinkurl{certificate_valid} & 1 if the certificate verified, 0 if verification failed, NaN if unknown & Enrichment (TLS) & Backend (TLS)\\
+\nolinkurl{certificate_valid_missing} & 1 if certificate validity is unknown & Derived & Derived\\
+\nolinkurl{certificate_expiry_date_missing} & 1 if no expiry date was obtained & Derived & Derived\\
+\end{longtable}
+}
+
+During integration, several discrepancies between the original extension and the training definitions were identified and corrected: the extension had sent a form \emph{count} instead of the external-submission flag, a hidden-input \emph{count} instead of a flag, only \emph{external} scripts instead of all scripts, and a different 13-keyword list with substring matching. The backend also previously reported any TLS failure as ``invalid''. These corrections are essential, because a model receiving values with a different meaning fails silently rather than raising an error.
+
+\subsection*{Checkpoint and Configuration Design}
+The serialised artefacts are \texttt{trained\_models.pkl} (a dictionary of the six fitted models), \texttt{imputer.pkl} and \texttt{scaler.pkl}. The feature order, label convention, the set of models that require scaling, and the tie-breaking model are recorded in the backend predictor module. The scikit-learn version used to create the artefacts (1.6.1) is pinned in the backend requirements, because serialised scikit-learn objects are not guaranteed to load correctly across versions.
+
+\subsection*{Testing Strategy}
+\textbf{Unit testing} covers URL feature extraction against the training regex, mapping of extractor outputs to the sixteen-feature vector, and correct handling of NaN values.
+
+\textbf{Integration testing} passes complete requests through the backend analysis function, including live DNS, RDAP and TLS lookups, and checks that every model returns a probability and that a SHAP explanation is produced.
+
+\textbf{Failure testing} covers missing model files (the backend returns \texttt{available = false}), unreachable backend (the popup reports the error), HTTP-only pages, and TLS failures.
+
+\textbf{Sensitivity testing} varies one input at a time, for example the \texttt{www.} prefix or the script count, to check whether the verdict depends on plausible features. This test revealed the main limitation reported in Chapter~\ref{ch:results}.
+
+\section{Proposed approach and procedure}
+
+\subsection*{Dataset Description}
+The PhiUSIIL dataset \cite{prasad2024phiusiil} provides labelled URLs together with URL-derived and HTML-derived features. A balanced subset of 5,000 URLs was selected: 2,500 phishing (label 0) and 2,500 legitimate (label 1). The subset size was limited by the cost of the enrichment lookups.
+
+\subsection*{Dataset Enrichment}
+Each URL in the subset was enriched with domain and certificate information: the resolved IP address, domain registration and expiration dates and their availability through RDAP, domain age in days, whether HTTPS is used, certificate validity, certificate expiry date and issuer. The enrichment checkpoint contained 5,000 rows and 87 columns.
+
+\subsection*{ML-Ready Preprocessing (V4)}
+The V4 preparation step made the enriched data usable for learning without fabricating information:
+\begin{itemize}
+\item boolean-like values (\texttt{True}, \texttt{"yes"}, \dots) were converted to 1/0;
+\item IP addresses were not treated as numbers; instead a \texttt{resolved\_ip\_missing} indicator was created;
+\item missing domain ages were replaced by the median (3,108 days) with a \texttt{domain\_age\_missing} indicator;
+\item missing \texttt{https\_enabled} and \texttt{certificate\_valid} values were replaced by the mode with missing indicators;
+\item registration, expiration, certificate-expiry and issuer fields were \emph{not} invented; indicators record their absence.
+\end{itemize}
+The resulting dataset had 5,000 rows and 88 columns, with no remaining missing values.
+
+\subsection*{Backend-Aligned Dataset}
+The sixteen features of Table~\ref{tab:features} and the label were derived from the ML-ready file in a fixed order, producing a $5{,}000 \times 17$ dataset. The derivation recomputed the missing indicators from the already-imputed columns. As discussed in Chapter~\ref{ch:results}, this ordering caused several indicators to be constant in the final dataset.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{dataset_split.png}
+\caption{Class balance of the dataset and the stratified training/test split.}
+\label{fig:split}
+\end{figure}
+
+\subsection*{Data Partitioning}
+The data was split into 4,000 training and 1,000 test URLs using a stratified split with \texttt{test\_size = 0.20} and \texttt{random\_state = 42}, preserving the 50/50 class balance in both partitions (Figure~\ref{fig:split}). Rows with invalid labels would have been removed; none were present.
+
+\subsection*{Missing-Value Imputation and Scaling}
+Remaining missing values are replaced by the training median of each feature:
+\begin{equation}
+\tilde{x}_j = \begin{cases} x_j & \text{if observed}\\ \operatorname{median}\{x_{ij} : i \in \mathcal{D}_{\text{train}}\} & \text{if missing.}\end{cases}
+\end{equation}
+Features are then standardised for the distance-based and linear models:
+\begin{equation}
+z_j = \frac{\tilde{x}_j - \mu_j}{\sigma_j},
+\end{equation}
+where $\mu_j$ and $\sigma_j$ are the training mean and standard deviation. Both transformations are fitted on the training partition only.
+
+\subsection*{Classification Models}
+Table~\ref{tab:models} lists the six models and their configuration.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{3.2cm}}
+\toprule
+\textbf{Model} & \textbf{Configuration} & \textbf{Input}\\
+\midrule
+K-Nearest Neighbours & $k = 5$ & Scaled\\
+Support Vector Machine & RBF kernel, probability estimates, seed 42 & Scaled\\
+Logistic Regression & \texttt{max\_iter = 2000}, seed 42 & Scaled\\
+Random Forest & 300 trees, seed 42 & Imputed\\
+Decision Tree & Default depth, seed 42 & Imputed\\
+Stacking & Base: KNN ($k=5$), SVM (RBF), RF (200 trees); meta-learner: Logistic Regression; 5-fold CV & Scaled\\
+\bottomrule
+\end{tabular}
+\caption{Model configurations.}
+\label{tab:models}
+\end{table}
+
+\textbf{Random Forest.} The forest averages the class-probability estimates of $T$ trees, each trained on a bootstrap sample with random feature subsets \cite{breiman2001rf}:
+\begin{equation}
+\hat{P}(y=1 \mid \mathbf{x}) = \frac{1}{T}\sum_{t=1}^{T} \hat{P}_t(y=1 \mid \mathbf{x}).
+\end{equation}
+
+\textbf{Stacking.} The base learners' out-of-fold probabilities $\mathbf{p}(\mathbf{x}) = [p_{\text{KNN}}, p_{\text{SVM}}, p_{\text{RF}}]$ form the input of a logistic-regression meta-learner \cite{wolpert1992stacking}:
+\begin{equation}
+\hat{P}(y=1 \mid \mathbf{x}) = \sigma\!\left(\mathbf{w}^{\top}\mathbf{p}(\mathbf{x}) + b\right).
+\end{equation}
+
+\subsection*{Evaluation Metrics}
+Accuracy, precision, recall, F1-score and ROC-AUC were computed on the test partition. Note that the training notebook used scikit-learn's default positive label, which is class 1 (\emph{legitimate}). Precision and recall in Chapter~\ref{ch:results} therefore refer to the legitimate class; phishing-class values are derived from the confusion matrices where needed.
+\begin{equation}
+\text{Precision} = \frac{TP}{TP+FP},\quad \text{Recall} = \frac{TP}{TP+FN},\quad F_1 = \frac{2\,\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}}.
+\end{equation}
+
+\subsection*{Ensemble Verdict}
+In the deployed system, each model $m$ produces a phishing probability $p_m = 1 - \hat{P}_m(y=1 \mid \mathbf{x})$ and votes phishing if $p_m > 0.5$. With $V$ phishing votes out of $M = 6$:
+\begin{equation}
+\text{verdict} = \begin{cases} \text{PHISHING} & V > M/2\\ \text{LEGITIMATE} & V < M/2\\ \text{prediction of the Random Forest} & V = M/2. \end{cases}
+\end{equation}
+The Random Forest is used to break ties because it achieved the highest test accuracy. The popup also reports the mean phishing probability across models.
+
+\subsection*{Explanation with SHAP}
+For an instance $\mathbf{x}$, SHAP assigns each feature $j$ a contribution $\varphi_j$ such that
+\begin{equation}
+f(\mathbf{x}) = \varphi_0 + \sum_{j=1}^{16} \varphi_j,
+\end{equation}
+where $f(\mathbf{x})$ is the Random Forest's phishing probability and $\varphi_0$ is its expected value over the training data \cite{lundberg2017shap}. Each $\varphi_j$ is the Shapley value
+\begin{equation}
+\varphi_j = \sum_{S \subseteq F \setminus \{j\}} \frac{|S|!\,(|F|-|S|-1)!}{|F|!}\left[f_{S\cup\{j\}}(\mathbf{x}) - f_S(\mathbf{x})\right],
+\end{equation}
+computed exactly for the tree ensemble with TreeExplainer \cite{lundberg2020trees}. A positive $\varphi_j$ pushes the prediction towards phishing; a negative value pushes it towards legitimate. The backend ranks features by $|\varphi_j|$, reports the top six with plain-language labels, and shows ``unknown'' for values that were missing before imputation. The explainer is created once per model and cached.
+
+\subsection*{Browser Extension Implementation}
+\textbf{Content script.} Runs at \texttt{document\_idle} on top-level pages. It computes display URL statistics and the four model page features from the live DOM: external form submission is determined by resolving each form's \texttt{action} against the page URL and comparing host names.
+
+\textbf{Service worker.} Receives page data, calls the backend, and stores the result in \texttt{chrome.storage.session} keyed by tab, so that results survive the Manifest V3 service worker being suspended and the popup always shows the active tab. Results for a URL that the tab has already navigated away from are discarded. It sets the toolbar badge and removes stored state when a tab is closed.
+
+\textbf{Popup.} Queries the active tab, requests its stored state, polls for up to about 30 seconds while analysis is in progress, and renders the verdict, explanation, model table and features. All dynamic content is inserted with DOM text nodes rather than HTML strings.
+
+\subsection*{Development Environment}
+\begin{itemize}
+\item \textbf{Python:} training (Colab) and backend (3.10, local virtual environment).
+\item \textbf{scikit-learn 1.6.1:} preprocessing, models and metrics; pinned to match Colab.
+\item \textbf{SHAP 0.49.1:} TreeExplainer.
+\item \textbf{FastAPI / Uvicorn:} REST backend.
+\item \textbf{Chrome Extension APIs (MV3):} \texttt{runtime} messaging, \texttt{storage.session}, \texttt{action} badge, \texttt{tabs}.
+\item \textbf{Google Colab:} experimentation environment.
+\end{itemize}
+
+\subsection*{Implementation Stages}
+\begin{enumerate}
+\item Select a balanced PhiUSIIL subset and enrich it with RDAP, DNS and TLS information.
+\item Produce the ML-ready dataset with missing indicators and the backend-aligned sixteen-feature dataset.
+\item Train and evaluate the six models; serialise models and preprocessing artefacts.
+\item Test the models on live legitimate and phishing URLs in Colab.
+\item Build the backend domain and TLS extractors and the FastAPI endpoint.
+\item Align the extension's feature extraction with the training definitions and add the predictor module.
+\item Add per-tab result storage, badge and popup verdict.
+\item Add SHAP explanations to the backend and the popup.
+\item Evaluate the integrated system on live websites and perform sensitivity analysis.
+\end{enumerate}
+
+\subsection*{Implementation Status}
+Dataset preparation, model training and evaluation, backend feature extraction, model integration, majority voting, SHAP explanation and the extension interface are implemented and were executed end-to-end. The live evaluation in Chapter~\ref{ch:results} identifies data-related limitations that require retraining; the retraining itself is future work.

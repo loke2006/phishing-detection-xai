@@ -1,0 +1,34 @@
+\chapter{Problem Definition}
+\label{ch:problem}
+
+\section{Problem Statement}
+Given a URL $u$ that a user is visiting, together with the page served at $u$, the system aims to predict a label $y \in \{0,1\}$, where $0$ denotes phishing and $1$ denotes legitimate, and to explain which observed properties of the website led to that prediction. The prediction must be produced in real time from information available to a browser extension and a lightweight backend, and it must use exactly the same feature definitions that were used to train the model.
+
+Formally, a feature function $\phi$ maps a website to a sixteen-dimensional vector $\mathbf{x} = \phi(u) \in \mathbb{R}^{16}$, possibly containing missing entries. A classifier $f$ estimates $P(y=1 \mid \mathbf{x})$, and an explanation function $g$ assigns to each feature $j$ a contribution $\varphi_j$ such that the contributions account for the difference between the model's prediction for $\mathbf{x}$ and its average prediction.
+
+This project investigates whether a classifier trained on an enriched public dataset can be deployed in this setting, how the six candidate models compare, and whether SHAP explanations reveal how the deployed models actually reach their decisions.
+
+\section{Existing system and limitations}
+Mainstream browsers rely primarily on reputation services and blacklists such as Google Safe Browsing. These services are effective for URLs that have already been reported but cannot flag a newly created page until it is discovered and verified \cite{sheng2009blacklists}. Whitelist approaches \cite{jain2016whitelist} invert the problem but require the list of legitimate sites a user visits to be maintained.
+
+Research on machine-learning detection reports high accuracy using URL-only features \cite{ma2009beyond,sahingoz2019,le2018urlnet}, page-content features \cite{zhang2007cantina,xiang2011cantinaplus}, or combinations of both \cite{mohammad2014selfstructuring,prasad2024phiusiil}. Three limitations recur. First, many published feature sets include values that are expensive or impossible to compute in real time inside a browser, so the deployed system cannot reproduce the trained model's input. Second, published evaluations are usually random splits of a single dataset; properties that are artefacts of how that dataset was collected can inflate the score without transferring to the live web \cite{arp2022dos}. Third, most systems present only a label, which gives users no basis for judging the decision.
+
+These limitations motivate a design in which the feature set is chosen for deployability, the deployed feature extraction is verified against the training definitions, the integrated system is tested on live websites, and every prediction is accompanied by an explanation.
+
+\section{Research Questions}
+\begin{enumerate}
+\item How do KNN, SVM, Logistic Regression, Random Forest, Decision Tree and a Stacking ensemble compare on the same backend-aligned feature set and evaluation partition?
+\item Can the trained models be integrated into a browser extension so that live feature extraction reproduces the training feature definitions?
+\item Which features drive the predictions of the best model, as measured by SHAP, and are these features plausible indicators of phishing?
+\item Does the offline test performance carry over to live websites, and if not, what explains the difference?
+\item How should missing domain and certificate information be represented so that ``unknown'' is not confused with ``suspicious''?
+\end{enumerate}
+
+\section{Assumptions and Constraints}
+The target labels are the PhiUSIIL annotations; they are not independent verification of each website's intent. URLs labelled phishing may have been taken down or replaced by parking pages by the time they are visited again.
+
+Domain and certificate features were collected once during dataset enrichment. Where a lookup failed, the value is missing rather than invented, and indicator features record the missingness. The same principle is applied at inference time.
+
+The system assumes that the backend is reachable from the extension and that outbound DNS, HTTPS and RDAP requests are permitted. When these requests fail, the backend must still return a prediction, with the affected features treated as missing.
+
+The model files must be loaded with the same scikit-learn version that was used to create them (1.6.1 in this project); otherwise deserialisation may fail or produce inconsistent behaviour.

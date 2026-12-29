@@ -1,0 +1,123 @@
+\chapter{Literature Review}
+\label{ch:lit}
+
+\section{Phishing Website Detection}
+Phishing website detection studies the identification of fraudulent websites that imitate legitimate services. Early defences relied on human reporting and curated blacklists. Research systems have since proposed heuristic rules, visual-similarity comparison, and machine-learning classifiers that operate on properties of the URL, the page content, and the hosting infrastructure. The central difficulty is that attackers adapt: features that separate phishing from legitimate sites at one time may lose their discriminative power once attackers adopt free TLS certificates, URL shorteners, or reputable hosting platforms.
+
+\section{Blacklists and Whitelists}
+Blacklists such as Google Safe Browsing and community feeds provide high precision for listed URLs but have an unavoidable detection delay. Sheng et al.\ \cite{sheng2009blacklists} measured this delay empirically and found that many phishing URLs were not yet listed when first observed. Whitelist approaches \cite{jain2016whitelist} instead warn about any site outside a list of known-good domains, which avoids the delay but requires maintaining the list and produces warnings for legitimate but unfamiliar sites. Both approaches motivate a complementary, content-based classifier.
+
+\section{URL-Based Feature Learning}
+URL-based approaches extract lexical properties of the address such as length, number of dots and digits, presence of an IP address, special characters, and suspicious tokens. These features are cheap to compute and require no page download. Ma et al.\ \cite{ma2009beyond} showed that lexical and host-based URL features support accurate online classification of malicious URLs. Sahingoz et al.\ \cite{sahingoz2019} applied natural-language-processing features to URLs and compared several classifiers. Deep-learning approaches such as URLNet \cite{le2018urlnet} learn character- and word-level URL representations directly. A limitation of URL-only features is their sensitivity to how URLs were collected and formatted in a dataset, which is directly relevant to the findings of this project.
+
+\section{Content-Based Features}
+Content-based approaches inspect the HTML and behaviour of the page. CANTINA \cite{zhang2007cantina} used term-frequency/inverse-document-frequency keywords from the page together with search-engine lookups to judge whether a page's identity was consistent with its domain. CANTINA+ \cite{xiang2011cantinaplus} extended this to a feature-rich machine-learning framework that includes HTML properties such as forms and external links. Page features describe what a site actually does, for example submitting a password form to another host, but they require the page to be loaded and can be altered by client-side scripts.
+
+\section{Domain and Certificate Information}
+Domain-registration data reveals properties that are difficult for attackers to fake, such as domain age. The Registration Data Access Protocol (RDAP) provides structured JSON access to registration events, including registration and expiration dates \cite{rfc9083}. TLS-certificate inspection reveals whether a site uses HTTPS and whether its certificate validates. Since free automated certificate authorities became common, the mere presence of HTTPS is a weaker signal than it once was, but certificate validation failures and missing registration data remain informative.
+
+\section{Ensemble Learning}
+Random Forests \cite{breiman2001rf} aggregate many decision trees trained on bootstrap samples with random feature subsets, reducing variance relative to a single tree. Stacked generalisation \cite{wolpert1992stacking} trains a meta-learner on the out-of-fold predictions of several base learners so that the meta-learner can exploit their complementary errors. Both approaches are common in phishing detection because the feature sets are tabular and heterogeneous.
+
+\section{Explainable AI and SHAP}
+SHAP \cite{lundberg2017shap} assigns each feature a Shapley value: the average change in the model output when that feature is added to all possible subsets of the other features. The values are additive, so the base value plus the contributions equals the model output for that instance. TreeExplainer \cite{lundberg2020trees} computes exact SHAP values for tree ensembles in polynomial time, which makes per-request explanation of a Random Forest practical in a live system.
+
+\section{Pitfalls of Machine Learning in Security}
+Arp et al.\ \cite{arp2022dos} identify recurring pitfalls in machine-learning security research, including sampling bias, spurious correlations, data snooping, and evaluation that does not reflect the deployment setting. A spurious correlation is an artefact of the data collection that separates the classes in the dataset without being related to the security problem. The authors recommend using explanation methods to detect such artefacts. This guidance shaped the evaluation design of this project.
+
+\section{Research Gap and Motivation}
+Published phishing classifiers frequently report accuracy above 95\% on benchmark datasets, but fewer works (i) restrict themselves to features that a deployed browser extension can compute identically, (ii) evaluate the integrated system on live websites, and (iii) use explanations to audit what the deployed model has learned. The present project combines these three elements in one reproducible pipeline. The primary question is not whether a high benchmark score can be obtained, but whether that score survives deployment, and whether explanation exposes the reasons when it does not.
+
+\section{Review scope and selection}
+The review focuses on phishing and malicious-URL detection, content-based detection, ensemble learning, explainable AI, and methodology for machine learning in security. The selected works are peer-reviewed journal and conference papers or standards documents directly relevant to the design decisions in this project. Where a paper's precise experimental values are not needed for the argument, they are not restated, and the original publication should be consulted.
+
+\section{Descriptive review of selected research papers}
+
+\subsection{Prasad and Chandra (2024): PhiUSIIL}
+Prasad and Chandra introduce the PhiUSIIL phishing URL dataset and a detection framework based on a URL similarity index and incremental learning \cite{prasad2024phiusiil}. The dataset contains 235,795 URLs (legitimate and phishing) with URL-derived and HTML-derived features, including \texttt{URLLength}, \texttt{NoOfJS}, \texttt{NoOfiFrame}, \texttt{HasHiddenFields} and \texttt{HasExternalFormSubmit}, which are used by this project. The paper is the principal data reference for this work; its reported results belong to its own feature set and protocol and are not results of this project.
+
+\subsection{Sahingoz et al.\ (2019): NLP features for URL classification}
+Sahingoz, Buber, Demir and Diri propose a real-time phishing detection system based on natural-language-processing features extracted from URLs and compare seven classifiers \cite{sahingoz2019}. They report that Random Forest with NLP-based features achieved the best result, 97.98\% accuracy, on their dataset. The study supports the use of URL features and of Random Forest for this task, and also illustrates that URL-only models depend strongly on the composition of the URL collection.
+
+\subsection{Ma et al.\ (2009): Beyond blacklists}
+Ma, Saul, Savage and Voelker learn to detect malicious websites from lexical and host-based features of URLs \cite{ma2009beyond}. The work demonstrated that URL features can complement blacklists and motivated many later URL-based classifiers. Its relevance here is the combination of lexical and host-based (domain/DNS) information.
+
+\subsection{Zhang, Hong and Cranor (2007): CANTINA}
+CANTINA identifies phishing pages using TF-IDF keywords extracted from the page and a search-engine check of the page's identity \cite{zhang2007cantina}. It is an early example of content-based detection and of using external information sources at classification time, a design that this project also follows through RDAP and TLS lookups.
+
+\subsection{Xiang et al.\ (2011): CANTINA+}
+CANTINA+ extends CANTINA with a larger feature set, including HTML features such as forms with external actions, and with machine-learning classification \cite{xiang2011cantinaplus}. The external-form-submission feature used in this project corresponds to this family of page features.
+
+\subsection{Mohammad, Thabtah and McCluskey (2014): self-structuring neural network}
+Mohammad, Thabtah and McCluskey predict phishing websites with a self-structuring neural network using a rule-derived feature set covering address-bar, abnormal-behaviour, HTML/JavaScript, and domain features \cite{mohammad2014selfstructuring}. The work motivates combining several feature families rather than relying on a single source.
+
+\subsection{Le et al.\ (2018): URLNet}
+URLNet learns character-level and word-level representations of URLs with convolutional neural networks \cite{le2018urlnet}. It is relevant as an alternative to hand-crafted URL features; however, deep URL models can also learn dataset-specific formatting artefacts, which this project observes with hand-crafted features.
+
+\subsection{Breiman (2001) and Wolpert (1992): ensembles}
+Breiman's Random Forest \cite{breiman2001rf} and Wolpert's stacked generalisation \cite{wolpert1992stacking} are the methodological basis of the two ensemble models compared in this project.
+
+\subsection{Lundberg and Lee (2017); Lundberg et al.\ (2020): SHAP}
+Lundberg and Lee unify several feature-attribution methods under Shapley values \cite{lundberg2017shap}; Lundberg et al.\ derive exact, efficient TreeExplainer for tree ensembles and show how local explanations can be aggregated into global understanding \cite{lundberg2020trees}. These works define the explanation method used in the extension.
+
+\subsection{Arp et al.\ (2022): Dos and don'ts of ML in security}
+Arp et al.\ systematically review pitfalls in machine-learning security research, including spurious correlations and unrealistic evaluation settings \cite{arp2022dos}. Their recommendation to use explanation methods to detect spurious correlations is directly applied in Chapter~\ref{ch:results}, where SHAP reveals a URL-formatting shortcut.
+
+\subsection{Comparison of reviewed literature}
+Table~\ref{tab:lit} summarises the selected works and their relationship to the present project.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\caption{Comparison of selected phishing-detection and methodology studies.}\label{tab:lit}\\
+\toprule
+\textbf{Study} & \textbf{Approach} & \textbf{Evaluation context / finding} & \textbf{Relevance to this project}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Study} & \textbf{Approach} & \textbf{Evaluation context / finding} & \textbf{Relevance to this project}\\
+\midrule
+\endhead
+Prasad and Chandra (2024) & URL similarity index, incremental learning & New 235,795-URL dataset with URL and HTML features & Source dataset and HTML feature definitions\\
+Sahingoz et al.\ (2019) & NLP URL features, 7 classifiers & Random Forest best, 97.98\% accuracy on their data & URL features; Random Forest baseline\\
+Ma et al.\ (2009) & Lexical + host-based URL features & Online classification of malicious URLs & Combining URL and host information\\
+Zhang et al.\ (2007) & TF-IDF page keywords + search lookup & Content-based detection; details not reproduced here & External lookups at inference time\\
+Xiang et al.\ (2011) & Feature-rich content ML & Includes HTML form features; details not reproduced here & External form-submission feature\\
+Mohammad et al.\ (2014) & Self-structuring neural network & Multi-family rule features; details not reproduced here & Multiple feature families\\
+Le et al.\ (2018) & Character/word CNN on URLs & Learned URL representations; details not reproduced here & Alternative to hand-crafted URL features\\
+Breiman (2001); Wolpert (1992) & Random Forest; stacking & Foundational methods & Ensemble models compared\\
+Lundberg et al.\ (2017, 2020) & SHAP; TreeExplainer & Additive, exact tree attributions & Explanation method in the extension\\
+Arp et al.\ (2022) & Methodology review & Identifies spurious correlations and evaluation pitfalls & Motivates live testing and SHAP audit\\
+\bottomrule
+\end{longtable}
+
+\section{Detailed Analysis of the Reference Dataset Study}
+The PhiUSIIL study \cite{prasad2024phiusiil} is particularly important because its dataset provides both the labels and the HTML-derived features used in this project. The dataset combines URLs from legitimate and phishing sources and provides more than fifty features per URL, including lexical URL statistics, character-probability measures, and page features extracted when the URL was crawled.
+
+Two properties of the dataset influence this project. First, the HTML features were computed by the dataset authors from the HTML served at collection time, whereas the extension computes them from the live DOM. Script counts in particular may differ because modern pages insert scripts dynamically. Second, the URLs were collected from different sources for each class, so URL formatting conventions can differ systematically between the classes. Such differences are a classic source of spurious correlation \cite{arp2022dos}. Chapter~\ref{ch:results} shows that one such difference, the presence of a \texttt{www.} prefix, is exploited by the trained models.
+
+\section{Critical Comparison: Reference Method and Present Project}
+Table~\ref{tab:refcompare} separates what the reference study provides from what the present project implements, so that published results are not attributed to this work.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Dimension} & \textbf{Reference study (PhiUSIIL)} & \textbf{Present project}\\
+\midrule
+Data & 235,795 URLs & Balanced 5,000-URL subset, enriched with RDAP, DNS and TLS data\\
+Features & 50+ URL and HTML features & 16 backend-aligned features in four families, with missingness indicators\\
+Models & Similarity index with incremental learning & KNN, SVM, LR, Random Forest, Decision Tree, Stacking\\
+Deployment & Framework evaluation & Chromium extension + FastAPI backend, real-time inference\\
+Explanation & Not the focus & Per-prediction SHAP shown in the extension popup\\
+Evaluation & Published results on the paper's protocol & Offline held-out test plus live-website testing of the integrated system\\
+\bottomrule
+\end{tabularx}
+\caption{Distinction between the reference study and the present project.}
+\label{tab:refcompare}
+\end{table}
+
+\section{Literature-Derived Design Decisions}
+The reviewed literature motivates several design decisions. Feature families should be combined rather than used in isolation \cite{mohammad2014selfstructuring,xiang2011cantinaplus}. Random Forest is a strong baseline for tabular phishing features \cite{sahingoz2019}. Stacking may exploit complementary errors among heterogeneous learners \cite{wolpert1992stacking}. Explanations should be exact and efficient enough for per-request use, which favours TreeExplainer on a tree ensemble \cite{lundberg2020trees}. Finally, a high offline score should be treated as a hypothesis to be confirmed in the deployment setting, and explanations should be used to look for spurious correlations \cite{arp2022dos}.
+
+\section{Summary}
+The reviewed work shows that URL, content, domain and certificate features each carry useful but incomplete information about phishing, that ensembles are effective on such tabular features, and that SHAP provides efficient local explanations for tree models. It also warns that dataset artefacts can inflate benchmark scores. These observations define the design of the present system and the emphasis of its evaluation.

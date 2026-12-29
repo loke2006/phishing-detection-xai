@@ -1,0 +1,62 @@
+\chapter{Requirements}
+\label{ch:req}
+
+\section{Functional requirements}
+The system requirements are derived from the implemented data, modelling and integration workflow. The system shall:
+\begin{enumerate}
+\item load the enriched dataset, convert boolean-like columns to numeric values, and add missing-value indicators without fabricating domain or certificate data;
+\item derive the sixteen model features in a fixed order and save the backend-aligned dataset;
+\item split the data into stratified training and test partitions and fit the imputer and scaler on the training partition only;
+\item train and evaluate KNN, SVM, Logistic Regression, Random Forest, Decision Tree and Stacking classifiers;
+\item calculate accuracy, precision, recall, F1-score and ROC-AUC, and generate confusion matrices and ROC curves;
+\item save the trained models, imputer and scaler for inference;
+\item extract URL and page (DOM) features in the browser when a page finishes loading and send them to the backend;
+\item compute URL, domain (DNS, RDAP) and TLS features in the backend using the same definitions as training;
+\item return a verdict obtained by majority vote of the six models, the per-model predictions and confidence, and a SHAP explanation of the Random Forest prediction;
+\item display the verdict as a toolbar badge and, in the popup, show the verdict, the per-model results, the top contributing features, and the extracted feature values for the active tab;
+\item continue to return a prediction, with the affected features marked as missing, when DNS, RDAP or TLS lookups fail.
+\end{enumerate}
+
+\section{Non-functional requirements}
+\textbf{Consistency.} Training-time and inference-time feature extraction must use the same definitions, units and feature order. Missing values must be represented in the same way (NaN plus indicator) in both settings.
+
+\textbf{Latency.} A verdict should be available within a few seconds of page load so that it is useful before the user enters information. The measured end-to-end backend time in this project was approximately 0.5--1.1 s per page (Chapter~\ref{ch:results}).
+
+\textbf{Robustness.} Failure of the backend or of an external lookup must not break the browsed page. The extension must report an unavailable backend in the popup instead of waiting indefinitely.
+
+\textbf{Correctness of state.} Results must be associated with the browser tab that produced them, and stale results from a previous navigation must not overwrite the current one.
+
+\textbf{Transparency.} Every verdict must be accompanied by an explanation and the underlying feature values. The interface must not present the model's probability as a calibrated guarantee.
+
+\textbf{Privacy.} Page features are sent only to the local backend. The backend queries public DNS, RDAP and TLS endpoints for the visited domain but does not store browsing history.
+
+\textbf{Reproducibility.} Random seeds, library versions and preprocessing artefacts must be recorded; the serialised models must be loaded with the scikit-learn version that produced them.
+
+\section{Hardware requirements}
+Training was performed in Google Colab on a standard CPU runtime; the dataset (5,000 rows, 16 features) and the selected models do not require a GPU. Inference runs on a standard laptop. The development machine used for integration was a Windows 11 laptop; exact CPU and RAM specifications are not asserted as project requirements. Network access is required for RDAP, DNS and TLS lookups.
+
+\section{Software and data requirements}
+The training notebooks use Python with pandas, NumPy, scikit-learn \cite{pedregosa2011sklearn} and matplotlib. The backend uses Python 3.10, FastAPI, Uvicorn, Pydantic, pandas, NumPy, joblib, scikit-learn 1.6.1 and SHAP 0.49.1. The extension targets Chromium-based browsers using Manifest V3 with the \texttt{activeTab} and \texttt{storage} permissions and host access to visited pages. Table~\ref{tab:software} lists the main components.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{9.5cm}}
+\toprule
+\textbf{Component} & \textbf{Purpose}\\
+\midrule
+Google Colab & Dataset preparation, model training and evaluation\\
+pandas, NumPy & Data handling and numerical processing\\
+scikit-learn 1.6.1 & Imputation, scaling, six classifiers, metrics\\
+joblib & Serialisation of models, imputer and scaler\\
+SHAP 0.49.1 & TreeExplainer for per-prediction explanations\\
+FastAPI, Uvicorn & REST backend (\texttt{POST /analyze})\\
+socket, ssl, urllib (stdlib) & DNS resolution, TLS certificate checks, RDAP queries\\
+Chrome Extension (MV3) & Content script, service worker, popup\\
+\bottomrule
+\end{tabular}
+\caption{Main software components.}
+\label{tab:software}
+\end{table}
+
+The data consists of a balanced 5,000-URL subset of PhiUSIIL \cite{prasad2024phiusiil} with 2,500 phishing and 2,500 legitimate URLs, enriched with domain-age, registration-availability, IP-resolution and certificate information. Dataset files, model files and local paths are environment-specific and are not embedded in this report.

@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+numpy
+pandas
+joblib
+# Must match the scikit-learn version used in Colab when the .pkl files were
+# saved (check with: import sklearn; print(sklearn.__version__)).
+scikit-learn==1.6.1
+shap

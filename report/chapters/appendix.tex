@@ -1,0 +1,59 @@
+\chapter*{Appendix}
+\addcontentsline{toc}{chapter}{Appendix A: Source Code and Reproducibility}
+\section*{Source Code and Reproducibility}
+\renewcommand{\thesection}{A.\arabic{section}}
+\setcounter{section}{0}
+
+\section{Repository layout}
+\begin{lstlisting}
+ProjectPhase-2/
+  backend/
+    main.py                      FastAPI app, POST /analyze
+    feature_extraction/
+      url_features.py            training-identical URL features
+      domain_features.py         DNS + RDAP
+      ssl_features.py            TLS certificate check
+    model/
+      predictor.py               16-feature vector, 6 models, voting
+      trained_models.pkl         serialised models (from Colab)
+      imputer.pkl, scaler.pkl    fitted preprocessing
+    xai/
+      shap_explainer.py          TreeExplainer on Random Forest
+    requirements.txt
+  extension/
+    manifest.json                MV3, activeTab + storage
+    content.js                   URL + DOM features
+    background.js                backend call, per-tab state, badge
+    popup.html, popup.js         verdict, explanation, features
+\end{lstlisting}
+
+\section{Setup and execution}
+The training notebooks run in Google Colab and save \texttt{trained\_models.pkl}, \texttt{imputer.pkl} and \texttt{scaler.pkl}, which are copied to \texttt{backend/model/}. The backend uses scikit-learn 1.6.1, matching the Colab version that produced the files.
+
+\begin{lstlisting}[language=bash]
+# from the project root (Windows PowerShell)
+python -m venv .venv
+.venv\Scripts\pip install -r backend\requirements.txt
+.venv\Scripts\uvicorn backend.main:app --reload
+# API docs: http://127.0.0.1:8000/docs
+\end{lstlisting}
+
+The extension is loaded in Chrome from \texttt{chrome://extensions} by enabling Developer mode and choosing \emph{Load unpacked} on the \texttt{extension} folder. Pages opened before loading the extension must be reloaded.
+
+\section{Example request and response}
+\begin{lstlisting}
+POST /analyze
+{ "url": "https://login-outlook365.yzz.me/", "title": "...",
+  "html_features": { "has_external_form_submit": 1,
+     "hidden_input_signal": 1, "javascript_count": 2, "iframe_count": 0 } }
+
+-> "prediction": { "verdict": "PHISHING", "phishing_votes": 6,
+     "total_models": 6, "phishing_probability": 0.9136,
+     "models": [ {"model": "Random Forest", "prediction": "PHISHING", ...}, ... ],
+     "explanation": { "model": "Random Forest",
+        "top_features": [ {"label": "Digits in URL", "value": "3",
+                           "shap_value": 0.2268, "direction": "phishing"}, ... ] } }
+\end{lstlisting}
+
+\section{Supporting material}
+The reproducibility package should preserve the PhiUSIIL subset URL list, the enrichment checkpoint, the ML-ready and backend-aligned CSV files, the Colab notebooks and their outputs (\texttt{final\_6\_model\_results.csv}, confusion-matrix and ROC figures, \texttt{website\_test\_results.csv}), the serialised models, and the scripts used to generate the integrated-system, SHAP and sensitivity results in Chapter~\ref{ch:results}. The figures in this report are stored in the \texttt{figures/} directory and must be uploaded to Overleaf with their original filenames.

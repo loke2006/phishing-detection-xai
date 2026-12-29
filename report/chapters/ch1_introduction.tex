@@ -1,0 +1,49 @@
+\chapter{Introduction}
+\label{ch:intro}
+
+\section{Background and motivation}
+Phishing is a social-engineering attack in which an adversary imitates a trusted organisation, typically a bank, an email provider, a delivery company, or a social-media platform, to persuade a user to disclose credentials, payment information, or other personal data. The most common delivery path is a link in an email, SMS, or chat message that leads to a fraudulent website designed to look like the genuine login or payment page. Because the attack targets the user rather than a software vulnerability, it remains effective even against well-patched systems.
+
+The conventional defence is the blacklist: browsers and email gateways compare a requested URL with a list of known malicious addresses. Blacklists are precise for the sites they contain, but they are reactive. A phishing page must first be discovered, reported, and verified before it is listed, while many phishing campaigns use freshly registered domains, free hosting subdomains, or short-lived pages that are taken down within days. Empirical studies have shown that a substantial fraction of phishing URLs are not yet listed when users first encounter them \cite{sheng2009blacklists}. A proactive mechanism that inspects the page itself at the moment of the visit is therefore a useful complement to blacklisting.
+
+Machine-learning classifiers can provide this mechanism. A phishing website tends to differ from a legitimate one in measurable ways: the structure of its URL, the content of its HTML, the age and registration information of its domain, and the properties of its TLS certificate. A classifier trained on labelled examples can combine these signals and generalise to pages it has never seen. Published work reports very high accuracy for such classifiers on benchmark datasets \cite{sahingoz2019,prasad2024phiusiil}. However, two practical gaps separate a high benchmark score from a useful protection tool. First, the classifier must run where the user is, in the browser, using features that can actually be computed in real time. Second, a bare ``phishing'' or ``legitimate'' label gives the user no reason to trust or question the decision. Explainable AI techniques such as SHAP \cite{lundberg2017shap} can expose the features that drove an individual prediction.
+
+This project addresses both gaps. It trains and compares six classifiers on a feature set that was deliberately aligned with what a browser extension and a lightweight backend can compute, integrates the trained models into a Chromium extension, and attaches a per-prediction SHAP explanation that is shown to the user.
+
+\subsection{Operational definition of phishing detection}
+In this project, phishing website detection is treated as a supervised binary classification problem over dataset-provided labels. The unit presented to the model is a single URL together with features derived from the page served at that URL, its domain, and its certificate. Following the PhiUSIIL convention \cite{prasad2024phiusiil}, label 0 denotes a phishing URL and label 1 denotes a legitimate URL.
+
+The predicted label is the label the model associates with the observed feature pattern; it is not proof of malicious intent. A model may learn properties that are correlated with the labels in a particular dataset without being causally related to phishing. Consequently, a strong score on a randomly partitioned benchmark does not by itself establish that the system will behave correctly on the live web. The report therefore distinguishes \emph{offline evaluation} on the held-out test partition from \emph{live evaluation} of the integrated extension on real websites.
+
+\subsection{Motivation for multiple feature families}
+URL lexical features (length, dots, digits, suspicious keywords) can be computed instantly and without any network request, but attackers can choose URLs that look ordinary. Page features (forms that submit to another host, hidden inputs, scripts, iframes) describe what the page actually does, but require the page to be loaded. Domain features (registration data availability, domain age, DNS resolution) capture the fact that phishing domains are often newly registered or short-lived, but depend on external registries that are not always available. TLS features (HTTPS, certificate validity, expiry information) are inexpensive to collect but no longer separate the classes cleanly because free certificates are widely used by attackers.
+
+The four families are therefore complementary views of the same website. Each has blind spots, and missing information in one family should not be silently interpreted as evidence. This motivates explicit missing-value indicator features, which are described in Chapter~\ref{ch:method}.
+
+\subsection{Research contributions and non-claims}
+The intended technical contribution is an end-to-end, reproducible pipeline that (i) builds a backend-aligned, sixteen-feature dataset from an enriched PhiUSIIL subset, (ii) compares six classifiers under one protocol, (iii) deploys the models in a working browser extension whose live feature extraction matches the training definitions, and (iv) explains each prediction to the user with SHAP.
+
+The project does not claim to be the first machine-learning phishing detector or the first explainable one. It does not claim that the offline accuracy reported in Chapter~\ref{ch:results} will be achieved on the live web; in fact, Chapter~\ref{ch:results} documents a systematic failure mode discovered during live testing. It does not claim protection against all phishing techniques, in particular attacks that are delivered without a website or that use compromised legitimate domains. A negative or limiting finding is reported as a valid result.
+
+The project is aligned with United Nations Sustainable Development Goal 9, ``Industry, Innovation and Infrastructure'', particularly Target 9.5, which concerns strengthening scientific research and technological capabilities. The contribution is at the level of student research and the development of an experimental security tool; the project does not claim to measure or deliver the national indicators associated with the target.
+
+\section{Objectives}
+The main objectives of this project are:
+\begin{enumerate}
+\item To prepare a balanced, machine-learning-ready phishing dataset by enriching PhiUSIIL URLs with domain, DNS and TLS information and handling missing values without fabricating data.
+\item To define a sixteen-feature set that can be computed identically during training and during live inference in a browser extension.
+\item To train and evaluate KNN, SVM, Logistic Regression, Random Forest, Decision Tree and Stacking classifiers using accuracy, precision, recall, F1-score, ROC-AUC and confusion matrices.
+\item To integrate the trained models into a Chromium (Manifest V3) browser extension through a FastAPI backend, with per-tab results and a visible verdict.
+\item To provide per-prediction explanations using SHAP so that users can see why a website was classified as phishing or legitimate.
+\item To evaluate the integrated system on live websites and analyse discrepancies between offline and live behaviour.
+\end{enumerate}
+
+\section{Scope and constraints}
+The scope of this project is limited to the detection of phishing \emph{websites} from features of the URL, the loaded page, the domain and the TLS certificate. Email content, SMS text, attachments, and visual similarity of page screenshots are outside the scope.
+
+The training data is a balanced 5,000-URL subset (2,500 phishing, 2,500 legitimate) of the PhiUSIIL dataset \cite{prasad2024phiusiil}. The subset size was constrained by the cost of live RDAP, DNS and TLS lookups during enrichment. PhiUSIIL's own HTML-derived columns were used for the page features during training, whereas the extension computes the corresponding features from the live DOM. Domain and certificate data were collected at enrichment time and may differ from the values observed when a URL is later visited, particularly for phishing pages that have been taken down.
+
+The system runs locally: the extension communicates with a backend on \texttt{127.0.0.1:8000}. Deployment to a shared server, browser-store publication, and large-scale user studies are outside the scope of the current phase.
+
+\section{Project report organization}
+This report follows the prescribed seven-chapter structure. Chapter~\ref{ch:intro} introduces the research context, objectives, scope and constraints. Chapter~\ref{ch:problem} defines the problem and discusses limitations of existing approaches. Chapter~\ref{ch:lit} reviews relevant research and compares the selected studies. Chapter~\ref{ch:req} specifies the functional, non-functional, hardware, software and data requirements. Chapter~\ref{ch:method} presents the system architecture, dataset preparation, feature engineering, models, explanation method and implementation. Chapter~\ref{ch:results} describes the evaluation setup, offline and live results, explanation analysis and limitations. Chapter~\ref{ch:conclusion} concludes the work and identifies future directions. References and Appendix A provide the cited sources and reproducibility information.

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Phishing Detection</title>
+
+    <style>
+
+        body {
+            width: 350px;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .section {
+            margin-bottom: 15px;
+        }
+
+        .label {
+            font-weight: bold;
+        }
+
+        .value {
+            word-break: break-word;
+        }
+
+        .features {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f2f2f2;
+            border-radius: 8px;
+        }
+
+        .feature {
+            margin: 8px 0;
+        }
+
+        #keywords {
+            word-break: break-word;
+        }
+
+        #verdict-box {
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            background: #e8eaed;
+        }
+
+        #verdict-box.phishing {
+            background: #fce8e6;
+            color: #a50e0e;
+        }
+
+        #verdict-box.legitimate {
+            background: #e6f4ea;
+            color: #0d652d;
+        }
+
+        #verdict {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        #verdict-detail {
+            margin-top: 6px;
+            font-size: 13px;
+        }
+
+        #model-results {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        #model-results td {
+            padding: 3px 0;
+        }
+
+        #model-results td:last-child {
+            text-align: right;
+        }
+
+        .reason {
+            margin: 8px 0;
+            font-size: 12px;
+        }
+
+        .reason-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .reason-value {
+            color: #5f6368;
+            white-space: nowrap;
+        }
+
+        .reason-bar-track {
+            height: 6px;
+            margin-top: 3px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .reason-bar {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .reason-bar.phishing {
+            background: #d93025;
+        }
+
+        .reason-bar.legitimate {
+            background: #188038;
+        }
+
+        .reason-direction.phishing {
+            color: #a50e0e;
+        }
+
+        .reason-direction.legitimate {
+            color: #0d652d;
+        }
+
+        #explanation-note {
+            font-size: 11px;
+            color: #5f6368;
+            margin: 0 0 6px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <h2>🛡️ AI Phishing Detection</h2>
+
+
+    <p>
+        <strong>Backend:</strong>
+        <span id="backend-status">Checking...</span>
+    </p>
+
+
+    <!-- MODEL VERDICT -->
+
+    <div id="verdict-box">
+        <div id="verdict">⏳ Analyzing...</div>
+        <div id="verdict-detail"></div>
+    </div>
+
+    <div class="features">
+        <h3>Why this verdict?</h3>
+        <p id="explanation-note">Waiting for analysis...</p>
+        <div id="explanation-list"></div>
+    </div>
+
+    <div class="features">
+        <h3>Model Predictions</h3>
+        <table id="model-results"></table>
+    </div>
+
+
+    <div class="section">
+
+        <span class="label">Website:</span>
+
+        <span id="website"
+              class="value">
+            Loading...
+        </span>
+
+    </div>
+
+
+    <div class="section">
+
+        <span class="label">Title:</span>
+
+        <span id="title"
+              class="value">
+            Loading...
+        </span>
+
+    </div>
+
+
+    <!-- URL FEATURES -->
+
+    <div class="features">
+
+        <h3>URL Features</h3>
+
+        <div class="feature">
+            <span class="label">URL Length:</span>
+            <span id="url-length">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Dot Count:</span>
+            <span id="dot-count">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Digit Count:</span>
+            <span id="digit-count">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Suspicious Keyword Count:</span>
+            <span id="keyword-count">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Detected Keywords:</span>
+            <span id="keywords">None</span>
+        </div>
+
+    </div>
+
+
+    <!-- HTML FEATURES -->
+
+    <div class="features">
+
+        <h3>HTML Features</h3>
+
+        <div class="feature">
+            <span class="label">Form Count:</span>
+            <span id="form-count">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Hidden Input Count:</span>
+            <span id="hidden-input-count">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">External Script Count:</span>
+            <span id="external-script-count">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Iframe Count:</span>
+            <span id="iframe-count">-</span>
+        </div>
+
+    </div>
+
+
+    <!-- DOMAIN FEATURES -->
+
+    <div class="features">
+
+        <h3>Domain Features</h3>
+
+        <div class="feature">
+            <span class="label">Domain Name:</span>
+            <span id="domain-name">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Resolved IP:</span>
+            <span id="resolved-ip">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Domain Age:</span>
+            <span id="domain-age">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Registration Date:</span>
+            <span id="registration-date">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">Expiration Date:</span>
+            <span id="expiration-date">-</span>
+        </div>
+
+        <div class="feature">
+            <span class="label">RDAP Data Available:</span>
+            <span id="rdap-available">-</span>
+        </div>
+
+    </div>
+    
+    <!-- SSL FEATURES -->
+
+<div class="features">
+
+    <h3>SSL / Security Features</h3>
+
+    <div class="feature">
+        <span class="label">HTTPS Enabled:</span>
+        <span id="https-enabled">-</span>
+    </div>
+
+    <div class="feature">
+        <span class="label">Certificate Valid:</span>
+        <span id="certificate-valid">-</span>
+    </div>
+
+    <div class="feature">
+        <span class="label">Certificate Expiry:</span>
+        <span id="certificate-expiry">-</span>
+    </div>
+
+    <div class="feature">
+        <span class="label">Certificate Issuer:</span>
+        <span id="certificate-issuer">-</span>
+    </div>
+
+</div>
+
+    <script src="popup.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.env
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# The three model artefacts in backend/model/ are committed on purpose so the
+# demo runs without retraining. Training was done in Colab; see the README.
+
+# Data. Keep a small sample if you need one, not the full enriched set.
+datasets/
+data/
+*.csv
+*.xlsx
+*.parquet
+
+# Report build output and duplicates
+report_overleaf.zip
+report/*.pdf
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

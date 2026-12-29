@@ -1,0 +1,107 @@
+% ============================================================
+%  B.Tech Project Report - Phishing Website Detection
+%  Compile on Overleaf with pdfLaTeX (Menu -> Compiler: pdfLaTeX).
+%  Fill in the placeholders in the "PROJECT DETAILS" block below.
+% ============================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}          % Times-style font
+\usepackage[a4paper,left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\onehalfspacing
+\setlength{\parskip}{4pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+
+% ------------------------------------------------------------
+% PROJECT DETAILS  (edit these)
+% ------------------------------------------------------------
+\newcommand{\ProjectTitle}{Phishing Detection Browser Extension with Multimodal Features and Explainable AI}
+\newcommand{\ShortTitle}{Phishing Detection Browser Extension with Multimodal Features and Explainable AI}
+% Student names and roll numbers are withheld in this public copy.
+\newcommand{\StudentA}{Student 1}   \newcommand{\RollA}{}
+\newcommand{\StudentB}{Student 2}   \newcommand{\RollB}{}
+\newcommand{\StudentC}{Student 3}   \newcommand{\RollC}{}
+\newcommand{\StudentD}{Student 4}   \newcommand{\RollD}{}
+\newcommand{\GuideName}{Dr.~Remya S}
+\newcommand{\CoordinatorName}{Dr.~Tintu Vijayan}
+\newcommand{\ChairName}{Dr.~Swaminathan J}
+\newcommand{\SubmissionMonth}{NOVEMBER 2026}
+\newcommand{\AcademicYear}{2026--2027}
+\newcommand{\Semester}{Semester 7}
+
+% Logo: university logo at figures/amrita_logo.jpg
+\newcommand{\UniLogo}[1]{%
+  \IfFileExists{figures/amrita_logo.jpg}%
+    {\includegraphics[width=#1]{amrita_logo.jpg}}%
+    {\fbox{\parbox[c][2.2cm][c]{#1}{\centering\small [University logo:\\ add figures/amrita\_logo.png]}}}}
+
+% ------------------------------------------------------------
+% Header / footer
+% ------------------------------------------------------------
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\footnotesize \ShortTitle}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[C]{\footnotesize \ShortTitle}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.4pt}}
+
+\titleformat{\chapter}[display]{\normalfont\bfseries}{\large Chapter \thechapter}{8pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{10pt}{20pt}
+
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible,
+        keywordstyle=\color{blue!60!black},commentstyle=\color{gray}}
+
+% TikZ styles used by the architecture diagrams
+\tikzset{
+  box/.style={draw,rounded corners=2pt,fill=blue!6,align=center,font=\footnotesize,minimum height=9mm,text width=#1},
+  box/.default=3.2cm,
+  hl/.style={box=#1,fill=green!10},
+  hl/.default=3.2cm,
+  arr/.style={-{Stealth[length=2.2mm]},thick},
+}
+
+\begin{document}
+
+% ---------------- Front matter ----------------
+\pagenumbering{roman}
+\input{chapters/frontmatter}
+
+% ---------------- Main matter ----------------
+\cleardoublepage
+\pagenumbering{arabic}
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_problem}
+\input{chapters/ch3_literature}
+\input{chapters/ch4_requirements}
+\input{chapters/ch5_methodology}
+\input{chapters/ch6_results}
+\input{chapters/ch7_conclusion}
+
+\input{chapters/references}
+\appendix
+\input{chapters/appendix}
+
+\end{document}

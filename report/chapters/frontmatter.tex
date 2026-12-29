@@ -1,0 +1,131 @@
+% ================= TITLE PAGE =================
+\begin{titlepage}
+\centering
+{\LARGE\bfseries \ProjectTitle\par}
+\vspace{0.6cm}
+{\normalsize Project report submitted in partial fulfilment of the requirements for the award of the degree\\ of\par}
+\vspace{0.3cm}
+{\bfseries BACHELOR OF TECHNOLOGY\par}
+\vspace{0.2cm}
+in\par
+\vspace{0.2cm}
+{\bfseries COMPUTER SCIENCE AND ENGINEERING\par}
+\vspace{0.3cm}
+Submitted by\par
+\vspace{0.3cm}
+\begin{tabular}{ll}
+\StudentA & \RollA \\
+\StudentB & \RollB \\
+\StudentC & \RollC \\
+\StudentD & \RollD \\
+\end{tabular}\par
+\vspace{0.6cm}
+{\large Under the guidance of\par}
+\vspace{0.2cm}
+{\large \GuideName\par}
+\vspace{0.2cm}
+{\large School of Computing, Amritapuri\par}
+\vspace{0.5cm}
+\UniLogo{8cm}\par
+\vspace{0.5cm}
+{\bfseries AMRITA SCHOOL OF COMPUTING\\[2pt] AMRITA VISHWA VIDYAPEETHAM\\[2pt] AMRITAPURI CAMPUS\\[2pt] KOLLAM 690525\\[2pt] \SubmissionMonth\par}
+\end{titlepage}
+
+% ================= BONAFIDE CERTIFICATE =================
+\thispagestyle{empty}
+\begin{center}
+\UniLogo{7cm}\\[0.6cm]
+{\bfseries DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING}\\[2pt]
+Amrita School of Computing, Amritapuri Campus\\[0.6cm]
+{\LARGE\bfseries BONAFIDE CERTIFICATE}
+\end{center}
+\vspace{0.3cm}
+\noindent This is to certify that the project report entitled ``\ProjectTitle'', submitted by the following students in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in Computer Science and Engineering at Amrita Vishwa Vidyapeetham, is a bonafide record of the work carried out by them under my guidance and supervision at Amrita School of Computing, Amritapuri, during \Semester{} of the academic year \AcademicYear.
+\begin{itemize}
+\item \StudentA{}
+\item \StudentB{}
+\item \StudentC{}
+\item \StudentD{}
+\end{itemize}
+\vspace{0.6cm}
+\noindent
+\begin{tabular}{@{}p{0.48\textwidth}p{0.48\textwidth}@{}}
+\GuideName & \CoordinatorName \\
+Project Guide & Project Coordinator \\
+Signature \rule{4.5cm}{0.4pt} & Signature \rule{4.5cm}{0.4pt} \\[1.2cm]
+\ChairName & \\
+Chairperson, CSE & Reviewers \\
+Signature \rule{4.5cm}{0.4pt} & Signature \rule{4.5cm}{0.4pt} \\
+\end{tabular}
+
+\vspace{0.4cm}
+\noindent Place: Amritapuri\\[0.8cm]
+Date:
+\clearpage
+
+% ================= DECLARATION =================
+\thispagestyle{empty}
+\begin{center}
+\UniLogo{7cm}\\[0.6cm]
+{\bfseries DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING}\\[2pt]
+Amrita School of Computing, Amritapuri Campus\\[0.8cm]
+{\LARGE\bfseries DECLARATION}
+\end{center}
+\vspace{0.3cm}
+\noindent We, \StudentA{}, \StudentB{}, \StudentC{} and \StudentD{}, hereby declare that the project entitled ``\ProjectTitle'' is a record of our original work carried out under the guidance of \GuideName, School of Computing, Amritapuri, Department of Computer Science and Engineering, Amrita Vishwa Vidyapeetham, Amritapuri. To the best of our knowledge, this work has not formed the basis for the award of any degree, diploma, fellowship or similar qualification to any candidate at any university. All sources and contributions of others have been appropriately acknowledged.
+
+\vspace{0.4cm}
+\noindent Place: Amritapuri\\
+Date:
+
+\vspace{0.6cm}
+\noindent
+\begin{tabular}{@{}p{0.55\textwidth}l@{}}
+\textbf{Student details} & \textbf{Signature of the student}\\[0.4cm]
+\StudentA & \rule{4.5cm}{0.4pt}\\[0.3cm]
+\StudentB & \rule{4.5cm}{0.4pt}\\[0.3cm]
+\StudentC & \rule{4.5cm}{0.4pt}\\[0.3cm]
+\StudentD & \rule{4.5cm}{0.4pt}\\
+
+\end{tabular}
+
+\vspace{0.8cm}
+\noindent\textbf{Project Guide:} \GuideName\\[0.6cm]
+\textbf{Signature of the Project Guide:} \rule{4.5cm}{0.4pt}
+\clearpage
+
+% ================= ACKNOWLEDGEMENT =================
+\chapter*{\centering ACKNOWLEDGEMENT}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+We would like to express our sincere gratitude to our project guide, \GuideName, for the valuable guidance, continuous support, and constructive suggestions provided throughout the development of our project, ``\ProjectTitle.'' The guidance we received helped us understand the research problem, refine our approach, and progress systematically towards our objectives.
+
+We extend our gratitude to the Department of Computer Science and Engineering, Amrita School of Computing, Amrita Vishwa Vidyapeetham, Amritapuri Campus, for providing the academic environment and the opportunity to undertake this project as part of our B.Tech programme.
+
+We are also thankful to the faculty members and staff of Amrita School of Computing for their academic support and for providing the resources necessary to carry out our work. We acknowledge the authors of the PhiUSIIL phishing URL dataset and the maintainers of the open-source libraries on which this work depends.
+
+Finally, we thank our families and friends for their encouragement, patience, and support throughout this project.
+
+% ================= ABSTRACT =================
+\chapter*{\centering ABSTRACT}
+\addcontentsline{toc}{chapter}{Abstract}
+Phishing websites imitate legitimate services to steal credentials, payment details, and personal information. Blacklist-based protection reacts only after a site has been reported, while many newly registered phishing domains are active for a short time. Machine-learning classifiers that inspect a page at the moment it is visited offer a complementary, proactive defence, but they are useful to end users only if they run in real time and if their decisions can be understood.
+
+This project develops an explainable phishing website detection system delivered as a Chromium browser extension backed by a Python (FastAPI) inference service. A balanced 5,000-URL subset of the PhiUSIIL phishing URL dataset was enriched with live domain-registration (RDAP), DNS, and TLS-certificate information and reduced to sixteen backend-aligned features covering four families: URL lexical features, page (HTML/DOM) features, domain features, and SSL/TLS features. Missing-value indicator features distinguish information that could not be collected from information that indicates risk.
+
+Six classifiers were trained and compared on a stratified 80/20 split: K-Nearest Neighbours, Support Vector Machine, Logistic Regression, Random Forest, Decision Tree, and a Stacking ensemble. On the 1,000-URL held-out test set, the Random Forest achieved the highest accuracy (99.10\%, F1 0.9910, ROC-AUC 0.9980) and the Stacking ensemble the highest ROC-AUC (0.9986). The trained models were integrated into the extension: the content script extracts page features, the backend computes URL, domain and certificate features identically to the training pipeline, all six models vote on a verdict, and the toolbar badge and popup display the result. SHapley Additive exPlanations (SHAP) computed with TreeExplainer on the Random Forest show users which features pushed the verdict towards ``phishing'' or ``legitimate''.
+
+Live testing of the integrated system exposed an important limitation that the offline scores conceal. SHAP analysis showed that the models rely heavily on the number of dots in the URL; legitimate sites without a ``www.'' prefix (for example \texttt{github.com}) are classified as phishing, while the same sites with the prefix are classified as legitimate. Domain-age and certificate features contribute little because they were largely imputed during dataset enrichment. The report presents these findings transparently and proposes host-normalised URL features and retraining with fully collected domain data as the next step. The work is aligned with SDG 9, Target 9.5, through student-level research in applied cybersecurity; it does not claim direct achievement of the SDG indicators.
+
+\vspace{0.3cm}
+\noindent\textbf{Keywords:} Phishing Detection; Browser Extension; Machine Learning; Random Forest; Stacking Ensemble; Explainable AI; SHAP; PhiUSIIL; FastAPI; Feature Engineering.
+
+% ================= LISTS =================
+\cleardoublepage
+\renewcommand{\contentsname}{Table of Contents}
+\tableofcontents
+\clearpage
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\clearpage
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables

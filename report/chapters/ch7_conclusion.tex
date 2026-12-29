@@ -1,0 +1,90 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+\section{Conclusion}
+This project developed an explainable phishing website detection system delivered as a Chromium browser extension with a Python backend. A balanced 5,000-URL subset of the PhiUSIIL dataset was enriched with domain, DNS and TLS information and reduced to sixteen features chosen so that the deployed system can compute them in the same way as the training pipeline.
+
+Six classifiers were trained and evaluated on a stratified held-out test set of 1,000 URLs. The Random Forest achieved the best accuracy (99.10\%) and F1-score (0.9910) with only six missed phishing URLs and three false alarms, and the Stacking ensemble achieved the highest ROC-AUC (0.9986).
+
+The trained models were integrated into a working extension. The content script and backend extract features consistently with training, all six models vote on a verdict, results are stored per browser tab, and the toolbar badge and popup display the verdict. SHAP explanations computed with TreeExplainer on the Random Forest show users which features pushed each decision towards phishing or legitimate. The end-to-end backend analysis, including live DNS, RDAP and TLS lookups, took approximately 0.5 to 1.1 seconds per page.
+
+Live evaluation showed that the offline scores overstate real-world performance. The SHAP explanations revealed that the models rely on a spurious URL-format correlation: legitimate sites without a \texttt{www.} prefix, such as \texttt{github.com}, \texttt{wikipedia.org} and \texttt{stackoverflow.com}, are classified as phishing, while the same sites with the prefix are classified as legitimate. A data audit further showed that five of the sixteen features were constant in training because missing indicators were recomputed after imputation, and that domain age was almost always imputed, so domain and certificate information contributed little.
+
+Overall, the project delivers a complete, explainable, real-time detection pipeline and demonstrates the value of explanation as an auditing tool: the same SHAP output that informs the user also exposed the weaknesses of the training data. The current models are suitable as a research prototype, not as a production security control, until they are retrained as described below.
+
+\section{Future work}
+
+\subsection{Project Milestones and Dependencies}
+The completed milestones are dataset enrichment and preparation, model training and evaluation, backend feature extraction, model integration into the extension, and SHAP explanation. The critical next dependency is a corrected training dataset: retraining with host-normalised URL features and correctly computed missing indicators must precede any further model comparison, because the current comparison is affected by the same data artefacts for every model. The subsequent milestones are re-evaluation on a larger live test set, robustness testing, and preparation of the final demonstration.
+
+\subsection{Risk Register}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{5.6cm}}
+\toprule
+\textbf{Risk} & \textbf{Potential effect} & \textbf{Mitigation}\\
+\midrule
+Spurious URL correlations & High offline score, false positives on live sites & Host-normalised URL features; \texttt{www.} sensitivity test in the evaluation suite\\
+Missing data mishandled & Indicators constant; unknown data treated as safe & Compute indicators before imputation; verify variance of every feature\\
+Feature mismatch between training and inference & Silent wrong predictions & Shared feature definitions; unit tests comparing training and inference outputs\\
+Library version mismatch & Models fail to load or behave differently & Pin scikit-learn version; record versions with artefacts\\
+External lookup failures & Missing domain/TLS features & Treat as missing with indicators; query registrable domain for RDAP\\
+Concept drift & Accuracy decays as phishing evolves & Periodic retraining with recent URLs; monitor disagreement between models\\
+Over-trust by users & Users treat ``legitimate'' as a guarantee & Show explanations and uncertainty; keep browser blacklists enabled\\
+Privacy & Browsing data exposed & Local backend; no storage of visited URLs\\
+\bottomrule
+\end{tabular}
+\caption{Project risk register and mitigation plan.}
+\label{tab:risk}
+\end{table}
+
+\subsection{Definition of Completion}
+The project should be considered technically complete when the training dataset is regenerated with corrected features, the models are retrained and re-evaluated offline and on a larger live test set, the \texttt{www.} sensitivity test no longer reverses verdicts, and all reported results can be regenerated from saved artefacts. Table~\ref{tab:completion} summarises the current status.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{4.3cm}}
+\toprule
+\textbf{Deliverable} & \textbf{Evidence required} & \textbf{Status}\\
+\midrule
+Enriched dataset & Checkpoint with RDAP/DNS/TLS columns & Implemented; enrichment coverage low\\
+ML-ready and backend datasets & V4 script, 16-feature CSV & Implemented; indicators need correction\\
+Six-model training & Notebook, metrics, confusion matrices, ROC & Implemented and evaluated\\
+Serialised models & \texttt{trained\_models.pkl}, imputer, scaler & Available\\
+Backend feature extraction & URL, domain and TLS extractors & Implemented\\
+Model integration & \texttt{/analyze} returns verdict and votes & Implemented and tested\\
+SHAP explanation & Per-prediction explanation in popup & Implemented and tested\\
+Browser extension & Badge, popup, per-tab state & Implemented\\
+Live evaluation & Verdicts on live URLs, sensitivity test & Preliminary; larger set required\\
+Retraining with corrected features & New dataset, models and evaluation & Planned\\
+\bottomrule
+\end{tabular}
+\caption{Evidence-based project completion matrix.}
+\label{tab:completion}
+\end{table}
+
+\subsection{Deployment Considerations and Model Card}
+Before the system is offered to other users, the backend should be deployed as a service with request-size limits and timeouts, and the extension should handle a slow or unavailable backend gracefully. Visited URLs should not be logged beyond what is necessary for the request.
+
+The user-facing output should continue to show the explanation and the number of agreeing models, and should state that the verdict is an automated estimate. Probabilities are not calibrated and should not be presented as the likelihood that a site is malicious.
+
+A compact model card should accompany the final release, stating the intended use (assistive warning for web pages), excluded uses (sole basis for blocking or legal decisions), the training data and its limitations, the label convention, the evaluation protocol, offline and live results, and the known failure modes documented in Chapter~\ref{ch:results}.
+
+\subsection{Reproducibility Package}
+The reproducibility package should contain the Colab notebooks, the list of PhiUSIIL URLs in the subset, the enrichment checkpoint, the V4 and backend-dataset scripts, the serialised models and preprocessing artefacts, the backend and extension source code, a requirements file with pinned versions, and the scripts used to produce the integrated-system and sensitivity results. Each reported result should be traceable to a model file and a script.
+
+\subsection{Project limitations}
+The current models depend on a spurious URL-format correlation and largely ignore domain and certificate information. The offline evaluation uses a single random split of a 5,000-URL subset, and the live evaluation uses a small number of URLs. Domain and certificate features are collected at different times for training and inference. The system detects phishing websites only and does not analyse emails or visual similarity.
+
+\subsection{Further research directions}
+\begin{itemize}
+\item \textbf{Host-normalised URL features:} strip the \texttt{www.} prefix and compute dot counts and lengths on the registrable domain, path and query separately; add features such as subdomain depth and the use of free-hosting platforms.
+\item \textbf{Correct missing-value handling:} compute missing indicators before imputation, verify that no feature is constant, and query RDAP with the registrable domain (using the Public Suffix List).
+\item \textbf{Larger and more diverse data:} enrich a larger PhiUSIIL sample and add recent phishing URLs from public feeds; use splits grouped by domain to prevent near-duplicate leakage.
+\item \textbf{Robust evaluation:} repeated seeds with confidence intervals, a cross-dataset test, and an automated sensitivity suite (prefix, trailing slash, HTTPS) run on every retrained model.
+\item \textbf{Ensemble explanation:} extend explanations from the Random Forest to the full ensemble, and aggregate SHAP values across many predictions for global auditing.
+\item \textbf{Evasion resistance:} evaluate the system against deliberately crafted evasive phishing pages (planned under the \texttt{evasion\_detection} module).
+\item \textbf{Deployment:} package the backend as a hosted service and publish the extension after a user study of how explanations affect trust and decisions.
+\end{itemize}

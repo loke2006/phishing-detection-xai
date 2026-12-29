@@ -1,0 +1,222 @@
+\chapter{Results and Analysis}
+\label{ch:results}
+
+\section{Evaluation setup}
+The system was evaluated at four levels, each answering a different question:
+\begin{enumerate}
+\item \textbf{Offline evaluation} of the six models on the 1,000-URL held-out test partition (Colab).
+\item \textbf{Colab live test} of the trained models on 10 legitimate and 10 phishing URLs, with URL and HTML features extracted from the live page and domain/certificate features left missing (imputed).
+\item \textbf{Integrated-system test} of the deployed backend on six live URLs, with real DNS, RDAP and TLS lookups. Because this test was run directly against the backend analysis function rather than through the browser, representative page-feature values were supplied as input; the URL, domain and certificate features were computed live.
+\item \textbf{Explanation and data audit}: SHAP explanations, a sensitivity test on the \texttt{www.} prefix, and inspection of the trained Random Forest's feature importances and the fitted scaler.
+\end{enumerate}
+
+\section{Evaluation criteria}
+Accuracy is the proportion of correctly classified URLs. Precision, recall and F1-score are reported for the legitimate class (label 1), which is scikit-learn's default positive label and the convention used in the training notebook; phishing-class precision and recall are derived from the confusion matrices. ROC-AUC is computed from predicted probabilities. Confusion matrices show the number of missed phishing URLs (false negatives for the phishing class), which is the most security-relevant error. For the integrated system, the measured quantities are the verdict, the number of phishing votes, the mean phishing probability and the end-to-end backend time.
+
+\section{Results}
+
+\subsection{Offline test performance}
+Table~\ref{tab:offline} and Figure~\ref{fig:modelcmp} report the test-set performance of the six models.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{ROC-AUC}\\
+\midrule
+Random Forest & \textbf{0.9910} & 0.9881 & \textbf{0.9940} & \textbf{0.9910} & 0.9980\\
+Stacking & 0.9900 & 0.9880 & 0.9920 & 0.9900 & \textbf{0.9986}\\
+Decision Tree & 0.9880 & \textbf{0.9900} & 0.9860 & 0.9880 & 0.9889\\
+KNN & 0.9880 & 0.9841 & 0.9920 & 0.9880 & 0.9937\\
+Logistic Regression & 0.9820 & 0.9801 & 0.9840 & 0.9820 & 0.9977\\
+SVM & 0.9780 & 0.9686 & 0.9880 & 0.9782 & 0.9976\\
+\bottomrule
+\end{tabular}
+\caption{Offline test performance (n = 1,000; precision, recall and F1 for the legitimate class).}
+\label{tab:offline}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{model_comparison.png}
+\caption{Visual comparison of the six classifiers on the test partition.}
+\label{fig:modelcmp}
+\end{figure}
+
+The Random Forest achieved the highest accuracy (99.10\%) and F1-score (0.9910); the Stacking ensemble achieved the highest ROC-AUC (0.9986). All six models exceeded 97.8\% accuracy. The differences between the top four models are small (at most 0.3 percentage points, i.e.\ three URLs out of 1,000) and come from a single split and a single seed, so they should not be interpreted as a definitive ranking.
+
+\subsection{Confusion matrices and phishing-class errors}
+Figure~\ref{fig:cm} shows the confusion matrices and Table~\ref{tab:phishclass} the derived phishing-class metrics.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{confusion_matrices.png}
+\caption{Test confusion matrices of the six classifiers (rows: actual class).}
+\label{fig:cm}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Missed phishing} & \textbf{False alarms} & \textbf{Phishing recall} & \textbf{Phishing precision}\\
+\midrule
+Random Forest & 6 & 3 & 98.8\% & 99.40\%\\
+Stacking & 6 & 4 & 98.8\% & 99.20\%\\
+Decision Tree & 5 & 7 & 99.0\% & 98.61\%\\
+KNN & 8 & 4 & 98.4\% & 99.19\%\\
+Logistic Regression & 10 & 8 & 98.0\% & 98.39\%\\
+SVM & 16 & 6 & 96.8\% & 98.78\%\\
+\bottomrule
+\end{tabular}
+\caption{Phishing-class errors derived from the confusion matrices (500 phishing and 500 legitimate test URLs).}
+\label{tab:phishclass}
+\end{table}
+
+The Decision Tree missed the fewest phishing URLs (5) but raised the most false alarms among the tree models (7). The SVM missed the most phishing URLs (16). The Random Forest offers the best balance, with 6 missed phishing URLs and 3 false alarms.
+
+\subsection{Colab live test}
+In the Colab live test, the models classified 10 legitimate websites (Google, Microsoft, Apple, Amazon, GitHub, Wikipedia, PayPal, LinkedIn, Mozilla, Python) and 10 phishing URLs collected from public reports. URL and HTML features were extracted from the live pages; domain and certificate features were set to missing and imputed. In the exported notebook output, the SVM and Logistic Regression classified all 20 URLs correctly, while KNN misclassified \texttt{github.com} as phishing and \texttt{allxfinity.weebly.com} as legitimate (18/20). The remaining models' columns are not visible in the exported output and are therefore not reported.
+
+\subsection{Integrated-system test}
+Table~\ref{tab:system} shows the verdicts of the deployed backend for six live URLs with real DNS, RDAP and TLS lookups.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.4cm}cccccc}
+\toprule
+\textbf{URL (https://)} & \textbf{Actual} & \textbf{Verdict} & \textbf{Votes} & \textbf{Mean $p$} & \textbf{Domain age} & \textbf{Time (s)}\\
+\midrule
+\nolinkurl{www.google.com/} & Legit. & Legit. & 0/6 & 0.002 & unknown & 0.82\\
+\nolinkurl{github.com/} & Legit. & \textbf{Phishing} & 5/6 & 0.674 & 6,976 d & 0.88\\
+\nolinkurl{www.python.org/} & Legit. & Legit. & 0/6 & 0.005 & unknown & 1.01\\
+\nolinkurl{login-outlook365.yzz.me/} & Phish. & Phishing & 6/6 & 0.914 & unknown & 1.11\\
+\nolinkurl{allxfinity.weebly.com/} & Phish. & \textbf{Legit.} & 0/6 & 0.062 & unknown & 0.59\\
+\nolinkurl{catalogo-de-pedidos-2026.online/login} & Phish. & Phishing & 6/6 & 0.995 & unknown & 0.48\\
+\bottomrule
+\end{tabular}
+\caption{Integrated-system verdicts on live URLs (Mean $p$: average phishing probability of the six models).}
+\label{tab:system}
+\end{table}
+
+Four of the six URLs were classified correctly. The system misclassified the legitimate \texttt{github.com} as phishing and the phishing \texttt{allxfinity.weebly.com} as legitimate, the same two errors KNN made in the Colab live test. The end-to-end backend time, including the network lookups, was between 0.48 and 1.11 seconds. Domain age was unavailable for every host except \texttt{github.com}; the reason is analysed in Section~\ref{sec:audit}.
+
+\subsection{Explanation of individual predictions}
+Figure~\ref{fig:shap} shows the SHAP explanations produced by the deployed system for three of the URLs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{shap_explanations.png}
+\caption{SHAP explanations of the Random Forest predictions shown in the extension popup.}
+\label{fig:shap}
+\end{figure}
+
+For \texttt{www.google.com}, every major contribution points towards legitimate: the number of scripts ($-0.178$), HTTPS ($-0.120$) and the short URL ($-0.082$). For \texttt{login-outlook365.yzz.me}, the digits in the URL ($+0.227$) and the keyword ``login'' ($+0.123$) push towards phishing, partly offset by the script count ($-0.208$). These explanations are plausible.
+
+The explanation for \texttt{github.com} is not. A single feature, \emph{one dot in the URL}, contributes $+0.537$ to the phishing probability and outweighs all other evidence. Having one dot rather than two is not a meaningful property of phishing; it reflects only whether the address includes a \texttt{www.} prefix.
+
+\subsection{Sensitivity to the \texttt{www.} prefix}
+To test this hypothesis, three legitimate sites were analysed with and without the \texttt{www.} prefix while keeping all other inputs identical (Table~\ref{tab:www}, Figure~\ref{fig:www}).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{\texttt{https://<domain>/}} & \multicolumn{2}{c}{\texttt{https://www.<domain>/}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Domain} & \textbf{Verdict} & \textbf{Votes} & \textbf{Verdict} & \textbf{Votes}\\
+\midrule
+github.com & Phishing & 5/6 & Legitimate & 0/6\\
+wikipedia.org & Phishing & 4/6 & Legitimate & 0/6\\
+stackoverflow.com & Phishing & 5/6 & Legitimate & 0/6\\
+\bottomrule
+\end{tabular}
+\caption{Verdicts for legitimate sites with and without the \texttt{www.} prefix.}
+\label{tab:www}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{www_sensitivity.png}
+\caption{Phishing votes for legitimate domains with and without the \texttt{www.} prefix.}
+\label{fig:www}
+\end{figure}
+
+In every case, removing the prefix changed the verdict from a unanimous ``legitimate'' to ``phishing''. The models have learned a spurious correlation: in the training subset, legitimate URLs typically include \texttt{www.} and therefore have more dots and a longer URL, whereas many phishing URLs do not. This shortcut separates the classes in the dataset, which helps explain the very high offline scores, but it does not transfer to the live web, where many legitimate sites do not use the prefix. This is an example of the spurious-correlation pitfall described by Arp et al.\ \cite{arp2022dos}, and it was detected through the SHAP explanation shown to the user.
+
+\subsection{Global feature importance and data audit}
+\label{sec:audit}
+Figure~\ref{fig:importance} shows the impurity-based feature importance of the trained Random Forest. Table~\ref{tab:audit} summarises the inspection of the fitted scaler and imputer.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{feature_importance.png}
+\caption{Global feature importance of the trained Random Forest. Grey bars mark features that were constant in the training data.}
+\label{fig:importance}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{8.8cm}}
+\toprule
+\textbf{Observation} & \textbf{Evidence and consequence}\\
+\midrule
+Five features are constant & \texttt{resolved\_ip\_missing}, \texttt{domain\_age\_missing}, \texttt{certificate\_valid}, \texttt{certificate\_valid\_missing} and \texttt{certificate\_expiry\_date\_missing} have zero variance in the training data and zero importance. The models effectively use 11 features.\\
+Missing indicators recomputed after imputation & The backend-aligned dataset derived the \texttt{*\_missing} indicators from columns that the V4 step had already filled with the median or mode, so they became all zero.\\
+Domain age almost always imputed & Training median 3,108 days with a standard deviation of only 476 days; registration data was available for about 4\% of training URLs. Domain age has an importance of 0.004.\\
+Missing age looks ``established'' at inference & When RDAP fails at inference, the imputer fills 3,108 days ($\approx$8.5 years), and the missing indicator is ignored by the models. A new phishing domain without RDAP data therefore looks like an old domain.\\
+RDAP queried with full host name & The backend queries RDAP with the full host (e.g.\ \texttt{www.google.com}, \texttt{allxfinity.weebly.com}) rather than the registrable domain, so lookups fail for subdomains, as seen in Table~\ref{tab:system}.\\
+Script count dominates & \texttt{javascript\_count} has importance 0.436, followed by \texttt{https\_enabled} (0.172), \texttt{url\_length} (0.120) and \texttt{digit\_count} (0.114).\\
+\bottomrule
+\end{tabular}
+\caption{Findings of the feature and data audit.}
+\label{tab:audit}
+\end{table}
+
+The audit explains both live errors. \texttt{github.com} is flagged because of the dot-count shortcut. \texttt{allxfinity.weebly.com} is accepted because its URL has the ``legitimate'' shape (two dots, no digits, no keywords) and its domain information, which could have revealed a free-hosting subdomain, is effectively ignored.
+
+\section{Comparative Analysis}
+Offline, the tree ensembles performed best: the Random Forest had the highest accuracy and the fewest false alarms, and the Stacking ensemble had the highest ROC-AUC. Combining KNN, SVM and Random Forest through stacking did not improve accuracy over the Random Forest alone on this split. The linear and kernel models performed slightly worse, with the SVM missing the most phishing URLs.
+
+The comparison between offline and live results is more important than the comparison between models. All six models achieved at least 97.8\% offline accuracy, yet the integrated system misclassified two of six live URLs, and the \texttt{www.} test showed that a cosmetic change to the URL reverses the verdict of most models. The models agree with each other on these errors (for example 5/6 votes for \texttt{github.com}), so majority voting does not correct them: the error lies in the shared training data, not in a single model.
+
+\subsection{Reporting and reproducibility checks}
+Before finalising this chapter, the following were confirmed:
+\begin{enumerate}
+\item Every reported offline value is taken from the saved Colab notebook output.
+\item The test partition was not used for preprocessing or hyperparameter selection.
+\item The label convention (0 = phishing, 1 = legitimate) is documented and enforced in the backend.
+\item Precision and recall are labelled with the class they refer to.
+\item Confusion-matrix labels match the model output order.
+\item Integrated-system results were produced by the deployed backend code with the serialised models.
+\item Negative findings, the live errors and the spurious correlation, are retained.
+\end{enumerate}
+
+\section{Discussion and Interpretation}
+
+\subsection{Error analysis}
+The offline errors are few and evenly distributed between missed phishing URLs and false alarms. The live errors are systematic. False positives occur for legitimate sites whose URL lacks \texttt{www.}; false negatives occur for phishing pages hosted on reputable platforms whose URLs look ordinary. These patterns are consistent with the SHAP explanations and the importance analysis, and they were reproduced by changing a single input.
+
+The SHAP explanations were essential to this analysis. Without them, the GitHub error could have been dismissed as an isolated case. With them, the explanation showed a single, implausible feature dominating the decision, which led directly to the sensitivity test and the data audit.
+
+\subsection{Ablation results}
+The \texttt{www.} experiment is a controlled single-factor ablation of the URL host form and confirms the dependence on the dot count. Systematic ablations, including retraining without the dot-count and URL-length features, retraining with host-normalised URL features, and retraining with correctly computed missing indicators, are planned and described in Chapter~\ref{ch:conclusion}. They are not yet completed, and no results are claimed for them.
+
+\section{Limitations}
+
+\subsection{Threats to validity}
+\begin{itemize}
+\item \textbf{Spurious correlation:} URL-format differences between the classes in the source dataset inflate the offline scores.
+\item \textbf{Feature construction:} five of sixteen features are constant in training, and domain age is almost always imputed, so the domain and certificate families contribute little.
+\item \textbf{Single split, single seed:} offline differences between models are within a few URLs and have no confidence intervals.
+\item \textbf{Small sample:} 5,000 URLs from a 235,795-URL dataset, chosen to limit enrichment cost.
+\item \textbf{Temporal drift:} enrichment data reflects the time of collection; phishing pages change or disappear quickly.
+\item \textbf{Live test size:} the integrated-system and \texttt{www.} tests use a small number of URLs and representative page-feature inputs; they demonstrate failure modes but do not estimate a live error rate.
+\item \textbf{Page-feature mismatch:} training page features come from PhiUSIIL's crawled HTML, whereas the extension reads the live DOM after scripts have run, so script counts can be higher at inference.
+\item \textbf{URL length source:} training used PhiUSIIL's \texttt{URLLength} column while inference uses the character length of the browser URL; the two definitions should be verified to be identical.
+\end{itemize}
+
+\subsection{Final result provenance}
+The offline metrics, confusion matrices and Colab live-test results are taken from the exported Colab notebook (``Model\_prediction'', 15 November 2026). The integrated-system, SHAP, \texttt{www.} sensitivity and feature-importance results were produced on 15 November 2026 by the project backend using the serialised \texttt{trained\_models.pkl}, \texttt{imputer.pkl} and \texttt{scaler.pkl} with scikit-learn 1.6.1 and SHAP 0.49.1. Live network results depend on the state of DNS, RDAP and the target websites at that time and may not be exactly reproducible later.

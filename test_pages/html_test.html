@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Phishing Detection HTML Test</title>
+</head>
+
+<body>
+
+    <h1>HTML Feature Extraction Test</h1>
+
+    <p>This is a harmless local test page.</p>
+
+    <!-- Form -->
+    <form>
+        <input type="text" name="username">
+        <input type="password" name="password">
+
+        <!-- Hidden input -->
+        <input type="hidden" name="test_value" value="12345">
+
+        <button type="submit">
+            Submit
+        </button>
+    </form>
+
+
+    <!-- External JavaScript -->
+    <script src="test-script.js"></script>
+
+
+    <!-- Iframe -->
+    <iframe
+        src="about:blank"
+        width="200"
+        height="100">
+    </iframe>
+
+</body>
+
+</html>
