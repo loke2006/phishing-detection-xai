@@ -1,12 +1,18 @@
-fastapi
-uvicorn
-pydantic
-numpy
-pandas
-joblib
-tldextract
-# Pinned to the version that produced the shipped pickles (1.8.0, built under
-# Python 3.11; it needs Python 3.11 or newer, which the demo machine has)
-# (evaluation/code/train_ship.py records it in out/ship_metrics.json).
+# Pinned for the demo machine: Windows, Python 3.14, Chrome.
+# Every line below has a Windows cp314 wheel on PyPI, so pip installs without
+# a source build (which the machine's Application Control policy blocks).
+#
+# shap is the one that matters: its current release (0.54.x) ships only a
+# free-threaded cp314 wheel, which a standard CPython 3.14 will not take.
+# 0.51.0 is the newest release with a standard cp314 win_amd64 wheel.
+fastapi==0.170.6
+uvicorn==0.58.0
+pydantic==2.14.4
+numpy==2.3.5
+pandas==2.3.3
+joblib==1.6.0
+tldextract==5.4.0
 scikit-learn==1.8.0
-shap
+shap==0.51.0
+numba==0.63.1
+llvmlite==0.46.0
