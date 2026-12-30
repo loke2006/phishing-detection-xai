@@ -1,12 +1,25 @@
 """
-Loads the 6 trained models (KNN, SVM, Logistic Regression, Random Forest,
-Decision Tree, Stacking) exported from the Colab notebook and predicts
-whether a website is phishing or legitimate.
+Loads the six trained models and predicts whether a website is phishing or
+legitimate, then explains the vote.
 
-Expected files in this folder (exported with joblib in Colab):
-    trained_models.pkl, imputer.pkl, scaler.pkl
+Expected files in this folder: trained_models.pkl, imputer.pkl, scaler.pkl,
+exported by evaluation/code/train_ship.py.
 
 Label convention from training (PhiUSIIL): 0 = Phishing, 1 = Legitimate.
+
+Feature set (the one the paper's results are measured on):
+
+  URL                 https_enabled
+  page DOM facts      has_external_form_submit, iframe_count
+  registrable domain  domain_age_days, days_to_expiry, rdap_available,
+                      dns_a_count, dns_has_mx, dns_status_ok, dns_status_nodata,
+                      dns_status_nxdomain, dns_status_servfail, dns_status_error,
+                      reg_digit_count, reg_hyphen_count, reg_tld_cheap,
+                      reg_punycode
+  missing indicator   domain_age_missing
+
+Every domain feature is computed on the registrable domain, so the bare and
+www forms of a host are served identical features.
 """
 
 from pathlib import Path
@@ -15,33 +28,40 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from backend.feature_extraction.registrable import lexical_features
 from backend.xai.shap_explainer import consensus, explain_all
 
 
 MODEL_DIR = Path(__file__).resolve().parent
 
-# Exact order used during training.
+# Exact order used during training (evaluation/code/train_ship.py).
 FEATURES = [
     # URL
-    "url_length",
-    "dot_count",
-    "digit_count",
-    "suspicious_keyword_count",
-    # HTML
-    "has_external_form_submit",
-    "hidden_input_signal",
-    "javascript_count",
-    "iframe_count",
-    # DOMAIN
-    "domain_age_days",
-    "resolved_ip_missing",
-    "domain_age_missing",
-    "registration_data_available",
-    # SSL
     "https_enabled",
-    "certificate_valid",
-    "certificate_valid_missing",
-    "certificate_expiry_date_missing",
+    # page DOM facts
+    "has_external_form_submit",
+    "iframe_count",
+    # registrable domain: RDAP
+    "domain_age_days",
+    "days_to_expiry",
+    "rdap_available",
+    # registrable domain: DNS
+    "dns_a_count",
+    "dns_has_mx",
+    "dns_status_ok",
+    "dns_status_nodata",
+    "dns_status_nxdomain",
+    "dns_status_servfail",
+    "dns_status_error",
+    # registrable domain: spelling
+    # (no length features: a short label is not evidence, and length was the
+    # artefact the whole fix exists to remove)
+    "reg_digit_count",
+    "reg_hyphen_count",
+    "reg_tld_cheap",
+    "reg_punycode",
+    # missing-data indicator
+    "domain_age_missing",
 ]
 
 # These models were trained on scaled features; the tree models on imputed only.
@@ -70,13 +90,18 @@ def _load():
         print(_load_error)
 
 
-def build_feature_vector(url_features, html_features, domain_features, ssl_features):
+def build_feature_vector(html_features, domain_features, url_features=None):
     """
-    Map the raw extractor outputs onto the 16 training features.
-    Unknown values are left as NaN so the training imputer fills them.
+    Map the extractor outputs onto the twenty training features.
+
+    Unknown values stay NaN so the training imputer fills them, exactly as the
+    evaluation did. Nothing is filled in here that the training pipeline would
+    not have had.
     """
 
     html = html_features or {}
+    domain = domain_features or {}
+    url = url_features or {}
 
     def num(value):
         try:
@@ -84,38 +109,65 @@ def build_feature_vector(url_features, html_features, domain_features, ssl_featu
         except (TypeError, ValueError):
             return np.nan
 
-    domain_age = domain_features.get("domain_age_days")
-    cert_status = ssl_features.get("certificate_check_status")
+    registrable = domain.get("registrable_domain") or ""
+    statuses = domain.get("dns_statuses") or {}
 
-    # Training semantics: certificate_valid is missing (NaN) unless a TLS
-    # handshake actually told us valid / invalid.
-    if cert_status == "verified":
-        certificate_valid = 1.0 if ssl_features.get("certificate_valid") else 0.0
-    elif cert_status == "verification_failed":
-        certificate_valid = 0.0
-    else:
-        certificate_valid = np.nan
-
-    return {
-        **{k: num(url_features.get(k)) for k in FEATURES[:4]},
-
+    vector = {
+        "https_enabled": num(url.get("https_enabled")),
         "has_external_form_submit": num(html.get("has_external_form_submit")),
-        "hidden_input_signal": num(html.get("hidden_input_signal")),
-        "javascript_count": num(html.get("javascript_count")),
         "iframe_count": num(html.get("iframe_count")),
 
-        "domain_age_days": num(domain_age),
-        "resolved_ip_missing": 0.0 if domain_features.get("resolved_ip") else 1.0,
-        "domain_age_missing": 1.0 if domain_age is None else 0.0,
-        "registration_data_available":
-            1.0 if domain_features.get("registration_data_available") else 0.0,
+        "domain_age_days": num(domain.get("domain_age_days")),
+        "days_to_expiry": num(domain.get("days_to_expiry")),
+        "rdap_available": num(domain.get("rdap_available")),
 
-        "https_enabled": 1.0 if ssl_features.get("https_enabled") else 0.0,
-        "certificate_valid": certificate_valid,
-        "certificate_valid_missing": 1.0 if np.isnan(certificate_valid) else 0.0,
-        "certificate_expiry_date_missing":
-            0.0 if ssl_features.get("certificate_expiry_date") else 1.0,
+        "dns_a_count": num(domain.get("dns_a_count")),
+        "dns_has_mx": num(domain.get("dns_has_mx")),
+        "dns_status_ok": num(statuses.get("ok")),
+        "dns_status_nodata": num(statuses.get("nodata")),
+        "dns_status_nxdomain": num(statuses.get("nxdomain")),
+        "dns_status_servfail": num(statuses.get("servfail")),
+        "dns_status_error": num(statuses.get("error")),
     }
+
+    vector.update({k: num(v) for k, v in lexical_features(registrable).items()})
+
+    age = vector.get("domain_age_days")
+    vector["domain_age_missing"] = 1.0 if (age is None or (isinstance(age, float) and np.isnan(age))) else 0.0
+
+    return {feature: vector.get(feature, np.nan) for feature in FEATURES}
+
+
+def evidence_gap(feature_vector: dict):
+    """Was there enough evidence to decide at all?
+
+    Two different things look alike in the features and must not be treated
+    the same:
+
+      * a negative answer - the domain does not exist, or exists with no
+        address record. That is evidence, and it is evidence of trouble.
+      * no answer - the RDAP lookup failed and the DNS lookup failed or timed
+        out. That is not evidence of anything, and a detector that treats it
+        as guilt flags every site behind a flaky resolver.
+
+    Only the second case is a gap. When both lookups came back empty-handed
+    the model abstains instead of guessing.
+    """
+    def val(name, default=float("nan")):
+        try:
+            v = float(feature_vector.get(name))
+            return default if np.isnan(v) else v
+        except (TypeError, ValueError):
+            return default
+
+    rdap_missing = val("rdap_available", 0.0) < 0.5
+    lookup_failed = val("dns_status_error", 0.0) >= 0.5 or val("dns_status_servfail", 0.0) >= 0.5
+    domain_absent = val("dns_status_nxdomain", 0.0) >= 0.5 or val("dns_status_nodata", 0.0) >= 0.5
+
+    if rdap_missing and lookup_failed and not domain_absent:
+        return ("Both the registration lookup and the DNS lookup failed for this domain, "
+                "so the domain features are unknown rather than negative.")
+    return None
 
 
 def predict(feature_vector: dict, keywords=None) -> dict:
@@ -170,20 +222,19 @@ def predict(feature_vector: dict, keywords=None) -> dict:
     elif legitimate_votes > phishing_votes:
         verdict = "LEGITIMATE"
     else:
-        # Tie: fall back to the best model from evaluation.
         best = next((r for r in per_model if r["model"] == BEST_MODEL), None)
         verdict = best["prediction"] if best else "UNCERTAIN"
 
     avg_phishing_prob = float(np.mean([r["phishing_probability"] for r in per_model]))
 
-    # The explanation of the decision, not of one model: the mean SHAP
-    # contribution across the models that voted with the verdict.
     decision_explanation = consensus(
         explanations, per_model, verdict, len(per_model)
     )
 
+    gap = evidence_gap(feature_vector)
+    abstained = gap is not None
+
     return {
-        # Kept for the old popup shape: the Random Forest's own explanation.
         "explanation": explanations.get(
             BEST_MODEL, {"available": False, "error": f"{BEST_MODEL} model not found"}
         ),
@@ -198,7 +249,9 @@ def predict(feature_vector: dict, keywords=None) -> dict:
             "typical_values": {k: round(v, 2) for k, v in reference.items()},
         },
         "available": True,
-        "verdict": verdict,
+        "verdict": "INSUFFICIENT_EVIDENCE" if abstained else verdict,
+        "abstained": abstained,
+        "abstain_reason": gap,
         "phishing_votes": phishing_votes,
         "legitimate_votes": legitimate_votes,
         "total_models": len(per_model),

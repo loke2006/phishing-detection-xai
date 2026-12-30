@@ -4,7 +4,8 @@ pydantic
 numpy
 pandas
 joblib
-# Must match the scikit-learn version used in Colab when the .pkl files were
-# saved (check with: import sklearn; print(sklearn.__version__)).
-scikit-learn==1.6.1
+tldextract
+# Pinned to the version that produced the shipped pickles
+# (evaluation/code/train_ship.py records it in out/ship_metrics.json).
+scikit-learn==1.7.2
 shap

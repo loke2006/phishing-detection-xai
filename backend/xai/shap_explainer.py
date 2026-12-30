@@ -73,6 +73,22 @@ FEATURE_LABELS = {
     "certificate_valid": "SSL certificate valid",
     "certificate_valid_missing": "SSL certificate could not be checked",
     "certificate_expiry_date_missing": "SSL expiry date unknown",
+    # registrable-domain feature set
+    "days_to_expiry": "Days until the domain expires",
+    "rdap_available": "Registration data found",
+    "dns_a_count": "Addresses the domain resolves to",
+    "dns_has_mx": "Domain can receive mail",
+    "dns_status_ok": "DNS resolves normally",
+    "dns_status_nodata": "Domain has no address",
+    "dns_status_nxdomain": "Domain does not exist in DNS",
+    "dns_status_servfail": "DNS zone is broken",
+    "dns_status_error": "DNS lookup failed",
+    "reg_len": "Registrable domain length",
+    "reg_label_len": "Domain label length",
+    "reg_digit_count": "Digits in the domain label",
+    "reg_hyphen_count": "Hyphens in the domain label",
+    "reg_tld_cheap": "Low-cost top-level domain",
+    "reg_punycode": "Non-ASCII (punycode) domain",
 }
 
 FEATURE_GROUPS = {
@@ -92,6 +108,21 @@ FEATURE_GROUPS = {
     "certificate_valid": "Certificate",
     "certificate_valid_missing": "Certificate",
     "certificate_expiry_date_missing": "Certificate",
+    "days_to_expiry": "Domain",
+    "rdap_available": "Domain",
+    "dns_a_count": "Domain",
+    "dns_has_mx": "Domain",
+    "dns_status_ok": "Domain",
+    "dns_status_nodata": "Domain",
+    "dns_status_nxdomain": "Domain",
+    "dns_status_servfail": "Domain",
+    "dns_status_error": "Domain",
+    "reg_len": "Domain spelling",
+    "reg_label_len": "Domain spelling",
+    "reg_digit_count": "Domain spelling",
+    "reg_hyphen_count": "Domain spelling",
+    "reg_tld_cheap": "Domain spelling",
+    "reg_punycode": "Domain spelling",
 }
 
 BINARY_FEATURES = {
@@ -99,6 +130,8 @@ BINARY_FEATURES = {
     "domain_age_missing", "registration_data_available", "https_enabled",
     "certificate_valid", "certificate_valid_missing",
     "certificate_expiry_date_missing",
+    "rdap_available", "dns_status_ok", "dns_status_nodata", "dns_status_nxdomain",
+    "dns_status_servfail", "dns_status_error", "reg_tld_cheap", "reg_punycode",
 }
 
 _explainers = {}
@@ -248,6 +281,74 @@ def _value_fact(feature, value, missing, reference, keywords, short=False):
         if value >= 0.5:
             return "The certificate's expiry date was not available"
         return "The certificate's expiry date was available"
+
+    if feature == "days_to_expiry":
+        if missing:
+            return "The domain's expiry date could not be looked up"
+        return f"The domain registration expires in {_number(value)} days"
+
+    if feature == "rdap_available":
+        if value >= 0.5:
+            return "RDAP returned registration data for the registrable domain"
+        return "RDAP returned no registration data for the registrable domain"
+
+    if feature == "dns_a_count":
+        if missing:
+            return "The DNS address lookup did not return a usable answer"
+        return f"The domain resolves to {_number(value)} address{'es' if value != 1 else ''}"
+
+    if feature == "dns_has_mx":
+        if missing:
+            return "The mail-record lookup did not return a usable answer"
+        if value >= 0.5:
+            return "The domain publishes mail exchange records"
+        return "The domain publishes no mail exchange records"
+
+    if feature == "dns_status_ok":
+        return ("The domain name resolves normally" if value >= 0.5
+                else "The domain name does not resolve normally")
+
+    if feature == "dns_status_nodata":
+        if value >= 0.5:
+            return "The domain name exists but has no address record"
+        return "The domain name was not in the no-address condition"
+
+    if feature == "dns_status_nxdomain":
+        if value >= 0.5:
+            return "The domain name does not exist in DNS"
+        return "The domain name exists in DNS"
+
+    if feature == "dns_status_servfail":
+        if value >= 0.5:
+            return "The domain's DNS zone returned a server failure"
+        return "The domain's DNS zone answered normally"
+
+    if feature == "dns_status_error":
+        if value >= 0.5:
+            return "The DNS lookup could not be completed"
+        return "The DNS lookup completed"
+
+    if feature == "reg_len":
+        return f"The registrable domain is {_number(value)} characters long"
+
+    if feature == "reg_label_len":
+        return f"The domain label is {_number(value)} characters long"
+
+    if feature == "reg_digit_count":
+        return f"The domain label contains {_number(value)} digit{'s' if value != 1 else ''}"
+
+    if feature == "reg_hyphen_count":
+        return f"The domain label contains {_number(value)} hyphen{'s' if value != 1 else ''}"
+
+    if feature == "reg_tld_cheap":
+        if value >= 0.5:
+            return "The domain sits on a low-cost top-level domain"
+        return "The domain sits on a standard top-level domain"
+
+    if feature == "reg_punycode":
+        if value >= 0.5:
+            return "The domain is written in non-ASCII characters"
+        return "The domain is written in ASCII characters"
 
     return f"{FEATURE_LABELS.get(feature, feature)} is {_number(value)}"
 
