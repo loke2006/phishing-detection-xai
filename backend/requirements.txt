@@ -5,7 +5,8 @@ numpy
 pandas
 joblib
 tldextract
-# Pinned to the version that produced the shipped pickles
+# Pinned to the version that produced the shipped pickles (1.8.0, built under
+# Python 3.11; it needs Python 3.11 or newer, which the demo machine has)
 # (evaluation/code/train_ship.py records it in out/ship_metrics.json).
-scikit-learn==1.7.2
+scikit-learn==1.8.0
 shap
