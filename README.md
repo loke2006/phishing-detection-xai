@@ -136,7 +136,11 @@ Interactive API docs are at `http://127.0.0.1:8000/docs`.
 4. Browse any site. The toolbar badge fills in after the page loads; click it for the popup.
 
 `scikit-learn` is pinned to 1.6.1 because `backend/model/*.pkl` were serialised with that
-version. A different scikit-learn will refuse to load them. The three artefacts
+version. A different scikit-learn will refuse to load them. The pin also sets a
+Python ceiling: the backend needs Python 3.13 or older, because `scikit-learn` 1.6.1 has no
+wheel for 3.14 and `pip` falls back to a source build, which an Application Control policy will
+block. The evaluation in `evaluation/` is not affected: it reads JSON and never unpickles these
+models, so `code/show.py` runs on 3.14 with a current scikit-learn. The three artefacts
 (`trained_models.pkl`, `imputer.pkl`, `scaler.pkl`) are committed so the demo runs without
 retraining, and they are exactly what `training/03_train_models.ipynb` writes.
 

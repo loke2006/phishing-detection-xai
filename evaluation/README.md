@@ -114,6 +114,22 @@ python3 code/report.py
 python3 code/topdf.py reports/fixed_feature_report.pdf
 ```
 
+### Retraining on your own training file
+
+`code/train_real_file.py` trains the same six models on an external backend-aligned training
+file and scores them on the fixed 1,300-URL test set. This is the "old, real file" column of the
+table above. It reads `data/predictions.csv` (committed) and needs nothing else:
+
+```
+python code/train_real_file.py --train-csv path/to/backend_aligned_final_5000.csv
+```
+
+On the author's original 5,000-row file it reproduces the shipped model: validation accuracy
+0.9910 (KNN 0.9880, SVM 0.9810, Logistic Regression 0.9820, Random Forest 0.9910, Decision
+Tree 0.9880, Stacking 0.9900), live phishing recall 83.1%, false-positive rate 92.3% on bare
+Tranco and 9.0% with `www.`, and 30.8% on the 253 fully-resolved URLs. It takes about five
+seconds and needs no network.
+
 The test set is fixed in `results/testset.csv`: 400 PhishTank URLs submitted on or after
 2026-11-15, the OpenPhish feed as pulled on 2026-12-29, and a random sample of 300 Tranco top-10,000
 domains in both bare and `www.` form (`random.Random(42)`). Scoring the same rows with the same

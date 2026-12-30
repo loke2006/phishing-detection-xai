@@ -19,6 +19,10 @@ data/
 *.xlsx
 *.parquet
 
+# Run output from the evaluation scripts (metrics JSON, intermediate stores)
+evaluation/out/
+evaluation/work/
+
 # Report build output and duplicates
 report_overleaf.zip
 report/*.pdf
