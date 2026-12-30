@@ -1,0 +1,189 @@
+{
+ "features": [
+  "https_enabled",
+  "has_external_form_submit",
+  "iframe_count",
+  "domain_age_days",
+  "days_to_expiry",
+  "rdap_available",
+  "dns_a_count",
+  "dns_has_mx",
+  "dns_status_ok",
+  "dns_status_nodata",
+  "dns_status_nxdomain",
+  "dns_status_servfail",
+  "dns_status_error",
+  "reg_digit_count",
+  "reg_hyphen_count",
+  "reg_tld_cheap",
+  "reg_punycode",
+  "domain_age_missing"
+ ],
+ "feature_order_note": "served in this order by backend/model/predictor.py",
+ "training_rows": 16215,
+ "training_source": "PhiUSIIL (UCI 967) stratified 20,000-row draw, seed 42, live RDAP+DNS enrichment",
+ "sklearn_version": "1.8.0",
+ "validation": {
+  "KNN": {
+   "accuracy": 0.958063521430774,
+   "phishing_recall": 0.9256544502617801,
+   "fpr": 0.028409090909090908,
+   "auc": 0.9751253981620474,
+   "n": 3243
+  },
+  "SVM": {
+   "accuracy": 0.9596053037311132,
+   "phishing_recall": 0.9277486910994764,
+   "fpr": 0.027097902097902096,
+   "auc": 0.9840126496540109,
+   "n": 3243
+  },
+  "Logistic Regression": {
+   "accuracy": 0.9707061362935554,
+   "phishing_recall": 0.9193717277486911,
+   "fpr": 0.007867132867132868,
+   "auc": 0.986115585984696,
+   "n": 3243
+  },
+  "Random Forest": {
+   "accuracy": 0.9688559975331483,
+   "phishing_recall": 0.9277486910994764,
+   "fpr": 0.013986013986013986,
+   "auc": 0.9834886317870611,
+   "n": 3243
+  },
+  "Decision Tree": {
+   "accuracy": 0.9663891458526056,
+   "phishing_recall": 0.9287958115183246,
+   "fpr": 0.01791958041958042,
+   "auc": 0.9716931955479075,
+   "n": 3243
+  },
+  "Stacking": {
+   "accuracy": 0.961763798951588,
+   "phishing_recall": 0.9361256544502617,
+   "fpr": 0.027534965034965036,
+   "auc": 0.9844556621389082,
+   "n": 3243
+  }
+ },
+ "live": {
+  "KNN": {
+   "n": 1300,
+   "recall_all_700": 0.5957142857142858,
+   "recall_reachable": 0.4587628865979381,
+   "fpr_bare": 0.10666666666666667,
+   "fpr_www": 0.10666666666666667,
+   "accuracy_all": 0.7330769230769231,
+   "accuracy_all_lookups_ok": 0.857707509881423,
+   "n_all_lookups_ok": 253,
+   "flips_bare_vs_www": 0
+  },
+  "SVM": {
+   "n": 1300,
+   "recall_all_700": 0.6,
+   "recall_reachable": 0.47680412371134023,
+   "fpr_bare": 0.10333333333333333,
+   "fpr_www": 0.10333333333333333,
+   "accuracy_all": 0.7369230769230769,
+   "accuracy_all_lookups_ok": 0.857707509881423,
+   "n_all_lookups_ok": 253,
+   "flips_bare_vs_www": 0
+  },
+  "Logistic Regression": {
+   "n": 1300,
+   "recall_all_700": 0.5114285714285715,
+   "recall_reachable": 0.3711340206185567,
+   "fpr_bare": 0.02666666666666667,
+   "fpr_www": 0.02666666666666667,
+   "accuracy_all": 0.7246153846153847,
+   "accuracy_all_lookups_ok": 0.8260869565217391,
+   "n_all_lookups_ok": 253,
+   "flips_bare_vs_www": 0
+  },
+  "Random Forest": {
+   "n": 1300,
+   "recall_all_700": 0.5585714285714286,
+   "recall_reachable": 0.41237113402061853,
+   "fpr_bare": 0.06666666666666667,
+   "fpr_www": 0.07,
+   "accuracy_all": 0.7307692307692307,
+   "accuracy_all_lookups_ok": 0.8537549407114624,
+   "n_all_lookups_ok": 253,
+   "flips_bare_vs_www": 1
+  },
+  "Decision Tree": {
+   "n": 1300,
+   "recall_all_700": 0.5114285714285715,
+   "recall_reachable": 0.44329896907216493,
+   "fpr_bare": 0.07333333333333333,
+   "fpr_www": 0.07666666666666666,
+   "accuracy_all": 0.7023076923076923,
+   "accuracy_all_lookups_ok": 0.8379446640316206,
+   "n_all_lookups_ok": 253,
+   "flips_bare_vs_www": 1
+  },
+  "Stacking": {
+   "n": 1300,
+   "recall_all_700": 0.6057142857142858,
+   "recall_reachable": 0.47680412371134023,
+   "fpr_bare": 0.11333333333333333,
+   "fpr_www": 0.11333333333333333,
+   "accuracy_all": 0.7353846153846154,
+   "accuracy_all_lookups_ok": 0.8537549407114624,
+   "n_all_lookups_ok": 253,
+   "flips_bare_vs_www": 0
+  },
+  "majority_vote": {
+   "n": 1300,
+   "recall_all_700": 0.5642857142857143,
+   "recall_reachable": 0.43041237113402064,
+   "fpr_bare": 0.056666666666666664,
+   "fpr_www": 0.06,
+   "accuracy_all": 0.7384615384615385,
+   "accuracy_all_lookups_ok": 0.8695652173913043,
+   "n_all_lookups_ok": 253,
+   "flips_bare_vs_www": 1
+  }
+ },
+ "shap_mass_share": {
+  "page": 0.0,
+  "domain": 0.0,
+  "lexical": 0.0,
+  "transport": 0.0
+ },
+ "shap_mass_abs": {
+  "https_enabled": 0.0,
+  "has_external_form_submit": 0.0,
+  "iframe_count": 0.0,
+  "domain_age_days": 0.0,
+  "days_to_expiry": 0.0,
+  "rdap_available": 0.0,
+  "dns_a_count": 0.0,
+  "dns_has_mx": 0.0,
+  "dns_status_ok": 0.0,
+  "dns_status_nodata": 0.0,
+  "dns_status_nxdomain": 0.0,
+  "dns_status_servfail": 0.0,
+  "dns_status_error": 0.0,
+  "reg_digit_count": 0.0,
+  "reg_hyphen_count": 0.0,
+  "reg_tld_cheap": 0.0,
+  "reg_punycode": 0.0,
+  "domain_age_missing": 0.0
+ },
+ "test_set": {
+  "n": 1300,
+  "phishing": 700,
+  "legit": 600
+ },
+ "subsample": {
+  "models": [
+   "KNN",
+   "SVM"
+  ],
+  "rows": 6000,
+  "training_rows": 12972,
+  "seed": 7
+ }
+}
