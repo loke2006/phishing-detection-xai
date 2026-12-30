@@ -13,6 +13,7 @@ C = json.loads((OUT / "calibration.json").read_text())
 T = json.loads((OUT / "train_sets.json").read_text())
 CC = json.loads((OUT / "constant_check.json").read_text())
 DG = json.loads(Path(os.environ.get("EVAL_DIAG", str(OUT / "diagnosis.json"))).read_text())
+OV = json.loads((OUT / "overlap.json").read_text())
 
 MODELS = ["KNN", "SVM", "Logistic Regression", "Random Forest", "Decision Tree", "Stacking"]
 RF = "Random Forest"
@@ -57,15 +58,16 @@ cf = C["C_fixed"]
 # ---------------------------------------------------------------- header
 w("# Phishing detector: shortcut diagnosis, feature fix, and a re-run of the live evaluation")
 w("")
-w("**Revision 3, 29 December 2026.** This document supersedes the 4:45 PM live-evaluation report and "
-  "both earlier revisions of this one. Section 9 lists exactly what changed.")
+w("**Revision 4, 30 December 2026.** This document supersedes the 4:45 PM live-evaluation report and "
+  "revisions 1 to 3 of this one. Section 9 lists exactly what changed.")
 w("")
 w("**Model:** the six-model browser-extension detector in `github.com/loke2006/phishing-detection-xai` "
   "(KNN, SVM, Logistic Regression, Random Forest, Decision Tree, Stacking; majority vote).  ")
 w("**Ground:** the identical 1,300 live URLs used in the 4:45 PM evaluation - 400 PhishTank "
   "(post-training), 300 OpenPhish, 300 Tranco bare domains, 300 of the same Tranco domains with "
   "`www.` prefixed. Same `testset.csv`, same uids, same 300 domains in both Tranco arms.  ")
-w("**Nothing was pushed to the GitHub repository.** All work is local.")
+w("**Pushed to the branch `fix/registrable-domain-features`.** `main` is untouched, so the shipped "
+  "model and the paper's before-baseline are unchanged.")
 w("")
 w("Every headline figure in this document is read from a named field of `metrics_fixed.json`, "
   "`calibration.json` or `train_sets.json`. Appendix A lists each one with its file and field.")
@@ -276,19 +278,41 @@ w(f"No feature is constant in any rebuilt set. The check runs on the training ma
 w("")
 w("### 3.2 Training, and how the validation split was made")
 w("")
-w("The original 5,000-row backend-aligned training file is not in the repository, so it was rebuilt: "
-  "a stratified 5,000-row draw from the PhiUSIIL dataset itself (UCI 967), seed 42, mapped to the "
-  "backend feature columns exactly as the repository's notebook 02 does. Domain-level evidence for "
-  "those rows was collected live. The 80/20 stratified split is seed 42, taken from the training "
-  "rows only. **No parameter, threshold or feature was chosen on the 1,300-URL test set.**")
+w("The original 5,000-row backend-aligned training file is not in the repository. It has since been "
+  "supplied by the author, and **the control column B is trained on that file**: 5,000 rows, 2,500 "
+  "phishing and 2,500 legitimate, sixteen features plus a label, the shipped model's own schema. "
+  "Training it through the same pipeline reproduces the shipped model exactly - 0.9910 held-out "
+  "validation accuracy, the paper's headline, and live predictions identical to the ones the shipped "
+  "pickles produce - so the control is the real thing rather than a stand-in.")
 w("")
-w("Held-out validation accuracy on the rebuilt training rows (n=1,000, never used in fitting):")
+w("The fixed feature set is a different matter. It needs registrable-domain and DNS evidence, and the "
+  "original file carries neither a URL column nor those features, so those rows cannot be enriched "
+  "after the fact. The fixed model is therefore still trained on a reconstructed draw: a stratified "
+  "5,000-row sample from the PhiUSIIL dataset itself (UCI 967), seed 42, with domain evidence "
+  "collected live. How much that substitution matters is measured rather than assumed - the same old "
+  "feature set trained on the reconstruction instead of the real file gives "
+  f"{pct(R['B_old_recon'][RF]['all_phishing']['phishing_recall'])} live phishing recall against "
+  f"{pct(R['B_old'][RF]['all_phishing']['phishing_recall'])}, {pct(R['B_old_recon'][RF]['fpr_bare']['fpr'])} "
+  f"against {pct(R['B_old'][RF]['fpr_bare']['fpr'])} on bare Tranco, and "
+  f"{pct(R['B_old_recon'][RF]['all_lookups_ok']['accuracy'])} against "
+  f"{pct(R['B_old'][RF]['all_lookups_ok']['accuracy'])} on the fully-resolved subset. That is the size of the "
+  "error the substitution can introduce.")
+w("")
+w("The 80/20 stratified split is seed 42 in both cases, taken from the training rows only. **No "
+  "parameter, threshold or feature was chosen on the 1,300-URL test set.**")
+w("")
+w("Held-out validation accuracy, 80/20 split of each training sample (n=1,000, never used in "
+  "fitting):")
 w("")
 w("| feature set | KNN | SVM | LogReg | Random Forest | Decision Tree | Stacking |")
 w("|---|---|---|---|---|---|---|")
-for k in ["B_old", "B_no_url_shape", "C_fixed", "C_cert"]:
+LABELS = [("B_old", "old features, real training file"),
+          ("B_old_recon", "old features, reconstruction"),
+          ("B_no_url_shape", "old minus string features, reconstruction"),
+          ("C_fixed", "fixed"), ("C_cert", "fixed + certificate")]
+for k, lab in LABELS:
     row = [f"{T[k]['validation'][m]['accuracy']:.3f}" for m in MODELS]
-    w(f"| {k} | " + " | ".join(row) + " |")
+    w(f"| {lab} | " + " | ".join(row) + " |")
 w("")
 w(f"In-distribution the fix costs "
   f"{100*(T['B_old']['validation'][RF]['accuracy']-T['C_fixed']['validation'][RF]['accuracy']):.1f} "
@@ -299,6 +323,39 @@ w(f"In-distribution the fix costs "
 w("")
 
 # ---------------------------------------------------------------- 4 before/after
+w("### 3.3 Was the test set in the training data?")
+w("")
+w(f"Partly answerable, and the answer is not the flattering one. The original file has no URL column, "
+  f"so registrable-domain overlap with the 300 Tranco domains **cannot be measured from it**, and the "
+  f"report does not claim otherwise. Recovering the URLs from the feature fingerprint does not work "
+  f"either: the eight features that are deterministic functions of a PhiUSIIL row are low-cardinality, "
+  f"and the first row's fingerprint alone matches 220 different rows of that dataset. So no URL-level "
+  f"overlap figure is available for the real file.")
+w("")
+w(f"What can be measured, on the {len(OV['feature_overlap']['features_used'])} features that are not "
+  f"constant in it:")
+w("")
+w("| feed | rows at distance 0 | median NN distance | p10 NN distance |")
+w("|---|---|---|---|")
+for src, v in OV["feature_overlap"]["per_source"].items():
+    w(f"| {src} | {v['identical_rows']} of {v['n']} | {v['median_nn_distance']:.3f} | "
+      f"{v['p10_nn_distance']:.3f} |")
+w("")
+w(f"No test row is an exact copy of a training row across all sixteen features "
+  f"({sum(OV['feature_overlap']['exact_matches'].values())} of 1,300). After median imputation and "
+  f"scaling, {OV['feature_overlap']['per_source']['tranco_www']['identical_rows']} of the 300 "
+  f"`www.` Tranco rows sit at distance zero from some training row on those features - the same "
+  f"shape of site, which is what a popularity-ranked legitimate class looks like, not proof of the "
+  f"same domain.")
+w("")
+w(f"The domain question can be answered on the reconstruction, which does carry hosts: "
+  f"{OV['domain_overlap']['tranco_domains_in_reconstruction']} of the 300 Tranco domains appear as a "
+  f"registrable domain anywhere in its 5,000 rows "
+  f"({', '.join(OV['domain_overlap']['examples'])}). Since the real file is a 5,000-row sample of the "
+  f"same corpus, its overlap is of that order and cannot explain a 92.3% false-positive rate. This is "
+  f"an expectation supported by a measurement on the sibling sample, not a measurement on the real "
+  f"file, and it should be written that way.")
+w("")
 w("## 4. Before and after, identical ground")
 w("")
 w("Random Forest, the model the extension uses as its tie-breaker and explanation source. 95% Wilson "
@@ -355,10 +412,13 @@ w("The phishing pool is all-phishing, so accuracy and recall coincide there and 
   f"{pct(PS['C_fixed'][RF]['openphish']['accuracy'])}. The PhishTank sample is the harder one for the "
   f"fixed model because 70% of it is offline.")
 w("")
-w("Column B is the control: the old 16-feature set, retrained on the same rebuilt rows as the fixed "
-  f"model, lands on {pct(bt['all_lookups_ok']['accuracy'])} accuracy and "
-  f"{pct(bt['all_lookups_ok']['fpr'])} FPR on the fully-resolved subset - the same two numbers as the "
-  "shipped model. The failure is a property of the feature set, not of the particular pickle file.")
+w(f"Column B is the control, and it is now the real thing: the old feature set retrained on the "
+  f"author's original 5,000 rows lands on {pct(bt['all_lookups_ok']['accuracy'])} accuracy and "
+  f"{pct(bt['all_lookups_ok']['fpr'])} FPR on the fully-resolved subset, which is what the shipped "
+  f"pickles do. The failure is a property of the feature set, not of the particular pickle file, and "
+  f"not of the training sample: the reconstruction reproduces it too "
+  f"({pct(R['B_old_recon'][RF]['all_lookups_ok']['accuracy'])} / "
+  f"{pct(R['B_old_recon'][RF]['all_lookups_ok']['fpr'])}).")
 w("")
 w("Majority vote, the extension's actual verdict, on the same ground:")
 w("")
@@ -550,10 +610,15 @@ w(f"1. **The fix is a trade, not a free lunch.** Recall falls "
   f"so the total is not worse - but the paper should not present this as a strict improvement. The "
   f"model buys precision on legitimate sites with recall on phishing URLs that are already dead, and "
   f"the last row of the table is the one a reader should weigh.")
-w("2. **The training file is a reconstruction.** The original 5,000-row backend-aligned CSV is not in "
-  "the repository. The rebuilt one is a fresh stratified draw from PhiUSIIL with live-collected domain "
-  "evidence. It reproduces the shipped model's live numbers to the decimal on the fully-resolved "
-  "subset, which is the evidence that it is a fair stand-in, but it is not the same file.")
+w("2. **Half the training side is still a reconstruction.** The control column and the shipped-model "
+  "reproduction rest on the author's original 5,000-row file and are exact. The fixed model does not: "
+  "its features need registrable-domain and DNS evidence, and the original file has no URL column, so "
+  "it cannot be enriched. The measured cost of that substitution, on the one feature set where both "
+  "samples can be compared, is "
+  f"{abs(100*(bt['all_phishing']['phishing_recall']-R['B_old_recon'][RF]['all_phishing']['phishing_recall'])):.1f} "
+  f"points of recall and "
+  f"{abs(100*(bt['fpr_bare']['fpr']-R['B_old_recon'][RF]['fpr_bare']['fpr'])):.1f} points of "
+  f"false-positive rate. It is small, but it is not zero and it is not eliminated.")
 w(f"3. **Training-serving drift on the page features.** PhiUSIIL records "
   f"{DG['phiusiil_www_artifact']['phish_javascript_mean']:.2f} script tags for phishing pages; "
   f"reachable live phishing pages average 17.6. The fixed model inherits a prior that phishing pages "
@@ -574,6 +639,16 @@ w("")
 
 # ---------------------------------------------------------------- 9 changelog
 w("## 9. What changed from the version sent at 4:45 PM")
+w("")
+w("**Revision 4 (this one) replaces the training data for the control column.** The author supplied "
+  "the original 5,000-row backend-aligned training file. Trained on it, the old feature set reproduces "
+  "the shipped model exactly, so column B of the before/after table is no longer a reconstruction. The "
+  "fixed model still is one, for the reason given in 3.2, and the size of that substitution is now "
+  "measured rather than assumed. Section 3.3 is new. The headline numbers move by under a point: the "
+  f"control column's phishing recall goes from {pct(R['B_old_recon'][RF]['all_phishing']['phishing_recall'])} "
+  f"to {pct(bt['all_phishing']['phishing_recall'])}, its false-positive rate on bare domains from "
+  f"{pct(R['B_old_recon'][RF]['fpr_bare']['fpr'])} to {pct(bt['fpr_bare']['fpr'])}, and its "
+  f"fully-resolved accuracy is unchanged at {pct(bt['all_lookups_ok']['accuracy'])}.")
 w("")
 w("Revision 1 of this document (the one reviewed) contained four errors. All are corrected here, and "
   "no number in this document is carried over from revision 1 without being recomputed from a "

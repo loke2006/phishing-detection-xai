@@ -1,0 +1,88 @@
+{
+ "real_file": {
+  "rows": 5000,
+  "phishing": 2500,
+  "legit": 2500,
+  "constant_features": [
+   "resolved_ip_missing",
+   "domain_age_missing",
+   "certificate_valid",
+   "certificate_valid_missing",
+   "certificate_expiry_date_missing"
+  ],
+  "effective_features": [
+   "url_length",
+   "dot_count",
+   "digit_count",
+   "suspicious_keyword_count",
+   "has_external_form_submit",
+   "hidden_input_signal",
+   "javascript_count",
+   "iframe_count",
+   "domain_age_days",
+   "registration_data_available",
+   "https_enabled"
+  ],
+  "domain_age_days_distinct_values": 122,
+  "domain_age_days_median": 3108.0
+ },
+ "feature_overlap": {
+  "features_used": [
+   "url_length",
+   "dot_count",
+   "digit_count",
+   "suspicious_keyword_count",
+   "has_external_form_submit",
+   "hidden_input_signal",
+   "javascript_count",
+   "iframe_count",
+   "domain_age_days",
+   "registration_data_available",
+   "https_enabled"
+  ],
+  "per_source": {
+   "phishtank": {
+    "n": 400,
+    "median_nn_distance": 0.26013623240650685,
+    "p10_nn_distance": 0.03029439892584847,
+    "identical_rows": 36
+   },
+   "openphish": {
+    "n": 300,
+    "median_nn_distance": 0.3542685013204021,
+    "p10_nn_distance": 0.03029439892584846,
+    "identical_rows": 25
+   },
+   "tranco": {
+    "n": 300,
+    "median_nn_distance": 1.1840416128853355,
+    "p10_nn_distance": 0.1551296090644024,
+    "identical_rows": 15
+   },
+   "tranco_www": {
+    "n": 300,
+    "median_nn_distance": 0.030294398925848454,
+    "p10_nn_distance": 0.0,
+    "identical_rows": 137
+   }
+  },
+  "exact_matches": {
+   "phishtank": 0,
+   "openphish": 0,
+   "tranco": 0,
+   "tranco_www": 0
+  }
+ },
+ "domain_overlap": {
+  "tranco_domains_in_reconstruction": 2,
+  "tranco_domains_total": 300,
+  "examples": [
+   "berkeley.edu",
+   "zenodo.org"
+  ],
+  "recon_legit_rows_with_tranco_domain": 2,
+  "recon_phishing_rows_with_tranco_domain": 0,
+  "measurable_on_real_file": false
+ },
+ "note": "The real file has no URL column, so registrable-domain overlap with the Tranco arm cannot be measured on it. The domain figures are measured on the reconstructed draw, which is a 5,000-row sample of the same corpus."
+}

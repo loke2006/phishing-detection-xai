@@ -75,6 +75,7 @@ def main():
     CC = load(res, "constant_check.json")
     DG = load(res, "diagnosis.json")
     B = load(res, "metrics_live_baseline.json")
+    OV = load(res, "overlap.json")
 
     R, SR, PS = M["retrained"], M["as_shipped_recomputed"], M["per_source"]
     bt, bt2, ct, cc = R["B_old"][RF], R["B_no_url_shape"][RF], R["C_fixed"][RF], R["C_cert"][RF]
@@ -126,11 +127,16 @@ def main():
          R["B_no_url_shape"][VOTE]["www_paired"]["flips"],
          R["C_fixed"][VOTE]["www_paired"]["flips"]),
     ]
-    print(table(["metric", "as shipped", "old retrained", "old minus string", "fixed"], rows))
+    print(table(["metric", "as shipped", "old, real file", "old minus string", "fixed"], rows))
     print()
     print("  source: metrics_fixed.json retrained.<set>.Random Forest.<block>.<field>,")
     print("          as_shipped_recomputed.RF.<block>.<field>, and *.www_paired.flips for the last row.")
     print("  95% Wilson intervals from the *_ci fields of the same blocks.")
+    rb = R["B_old_recon"][RF]
+    print(f"  sensitivity: the same old feature set trained on the reconstructed draw instead of the")
+    print(f"  real file gives recall {pct(rb['all_phishing']['phishing_recall'])}, FPR bare "
+          f"{pct(rb['fpr_bare']['fpr'])}, 253-subset accuracy {pct(rb['all_lookups_ok']['accuracy'])} "
+          f"[metrics_fixed.json retrained.B_old_recon]")
     print()
 
     # ------------------------------------------------------------------ per feed
@@ -243,7 +249,20 @@ def main():
 
     # ------------------------------------------------------------------ not rebuildable
     print("-" * 96)
-    print("7. WHAT THIS CANNOT REBUILD FROM results/")
+    print("7. TRAIN/TEST OVERLAP [overlap.json]")
+    print("-" * 96)
+    print(f"  real training file: {OV['real_file']['rows']} rows, "
+          f"{OV['real_file']['phishing']} phishing / {OV['real_file']['legit']} legitimate, "
+          f"{len(OV['real_file']['constant_features'])} constant features")
+    rows = [(src, f"{v['identical_rows']} of {v['n']}", f"{v['median_nn_distance']:.3f}",
+             f"{v['p10_nn_distance']:.3f}")
+            for src, v in OV["feature_overlap"]["per_source"].items()]
+    print(table(["feed", "rows identical on the 11 live features", "median NN dist", "p10"], rows))
+    print(f"  domain overlap: {OV['domain_overlap']['tranco_domains_in_reconstruction']} of 300 Tranco "
+          f"domains appear in the reconstructed draw; not measurable on the real file (no URL column)")
+    print()
+    print("-" * 96)
+    print("8. WHAT THIS CANNOT REBUILD FROM results/")
     print("-" * 96)
     print("  - The 4:45 PM live-evaluation PDF in reports/ is a frozen artefact. Its generator")
     print("    needs out/predictions.csv, the per-URL feature dump for the 1,300 URLs, which is")
@@ -261,7 +280,7 @@ def main():
 
     # ------------------------------------------------------------------ PDF
     print("-" * 96)
-    print("8. REGENERATING reports/fixed_feature_report.pdf from results/")
+    print("9. REGENERATING reports/fixed_feature_report.pdf from results/")
     print("-" * 96)
     os.environ["EVAL_RESULTS"] = str(res)
     os.environ["EVAL_DIAG"] = str(res / "diagnosis.json")

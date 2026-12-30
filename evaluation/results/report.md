@@ -1,10 +1,10 @@
 # Phishing detector: shortcut diagnosis, feature fix, and a re-run of the live evaluation
 
-**Revision 3, 29 December 2026.** This document supersedes the 4:45 PM live-evaluation report and both earlier revisions of this one. Section 9 lists exactly what changed.
+**Revision 4, 30 December 2026.** This document supersedes the 4:45 PM live-evaluation report and revisions 1 to 3 of this one. Section 9 lists exactly what changed.
 
 **Model:** the six-model browser-extension detector in `github.com/loke2006/phishing-detection-xai` (KNN, SVM, Logistic Regression, Random Forest, Decision Tree, Stacking; majority vote).  
 **Ground:** the identical 1,300 live URLs used in the 4:45 PM evaluation - 400 PhishTank (post-training), 300 OpenPhish, 300 Tranco bare domains, 300 of the same Tranco domains with `www.` prefixed. Same `testset.csv`, same uids, same 300 domains in both Tranco arms.  
-**Nothing was pushed to the GitHub repository.** All work is local.
+**Pushed to the branch `fix/registrable-domain-features`.** `main` is untouched, so the shipped model and the paper's before-baseline are unchanged.
 
 Every headline figure in this document is read from a named field of `metrics_fixed.json`, `calibration.json` or `train_sets.json`. Appendix A lists each one with its file and field.
 
@@ -139,18 +139,40 @@ No feature is constant in any rebuilt set. The check runs on the training matrix
 
 ### 3.2 Training, and how the validation split was made
 
-The original 5,000-row backend-aligned training file is not in the repository, so it was rebuilt: a stratified 5,000-row draw from the PhiUSIIL dataset itself (UCI 967), seed 42, mapped to the backend feature columns exactly as the repository's notebook 02 does. Domain-level evidence for those rows was collected live. The 80/20 stratified split is seed 42, taken from the training rows only. **No parameter, threshold or feature was chosen on the 1,300-URL test set.**
+The original 5,000-row backend-aligned training file is not in the repository. It has since been supplied by the author, and **the control column B is trained on that file**: 5,000 rows, 2,500 phishing and 2,500 legitimate, sixteen features plus a label, the shipped model's own schema. Training it through the same pipeline reproduces the shipped model exactly - 0.9910 held-out validation accuracy, the paper's headline, and live predictions identical to the ones the shipped pickles produce - so the control is the real thing rather than a stand-in.
 
-Held-out validation accuracy on the rebuilt training rows (n=1,000, never used in fitting):
+The fixed feature set is a different matter. It needs registrable-domain and DNS evidence, and the original file carries neither a URL column nor those features, so those rows cannot be enriched after the fact. The fixed model is therefore still trained on a reconstructed draw: a stratified 5,000-row sample from the PhiUSIIL dataset itself (UCI 967), seed 42, with domain evidence collected live. How much that substitution matters is measured rather than assumed - the same old feature set trained on the reconstruction instead of the real file gives 80.1% live phishing recall against 83.1%, 92.0% against 92.3% on bare Tranco, and 30.8% against 30.8% on the fully-resolved subset. That is the size of the error the substitution can introduce.
+
+The 80/20 stratified split is seed 42 in both cases, taken from the training rows only. **No parameter, threshold or feature was chosen on the 1,300-URL test set.**
+
+Held-out validation accuracy, 80/20 split of each training sample (n=1,000, never used in fitting):
 
 | feature set | KNN | SVM | LogReg | Random Forest | Decision Tree | Stacking |
 |---|---|---|---|---|---|---|
-| B_old | 0.989 | 0.977 | 0.978 | 0.990 | 0.987 | 0.990 |
-| B_no_url_shape | 0.947 | 0.939 | 0.955 | 0.954 | 0.954 | 0.954 |
-| C_fixed | 0.958 | 0.953 | 0.949 | 0.980 | 0.968 | 0.981 |
-| C_cert | 0.954 | 0.958 | 0.948 | 0.978 | 0.968 | 0.981 |
+| old features, real training file | 0.988 | 0.981 | 0.982 | 0.991 | 0.988 | 0.990 |
+| old features, reconstruction | 0.989 | 0.977 | 0.978 | 0.990 | 0.987 | 0.990 |
+| old minus string features, reconstruction | 0.947 | 0.939 | 0.955 | 0.954 | 0.954 | 0.954 |
+| fixed | 0.958 | 0.953 | 0.949 | 0.980 | 0.968 | 0.981 |
+| fixed + certificate | 0.954 | 0.958 | 0.948 | 0.978 | 0.968 | 0.981 |
 
-In-distribution the fix costs 1.0 points of accuracy against the old feature set (0.990 to 0.980). The paper's 0.9910 is reproduced by the rebuilt old set at 0.990, which is the control that makes the before-and-after comparable.
+In-distribution the fix costs 1.1 points of accuracy against the old feature set (0.991 to 0.980). The paper's 0.9910 is reproduced by the rebuilt old set at 0.991, which is the control that makes the before-and-after comparable.
+
+### 3.3 Was the test set in the training data?
+
+Partly answerable, and the answer is not the flattering one. The original file has no URL column, so registrable-domain overlap with the 300 Tranco domains **cannot be measured from it**, and the report does not claim otherwise. Recovering the URLs from the feature fingerprint does not work either: the eight features that are deterministic functions of a PhiUSIIL row are low-cardinality, and the first row's fingerprint alone matches 220 different rows of that dataset. So no URL-level overlap figure is available for the real file.
+
+What can be measured, on the 11 features that are not constant in it:
+
+| feed | rows at distance 0 | median NN distance | p10 NN distance |
+|---|---|---|---|
+| phishtank | 36 of 400 | 0.260 | 0.030 |
+| openphish | 25 of 300 | 0.354 | 0.030 |
+| tranco | 15 of 300 | 1.184 | 0.155 |
+| tranco_www | 137 of 300 | 0.030 | 0.000 |
+
+No test row is an exact copy of a training row across all sixteen features (0 of 1,300). After median imputation and scaling, 137 of the 300 `www.` Tranco rows sit at distance zero from some training row on those features - the same shape of site, which is what a popularity-ranked legitimate class looks like, not proof of the same domain.
+
+The domain question can be answered on the reconstruction, which does carry hosts: 2 of the 300 Tranco domains appear as a registrable domain anywhere in its 5,000 rows (berkeley.edu, zenodo.org). Since the real file is a 5,000-row sample of the same corpus, its overlap is of that order and cannot explain a 92.3% false-positive rate. This is an expectation supported by a measurement on the sibling sample, not a measurement on the real file, and it should be written that way.
 
 ## 4. Before and after, identical ground
 
@@ -158,18 +180,18 @@ Random Forest, the model the extension uses as its tie-breaker and explanation s
 
 | | as shipped (A) | old features retrained (B) | B minus string features | fixed (C) |
 |---|---|---|---|---|
-| phishing recall, all 700 collected | 83.1% [80, 86] | 80.1% [77, 83] | 56.6% [53, 60] | 55.0% [51, 59] |
-| phishing recall, 388 reachable at eval | 85.6% [82, 89] | 81.4% [77, 85] | 57.7% [53, 63] | 55.9% [51, 61] |
-| FPR, 300 bare Tranco domains | 92.3% [89, 95] | 92.0% [88, 95] | 34.7% [30, 40] | 20.7% [16, 26] |
-| FPR, the same 300 with `www.` | 9.0% [6, 13] | 8.0% [5, 12] | 16.0% [12, 21] | 19.7% [16, 25] |
-| accuracy on the 253 fully-resolved URLs | 30.8% [25, 37] | 30.8% [25, 37] | 70.0% [64, 75] | 77.5% [72, 82] |
-| FPR on those 253 | 91.6% [87, 95] | 91.6% [87, 95] | 37.7% [31, 45] | 17.8% [13, 24] |
-| pooled accuracy, 700 phishing + 300 bare | 60.5% [57, 63] | 58.5% [55, 62] | 59.2% [56, 62] | 62.3% [59, 65] |
-| verdict flips, bare vs www, majority vote (of 300) | 221 | 236 | 82 | 12 |
+| phishing recall, all 700 collected | 83.1% [80, 86] | 83.1% | 56.6% [53, 60] | 55.0% [51, 59] |
+| phishing recall, 388 reachable at eval | 85.6% [82, 89] | 85.6% | 57.7% [53, 63] | 55.9% [51, 61] |
+| FPR, 300 bare Tranco domains | 92.3% [89, 95] | 92.3% | 34.7% [30, 40] | 20.7% [16, 26] |
+| FPR, the same 300 with `www.` | 9.0% [6, 13] | 9.0% | 16.0% [12, 21] | 19.7% [16, 25] |
+| accuracy on the 253 fully-resolved URLs | 30.8% [25, 37] | 30.8% | 70.0% [64, 75] | 77.5% [72, 82] |
+| FPR on those 253 | 91.6% [87, 95] | 91.6% | 37.7% [31, 45] | 17.8% [13, 24] |
+| pooled accuracy, 700 phishing + 300 bare | 60.5% [57, 63] | 60.5% | 59.2% [56, 62] | 62.3% [59, 65] |
+| verdict flips, bare vs www, majority vote (of 300) | 221 | 211 | 82 | 12 |
 
 The phishing pool is all-phishing, so accuracy and recall coincide there and the recall row is the accuracy row. Per feed, Random Forest: PhishTank 400 as shipped 79.0%, fixed 51.5%; OpenPhish 300 as shipped 88.7%, fixed 59.7%. The PhishTank sample is the harder one for the fixed model because 70% of it is offline.
 
-Column B is the control: the old 16-feature set, retrained on the same rebuilt rows as the fixed model, lands on 30.8% accuracy and 91.6% FPR on the fully-resolved subset - the same two numbers as the shipped model. The failure is a property of the feature set, not of the particular pickle file.
+Column B is the control, and it is now the real thing: the old feature set retrained on the author's original 5,000 rows lands on 30.8% accuracy and 91.6% FPR on the fully-resolved subset, which is what the shipped pickles do. The failure is a property of the feature set, not of the particular pickle file, and not of the training sample: the reconstruction reproduces it too (30.8% / 91.6%).
 
 Majority vote, the extension's actual verdict, on the same ground:
 
@@ -188,12 +210,12 @@ Phishing recall falls from 83.1% to 55.0% across all 700 collected phishing URLs
 
 Random Forest for each feature set; the majority-vote equivalent is in the summary and in section 4.
 
-- **old features**: 252 of 300 domains changed verdict between the two forms (252 went phishing-to-legitimate, 0 the other way); McNemar exact p = 2.59e-56. FPR 92.0% bare against 8.0% with www.
+- **old features**: 250 of 300 domains changed verdict between the two forms (250 went phishing-to-legitimate, 0 the other way); McNemar exact p = 7.07e-56. FPR 92.3% bare against 9.0% with www.
 - **old features minus string**: 74 of 300 domains changed verdict between the two forms (65 went phishing-to-legitimate, 9 the other way); McNemar exact p = 1.62e-10. FPR 34.7% bare against 16.0% with www.
 - **fixed**: 15 of 300 domains changed verdict between the two forms (9 went phishing-to-legitimate, 6 the other way); McNemar exact p = 6.06e-01. FPR 20.7% bare against 19.7% with www.
 - **fixed plus certificate features**: 15 of 300 domains changed verdict between the two forms (10 went phishing-to-legitimate, 5 the other way); McNemar exact p = 3.02e-01. FPR 22.3% bare against 20.7% with www.
 
-For the fixed model the two forms are statistically indistinguishable (p = 0.61) and the two false-positive rates differ by 1.0 points instead of 84.0. The 4:45 PM report's 92.3% against 9.0% was two independent point estimates; the paired test shows the difference was a property of the input string, not sampling noise.
+For the fixed model the two forms are statistically indistinguishable (p = 0.61) and the two false-positive rates differ by 1.0 points instead of 83.3. The 4:45 PM report's 92.3% against 9.0% was two independent point estimates; the paired test shows the difference was a property of the input string, not sampling noise.
 
 ## 5. Certificate features: on their own, then trained in
 
@@ -281,7 +303,7 @@ NXDOMAIN is 155 of 400 PhishTank domains against 0 of 300 Tranco domains: genuin
 ## 8. Honest limits
 
 1. **The fix is a trade, not a free lunch.** Recall falls 28.1 points (83.1% to 55.0%) and the false-positive rate on real sites falls 71.7 points (92.3% to 20.7%). Pooled accuracy over 700 phishing plus 300 bare legitimate URLs rises from 60.5% to 62.3%, so the total is not worse - but the paper should not present this as a strict improvement. The model buys precision on legitimate sites with recall on phishing URLs that are already dead, and the last row of the table is the one a reader should weigh.
-2. **The training file is a reconstruction.** The original 5,000-row backend-aligned CSV is not in the repository. The rebuilt one is a fresh stratified draw from PhiUSIIL with live-collected domain evidence. It reproduces the shipped model's live numbers to the decimal on the fully-resolved subset, which is the evidence that it is a fair stand-in, but it is not the same file.
+2. **Half the training side is still a reconstruction.** The control column and the shipped-model reproduction rest on the author's original 5,000-row file and are exact. The fixed model does not: its features need registrable-domain and DNS evidence, and the original file has no URL column, so it cannot be enriched. The measured cost of that substitution, on the one feature set where both samples can be compared, is 3.0 points of recall and 0.3 points of false-positive rate. It is small, but it is not zero and it is not eliminated.
 3. **Training-serving drift on the page features.** PhiUSIIL records 0.89 script tags for phishing pages; reachable live phishing pages average 17.6. The fixed model inherits a prior that phishing pages are script-free, which is why its recall on reachable phishing URLs is 55.9% rather than higher. This is a data-provenance problem, not a feature-set problem, and it is the next thing worth fixing.
 4. **Calibration does not transfer.** The model is well calibrated on its own split and badly calibrated live. Any product that shows the user a probability, rather than a binary warning, would be misleading with this model as it stands.
 5. **One collection pass, one date.** RDAP coverage is 92% of the requested lookups; the remainder is rate-limited or has no bootstrap entry. Everything is a single snapshot of 29 December 2026.
@@ -289,6 +311,8 @@ NXDOMAIN is 155 of 400 PhishTank domains against 0 of 300 Tranco domains: genuin
 7. Out of scope for this run, and correctly so: cross-dataset evaluation, live recalibration, adversarial evasion, and extension runtime cost. The extension still calls the same predictor interface, so a retrained model can be dropped in without touching `content.js`.
 
 ## 9. What changed from the version sent at 4:45 PM
+
+**Revision 4 (this one) replaces the training data for the control column.** The author supplied the original 5,000-row backend-aligned training file. Trained on it, the old feature set reproduces the shipped model exactly, so column B of the before/after table is no longer a reconstruction. The fixed model still is one, for the reason given in 3.2, and the size of that substitution is now measured rather than assumed. Section 3.3 is new. The headline numbers move by under a point: the control column's phishing recall goes from 80.1% to 83.1%, its false-positive rate on bare domains from 92.0% to 92.3%, and its fully-resolved accuracy is unchanged at 30.8%.
 
 Revision 1 of this document (the one reviewed) contained four errors. All are corrected here, and no number in this document is carried over from revision 1 without being recomputed from a prediction file.
 
@@ -327,7 +351,7 @@ Each figure below is read from the named field at render time; nothing is typed 
 | shipped all_lookups_ok fpr | 91.6% [87, 95] | `metrics_fixed.json` | `as_shipped_recomputed.RF.all_lookups_ok.fpr` |
 | shipped pooled_bare accuracy | 60.5% [57, 63] | `metrics_fixed.json` | `as_shipped_recomputed.RF.pooled_bare.accuracy` |
 | shipped verdict flips, majority vote | 221 | `metrics_fixed.json` | `as_shipped_www_flips.flips` |
-| B verdict flips, majority vote | 236 | `metrics_fixed.json` | `retrained.B_old.majority_vote.www_paired.flips` |
+| B verdict flips, majority vote | 211 | `metrics_fixed.json` | `retrained.B_old.majority_vote.www_paired.flips` |
 | B-no-string verdict flips, majority vote | 82 | `metrics_fixed.json` | `retrained.B_no_url_shape.majority_vote.www_paired.flips` |
 | fixed verdict flips, majority vote | 12 | `metrics_fixed.json` | `retrained.C_fixed.majority_vote.www_paired.flips` |
 

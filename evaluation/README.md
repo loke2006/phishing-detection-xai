@@ -23,6 +23,9 @@ Every number it prints is read from a named field of `results/metrics_fixed.json
 `metrics_live_baseline.json`, and each block says which. Nothing is recomputed from raw URLs
 and nothing is typed in by hand. `--no-pdf` skips the PDF step.
 
+It also prints the train/test overlap analysis and the sensitivity of the control column to the
+reconstructed training draw.
+
 Two things it cannot rebuild from `results/` alone, and does not pretend to:
 
 - `reports/live_evaluation_report.pdf` is a frozen artefact of the original run. Its generator
@@ -45,6 +48,13 @@ The PDF is built with `xhtml2pdf` directly, so pandoc is not required.
 | majority-vote verdict flips between the two forms (of 300) | 221 | 12 |
 | accuracy, 253 URLs where page, DNS, RDAP and TLS all succeeded | 30.8% | 77.5% |
 | pooled accuracy, 700 phishing + 300 bare legitimate | 60.5% | 62.3% |
+
+The control column of that table is trained on the author's original 5,000-row training file, so
+it reproduces the shipped model exactly rather than standing in for it. The fixed model is still
+trained on a reconstructed draw from PhiUSIIL, because its features need registrable-domain and DNS
+evidence and the original file carries no URLs; section 3.2 of the report measures what that
+substitution costs, and section 3.3 says plainly what can and cannot be said about train/test
+overlap.
 
 The 0.9910 reported in-distribution is produced by URL spelling. Four of the sixteen features
 (`url_length`, `dot_count`, `digit_count`, `suspicious_keyword_count`) are functions of the URL
@@ -72,11 +82,13 @@ code/                the work, in run order
   train_and_score.py trains the old, no-string and fixed feature sets on identical rows
   metrics.py         live tables, Wilson intervals, paired McNemar, shipped-model recomputation
   calib.py           reliability, Brier, ECE, threshold sweep on the validation split
+  show.py            fast path: every table from results/ alone, then the PDF
   report.py          builds the report from the result files
   topdf.py           renders it
 harness_original/    the original live-evaluation harness, unchanged
 results/             metrics_fixed.json, calibration.json, constant_check.json, train_sets.json,
-                     diagnosis.json, metrics_live_baseline.json, testset.csv
+                     diagnosis.json, overlap.json, metrics_live_baseline.json, testset.csv,
+                     report.md
 reports/             fixed_feature_report.pdf, live_evaluation_report.pdf
 ```
 

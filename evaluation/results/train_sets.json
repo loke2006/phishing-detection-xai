@@ -9,53 +9,39 @@
    "hidden_input_signal",
    "javascript_count",
    "iframe_count",
-   "domain_age_days_host",
-   "rdap_available_host",
+   "domain_age_days",
+   "resolved_ip_missing",
+   "domain_age_missing",
+   "registration_data_available",
    "https_enabled",
-   "domain_age_missing_host"
+   "certificate_valid",
+   "certificate_valid_missing",
+   "certificate_expiry_date_missing"
   ],
   "validation": {
    "KNN": {
-    "accuracy": 0.989,
-    "phishing_recall": 0.9883177570093458,
-    "fpr": 0.01048951048951049,
-    "auc": 0.9958642408992876,
-    "n": 1000
+    "accuracy": 0.988,
+    "auc": 0.9936539999999999
    },
    "SVM": {
-    "accuracy": 0.977,
-    "phishing_recall": 0.969626168224299,
-    "fpr": 0.017482517482517484,
-    "auc": 0.9983865433631788,
-    "n": 1000
+    "accuracy": 0.981,
+    "auc": 0.9976079999999999
    },
    "Logistic Regression": {
-    "accuracy": 0.978,
-    "phishing_recall": 0.9602803738317757,
-    "fpr": 0.008741258741258742,
-    "auc": 0.9978514476178026,
-    "n": 1000
+    "accuracy": 0.982,
+    "auc": 0.9977440000000001
    },
    "Random Forest": {
-    "accuracy": 0.99,
-    "phishing_recall": 0.9883177570093458,
-    "fpr": 0.008741258741258742,
-    "auc": 0.9993546173452716,
-    "n": 1000
+    "accuracy": 0.991,
+    "auc": 0.9979600000000001
    },
    "Decision Tree": {
-    "accuracy": 0.987,
-    "phishing_recall": 0.9883177570093458,
-    "fpr": 0.013986013986013986,
-    "auc": 0.9871291092085483,
-    "n": 1000
+    "accuracy": 0.988,
+    "auc": 0.9889199999999999
    },
    "Stacking": {
     "accuracy": 0.99,
-    "phishing_recall": 0.985981308411215,
-    "fpr": 0.006993006993006993,
-    "auc": 0.9995874452650153,
-    "n": 1000
+    "auc": 0.9986280000000001
    }
   }
  },
@@ -242,6 +228,66 @@
     "phishing_recall": 0.9789719626168224,
     "fpr": 0.017482517482517484,
     "auc": 0.9961991863276911,
+    "n": 1000
+   }
+  }
+ },
+ "B_old_recon": {
+  "features": [
+   "url_length",
+   "dot_count",
+   "digit_count",
+   "suspicious_keyword_count",
+   "has_external_form_submit",
+   "hidden_input_signal",
+   "javascript_count",
+   "iframe_count",
+   "domain_age_days_host",
+   "rdap_available_host",
+   "https_enabled",
+   "domain_age_missing_host"
+  ],
+  "validation": {
+   "KNN": {
+    "accuracy": 0.989,
+    "phishing_recall": 0.9883177570093458,
+    "fpr": 0.01048951048951049,
+    "auc": 0.9958642408992876,
+    "n": 1000
+   },
+   "SVM": {
+    "accuracy": 0.977,
+    "phishing_recall": 0.969626168224299,
+    "fpr": 0.017482517482517484,
+    "auc": 0.9983865433631788,
+    "n": 1000
+   },
+   "Logistic Regression": {
+    "accuracy": 0.978,
+    "phishing_recall": 0.9602803738317757,
+    "fpr": 0.008741258741258742,
+    "auc": 0.9978514476178026,
+    "n": 1000
+   },
+   "Random Forest": {
+    "accuracy": 0.99,
+    "phishing_recall": 0.9883177570093458,
+    "fpr": 0.008741258741258742,
+    "auc": 0.9993546173452716,
+    "n": 1000
+   },
+   "Decision Tree": {
+    "accuracy": 0.987,
+    "phishing_recall": 0.9883177570093458,
+    "fpr": 0.013986013986013986,
+    "auc": 0.9871291092085483,
+    "n": 1000
+   },
+   "Stacking": {
+    "accuracy": 0.99,
+    "phishing_recall": 0.985981308411215,
+    "fpr": 0.006993006993006993,
+    "auc": 0.9995874452650153,
     "n": 1000
    }
   }
