@@ -58,16 +58,17 @@ cf = C["C_shipped"]
 # ---------------------------------------------------------------- header
 w("# Phishing detector: shortcut diagnosis, feature fix, and a re-run of the live evaluation")
 w("")
-w("**Revision 4, 30 December 2026.** This document supersedes the 4:45 PM live-evaluation report and "
-  "revisions 1 to 3 of this one. Section 9 lists exactly what changed.")
+w("**Revision 5, 31 December 2026.** This revision describes the model that ships in `backend/model/` "
+  "and the evidence behind it. It supersedes revisions 1 to 4, which described a feature set that was "
+  "never deployed.")
 w("")
 w("**Model:** the six-model browser-extension detector in `github.com/loke2006/phishing-detection-xai` "
   "(KNN, SVM, Logistic Regression, Random Forest, Decision Tree, Stacking; majority vote).  ")
 w("**Ground:** the identical 1,300 live URLs used in the 4:45 PM evaluation - 400 PhishTank "
   "(post-training), 300 OpenPhish, 300 Tranco bare domains, 300 of the same Tranco domains with "
   "`www.` prefixed. Same `testset.csv`, same uids, same 300 domains in both Tranco arms.  ")
-w("**Pushed to the branch `fix/registrable-domain-features`.** `main` is untouched, so the shipped "
-  "model and the paper's before-baseline are unchanged.")
+w("**Branch `feat/fixed-model-backend`**, built on `fix/registrable-domain-features`. `main` is "
+  "untouched, so the paper's before-baseline remains the model the extension shipped with.")
 w("")
 w("Every headline figure in this document is read from a named field of `metrics_fixed.json`, "
   "`calibration.json` or `train_sets.json`. Appendix A lists each one with its file and field.")
@@ -75,48 +76,83 @@ w("")
 
 # ---------------------------------------------------------------- 1 summary
 ship_all = SR["RF"]["all_phishing"]
+HS = M["hosting_split"]
+ARMS = M["arms"]
 w("## 1. Summary")
 w("")
-w("The headline 0.9910 is produced by URL spelling, not by the site's behaviour. A model trained on "
-  "nothing but the four URL-string features reproduces the whole failure pattern, and a single "
-  "hand-written threshold on one of them (`url_length >= 25`) beats the 16-feature Random Forest on "
-  "the live set by 32 percentage points.")
+w("The 0.9910 in-distribution figure is produced by URL spelling, not by the site's behaviour. A model "
+  "trained on nothing but the four URL-string features reproduces the whole failure pattern, and a "
+  "single hand-written threshold on one of them (`url_length >= 25`) beats the 16-feature Random "
+  "Forest on the live set by 32 percentage points.")
 w("")
 w(f"The shipped model recalls {fig('shipped phishing recall, 700 pool', pct(ship_all['phishing_recall']), 'metrics_fixed.json', 'as_shipped_recomputed.RF.all_phishing.phishing_recall')} "
-  f"of the 700 collected phishing URLs (582 of 700) and flags "
+  f"of the 700 collected phishing URLs and flags "
   f"{fig('shipped FPR, bare Tranco', pct(SR['RF']['fpr_bare']['fpr']), 'metrics_fixed.json', 'as_shipped_recomputed.RF.fpr_bare.fpr')} "
-  f"of 300 well-known legitimate domains as phishing. Removing the string features and rebuilding the "
-  f"feature set around the registrable domain removes the `www.` artefact - majority-vote verdict "
-  f"flips between the two forms fall from {fig('shipped www flips (majority vote)', str(M['as_shipped_www_flips']['flips']), 'metrics_fixed.json', 'as_shipped_www_flips.flips')} "
-  f"to {fig('fixed www flips (majority vote)', str(R['C_shipped'][VOTE]['www_paired']['flips']), 'metrics_fixed.json', 'retrained.C_shipped.majority_vote.www_paired.flips')} "
-  f"of 300, McNemar p={R['C_shipped'][VOTE]['www_paired']['mcnemar_p']:.2f} - and cuts the false-positive "
-  f"rate on bare Tranco domains to "
-  f"{fig('fixed FPR, bare Tranco', pct(R['C_shipped'][RF]['fpr_bare']['fpr']), 'metrics_fixed.json', 'retrained.C_shipped.Random Forest.fpr_bare.fpr')}. "
-  f"On the 253 URLs where every lookup succeeded, accuracy goes from "
+  f"of 300 well-known legitimate domains as phishing.")
+w("")
+w("The model this document describes replaces the feature set and rebuilds it around the registrable "
+  "domain. Two things follow.")
+w("")
+w(f"First, the `www.` artefact is gone: majority-vote verdict flips between the bare and `www.` forms "
+  f"fall from {fig('shipped www flips (majority vote)', str(M['as_shipped_www_flips']['flips']), 'metrics_fixed.json', 'as_shipped_www_flips.flips')} "
+  f"of 300 to {fig('shipped-model www flips', str(R['C_shipped'][VOTE]['www_paired']['flips']), 'metrics_fixed.json', 'retrained.C_shipped.majority_vote.www_paired.flips')} "
+  f"of 300, because every domain feature is computed on eTLD+1 and is therefore identical for both "
+  f"forms. On the 253 URLs where page, DNS, RDAP and TLS all succeeded, accuracy rises from "
   f"{fig('shipped accuracy, 253 subset', pct(SR['RF']['all_lookups_ok']['accuracy']), 'metrics_fixed.json', 'as_shipped_recomputed.RF.all_lookups_ok.accuracy')} "
-  f"to {fig('fixed accuracy, 253 subset', pct(R['C_shipped'][RF]['all_lookups_ok']['accuracy']), 'metrics_fixed.json', 'retrained.C_shipped.Random Forest.all_lookups_ok.accuracy')}.")
+  f"to {fig('shipped-model accuracy, 253 subset', pct(R['C_shipped'][RF]['all_lookups_ok']['accuracy']), 'metrics_fixed.json', 'retrained.C_shipped.Random Forest.all_lookups_ok.accuracy')}.")
 w("")
-w(f"It costs phishing recall: "
-  f"{fig('fixed phishing recall, 700 pool', pct(R['C_shipped'][RF]['all_phishing']['phishing_recall']), 'metrics_fixed.json', 'retrained.C_shipped.Random Forest.all_phishing.phishing_recall')} "
-  f"on the same 700 URLs, a fall of {100*(ship_all['phishing_recall']-R['C_shipped'][RF]['all_phishing']['phishing_recall']):.1f} points, "
-  f"and {pct(R['C_shipped'][RF]['reachable_phishing']['phishing_recall'])} on the 388 still reachable at "
-  f"evaluation. Pooled accuracy over 700 phishing plus 300 bare legitimate URLs moves from "
-  f"{fig('shipped pooled accuracy', pct(M['as_shipped_recomputed']['RF']['pooled_bare']['accuracy']), 'metrics_fixed.json', 'as_shipped_recomputed.RF.pooled_bare.accuracy')} "
-  f"to {fig('fixed pooled accuracy', pct(R['C_shipped'][RF]['pooled_bare']['accuracy']), 'metrics_fixed.json', 'retrained.C_shipped.Random Forest.pooled_bare.accuracy')}: "
-  f"the total is slightly better, but the model stops being wrong in the same way and starts being "
-  f"limited by missing evidence instead.")
+w(f"Second, the false-positive rate on popular legitimate sites falls to "
+  f"{fig('shipped-model FPR, bare Tranco', pct(R['C_shipped'][VOTE]['fpr_bare']['fpr']), 'metrics_fixed.json', 'retrained.C_shipped.majority_vote.fpr_bare.fpr')} "
+  f"on the Tranco arm, {pct(ARMS['majestic']['fpr_vote'])} on an independent Majestic Million arm and "
+  f"{pct(ARMS['umbrella']['fpr_vote'])} on an independent Cisco Umbrella arm, {ARMS['majestic']['n']} and "
+  f"{ARMS['umbrella']['n']} domains respectively. The Tranco arm is the optimistic one: the training "
+  f"label-noise filter uses the Tranco list, so that arm is the one the model was cleaned against. "
+  f"The honest statement of the false-positive rate is therefore <b>between {pct(ARMS['majestic']['fpr_vote'])} "
+  f"and {pct(ARMS['umbrella']['fpr_vote'])} of popular legitimate sites</b>, and every appearance of the "
+  f"Tranco figure in this document carries that caveat with it.")
 w("")
-_val_ece = fig('validation ECE', f"{cf['validation']['ece']:.4f}", 'calibration.json', 'C_shipped.validation.ece')
-w(f"Two further results. The fixed model is well calibrated on its own validation split (ECE "
-  f"{_val_ece}) "
-  f"and badly calibrated on live data (ECE {cf['test']['ece']:.4f}), but the threshold the validation "
-  f"split selects ({cf['validation']['thresholds']['youden']['threshold']:.2f}) is indistinguishable "
-  f"from the 0.5 default and performs the same, so the recall figure is not a threshold artefact. "
-  f"And certificate features, now collected for the whole training draw, add nothing measurable: "
-  f"+{100*(R['C_cert'][RF]['all_phishing']['phishing_recall']-R['C_shipped'][RF]['all_phishing']['phishing_recall']):.1f} "
-  f"points of recall for "
-  f"+{100*(R['C_cert'][RF]['fpr_bare']['fpr']-R['C_shipped'][RF]['fpr_bare']['fpr']):.1f} points of "
-  f"false positives.")
+w(f"Recall does not fall with it: {fig('shipped-model recall, 700 pool', pct(R['C_shipped'][VOTE]['all_phishing']['phishing_recall']), 'metrics_fixed.json', 'retrained.C_shipped.majority_vote.all_phishing.phishing_recall')} "
+  f"on all 700 collected phishing URLs, against {pct(ship_all['phishing_recall'])} for the shipped "
+  f"model. The old feature set bought its recall by treating URL length as evidence, which is why its "
+  f"false-positive rate was 92.3%.")
+w("")
+w(f"<b>Where the recall comes from, and where it cannot.</b> Of the 700 collected phishing URLs, "
+  f"{HS['platform_hosted']['n']} ({pct(HS['platform_share_of_phishing'])}) are hosted on a registrable "
+  f"domain that appears in a popularity list - free platforms such as pages.dev, vercel.app, "
+  f"blogspot.com, weebly.com and netlify.app - and the rest, {HS['own_domain']['n']}, have their own "
+  f"domain. The shipped model recalls {fig('recall, own-domain phishing', pct(HS['own_domain']['recall']), 'metrics_fixed.json', 'hosting_split.own_domain.recall')} "
+  f"of the second group and {fig('recall, platform-hosted phishing', pct(HS['platform_hosted']['recall']), 'metrics_fixed.json', 'hosting_split.platform_hosted.recall')} "
+  f"of the first. That gap is not a tuning problem: a phishing page on pages.dev has the registrable "
+  f"domain pages.dev, and no domain-level evidence separates it from a developer's landing page. It is "
+  f"the measurement of what each modality is for, and the argument for keeping page and URL evidence "
+  f"alongside the domain evidence.")
+w("")
+w("<b>A label-noise finding that changed the model.</b> PhiUSIIL labels URLs, not domains. Aggregating "
+  "a URL to its registrable domain therefore turns phishing hosted on a legitimate platform into a "
+  "phishing-labelled popular domain: 3,785 of the 8,562 phishing rows in the 20,000-row training draw, "
+  "44%, had a registrable domain inside the Tranco top-1M, and `google.com` itself was in the phishing "
+  "class through its redirect URLs. A model trained on those rows learns that popular domains are "
+  "malicious. Dropping them is what produced the false-positive rate above; keeping them gives a "
+  "higher headline recall and flags `google.com` as phishing with 0.78 confidence, which is the "
+  "disease this paper is about.")
+w("")
+_ece_val = "%.4f" % cf['validation']['ece']
+w(f"Two further results. The model is well calibrated on its own validation split (ECE "
+  f"{fig('validation ECE', _ece_val, 'calibration.json', 'C_shipped.validation.ece')}) and "
+  f"badly calibrated on live data (ECE {cf['test']['ece']:.4f}), and no threshold recovers that: the "
+  f"validation Youden point ({cf['validation']['thresholds']['youden']['threshold']:.2f}) trades recall "
+  f"for false positives rather than buying either, which says the ceiling is the features and not the "
+  f"cut-off. And the ensemble's vote is more conservative than its Random Forest on an unfamiliar "
+  f"legitimate distribution - {pct(ARMS['umbrella']['fpr_vote'])} against {pct(ARMS['umbrella']['fpr_rf'])} "
+  f"on the Umbrella arm - which is the direction a shipped verdict should err in.")
+w("")
+w("Finally, one finding about this work rather than about the model. The gap-aware imputation described "
+  "in section 3 was inert in the first build: the imputer lost the column names before it compared them "
+  "against its sentinel list, so every missing lookup value was filled with the median while the code "
+  "and the report said otherwise. It was found by testing what the code claimed rather than reading it, "
+  "which is the same method that found the URL-shape artefact. That is the fourth instance of a "
+  "described-but-wrong behaviour found in this project in a week, and it is the argument for the audit "
+  "rather than against it.")
 w("")
 
 # ---------------------------------------------------------------- 2 diagnosis

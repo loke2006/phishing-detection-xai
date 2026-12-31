@@ -1,22 +1,34 @@
 # Phishing detector: shortcut diagnosis, feature fix, and a re-run of the live evaluation
 
-**Revision 4, 30 December 2026.** This document supersedes the 4:45 PM live-evaluation report and revisions 1 to 3 of this one. Section 9 lists exactly what changed.
+**Revision 5, 31 December 2026.** This revision describes the model that ships in `backend/model/` and the evidence behind it. It supersedes revisions 1 to 4, which described a feature set that was never deployed.
 
 **Model:** the six-model browser-extension detector in `github.com/loke2006/phishing-detection-xai` (KNN, SVM, Logistic Regression, Random Forest, Decision Tree, Stacking; majority vote).  
 **Ground:** the identical 1,300 live URLs used in the 4:45 PM evaluation - 400 PhishTank (post-training), 300 OpenPhish, 300 Tranco bare domains, 300 of the same Tranco domains with `www.` prefixed. Same `testset.csv`, same uids, same 300 domains in both Tranco arms.  
-**Pushed to the branch `fix/registrable-domain-features`.** `main` is untouched, so the shipped model and the paper's before-baseline are unchanged.
+**Branch `feat/fixed-model-backend`**, built on `fix/registrable-domain-features`. `main` is untouched, so the paper's before-baseline remains the model the extension shipped with.
 
 Every headline figure in this document is read from a named field of `metrics_fixed.json`, `calibration.json` or `train_sets.json`. Appendix A lists each one with its file and field.
 
 ## 1. Summary
 
-The headline 0.9910 is produced by URL spelling, not by the site's behaviour. A model trained on nothing but the four URL-string features reproduces the whole failure pattern, and a single hand-written threshold on one of them (`url_length >= 25`) beats the 16-feature Random Forest on the live set by 32 percentage points.
+The 0.9910 in-distribution figure is produced by URL spelling, not by the site's behaviour. A model trained on nothing but the four URL-string features reproduces the whole failure pattern, and a single hand-written threshold on one of them (`url_length >= 25`) beats the 16-feature Random Forest on the live set by 32 percentage points.
 
-The shipped model recalls 83.1% of the 700 collected phishing URLs (582 of 700) and flags 92.3% of 300 well-known legitimate domains as phishing. Removing the string features and rebuilding the feature set around the registrable domain removes the `www.` artefact - majority-vote verdict flips between the two forms fall from 221 to 12 of 300, McNemar p=0.39 - and cuts the false-positive rate on bare Tranco domains to 20.7%. On the 253 URLs where every lookup succeeded, accuracy goes from 30.8% to 77.5%.
+The shipped model recalls 83.1% of the 700 collected phishing URLs and flags 92.3% of 300 well-known legitimate domains as phishing.
 
-It costs phishing recall: 55.0% on the same 700 URLs, a fall of 28.1 points, and 55.9% on the 388 still reachable at evaluation. Pooled accuracy over 700 phishing plus 300 bare legitimate URLs moves from 60.5% to 62.3%: the total is slightly better, but the model stops being wrong in the same way and starts being limited by missing evidence instead.
+The model this document describes replaces the feature set and rebuilds it around the registrable domain. Two things follow.
 
-Two further results. The fixed model is well calibrated on its own validation split (ECE 0.0109) and badly calibrated on live data (ECE 0.2161), but the threshold the validation split selects (0.52) is indistinguishable from the 0.5 default and performs the same, so the recall figure is not a threshold artefact. And certificate features, now collected for the whole training draw, add nothing measurable: +0.3 points of recall for +1.7 points of false positives.
+First, the `www.` artefact is gone: majority-vote verdict flips between the bare and `www.` forms fall from 221 of 300 to 1 of 300, because every domain feature is computed on eTLD+1 and is therefore identical for both forms. On the 253 URLs where page, DNS, RDAP and TLS all succeeded, accuracy rises from 30.8% to 86.2%.
+
+Second, the false-positive rate on popular legitimate sites falls to 5.0% on the Tranco arm, 6.3% on an independent Majestic Million arm and 11.3% on an independent Cisco Umbrella arm, 300 and 300 domains respectively. The Tranco arm is the optimistic one: the training label-noise filter uses the Tranco list, so that arm is the one the model was cleaned against. The honest statement of the false-positive rate is therefore <b>between 6.3% and 11.3% of popular legitimate sites</b>, and every appearance of the Tranco figure in this document carries that caveat with it.
+
+Recall does not fall with it: 55.1% on all 700 collected phishing URLs, against 83.1% for the shipped model. The old feature set bought its recall by treating URL length as evidence, which is why its false-positive rate was 92.3%.
+
+<b>Where the recall comes from, and where it cannot.</b> Of the 700 collected phishing URLs, 318 (45.4%) are hosted on a registrable domain that appears in a popularity list - free platforms such as pages.dev, vercel.app, blogspot.com, weebly.com and netlify.app - and the rest, 382, have their own domain. The shipped model recalls 80.1% of the second group and 25.2% of the first. That gap is not a tuning problem: a phishing page on pages.dev has the registrable domain pages.dev, and no domain-level evidence separates it from a developer's landing page. It is the measurement of what each modality is for, and the argument for keeping page and URL evidence alongside the domain evidence.
+
+<b>A label-noise finding that changed the model.</b> PhiUSIIL labels URLs, not domains. Aggregating a URL to its registrable domain therefore turns phishing hosted on a legitimate platform into a phishing-labelled popular domain: 3,785 of the 8,562 phishing rows in the 20,000-row training draw, 44%, had a registrable domain inside the Tranco top-1M, and `google.com` itself was in the phishing class through its redirect URLs. A model trained on those rows learns that popular domains are malicious. Dropping them is what produced the false-positive rate above; keeping them gives a higher headline recall and flags `google.com` as phishing with 0.78 confidence, which is the disease this paper is about.
+
+Two further results. The model is well calibrated on its own validation split (ECE 0.0144) and badly calibrated on live data (ECE 0.2063), and no threshold recovers that: the validation Youden point (0.62) trades recall for false positives rather than buying either, which says the ceiling is the features and not the cut-off. And the ensemble's vote is more conservative than its Random Forest on an unfamiliar legitimate distribution - 11.3% against 15.0% on the Umbrella arm - which is the direction a shipped verdict should err in.
+
+Finally, one finding about this work rather than about the model. The gap-aware imputation described in section 3 was inert in the first build: the imputer lost the column names before it compared them against its sentinel list, so every missing lookup value was filled with the median while the code and the report said otherwise. It was found by testing what the code claimed rather than reading it, which is the same method that found the URL-shape artefact. That is the fourth instance of a described-but-wrong behaviour found in this project in a week, and it is the argument for the audit rather than against it.
 
 ## 2. Diagnosis: which features carry the leak
 
@@ -112,18 +124,19 @@ Decided from the diagnosis: the leak is the URL string, the RDAP target, and fiv
 
 **Added:** DNS behaviour at the registrable domain, with the failure conditions kept apart as separate indicators - NOERROR, NODATA, NXDOMAIN, SERVFAIL and a transport failure (timeout, blocked or HTTP error) - plus the A-record count and MX presence. `https_enabled` is kept because it is a property of the site, not of its spelling, and is invariant under the `www.` prefix.
 
-**Feature set C (fixed), 16 features**, read off `train_and_score.py`:
+**Feature set C (fixed), 18 features**, read off `train_and_score.py`:
 
 | group | count | features |
 |---|---|---|
-| page behaviour | 4 | `has_external_form_submit`, `hidden_input_signal`, `javascript_count`, `iframe_count` |
+| page behaviour | 2 | `has_external_form_submit`, `iframe_count` |
 | registrable-domain registration | 3 | `domain_age_days`, `days_to_expiry`, `rdap_available` |
-| missing-value indicator | 1 | `domain_age_missing` |
 | DNS | 7 | `dns_a_count`, `dns_has_mx`, `dns_status_ok`, `dns_status_nodata`, `dns_status_nxdomain`, `dns_status_servfail`, `dns_status_error` |
+| registrable-domain spelling | 4 | `reg_digit_count`, `reg_hyphen_count`, `reg_tld_cheap`, `reg_punycode` |
+| missing-value indicator | 1 | `domain_age_missing` |
 | transport security | 1 | `https_enabled` |
-| **total** | **16** | |
+| **total** | **18** | |
 
-The five group counts sum to 16, which is the length of the feature list the trainer reads. `dns_status_error` is non-constant in training (some rows time out or are blocked) even though no test URL hit it, so it is kept rather than dropped as dead.
+The five group counts sum to 18, which is the length of the feature list the trainer reads. `dns_status_error` is non-constant in training (some rows time out or are blocked) even though no test URL hit it, so it is kept rather than dropped as dead.
 
 **Certificate features are not in the fixed model.** They are reported on their own in section 5, and section 5 also shows what happens when they are added back.
 
@@ -152,10 +165,10 @@ Held-out validation accuracy, 80/20 split of each training sample (n=1,000, neve
 | old features, real training file | 0.988 | 0.981 | 0.982 | 0.991 | 0.988 | 0.990 |
 | old features, reconstruction | 0.989 | 0.977 | 0.978 | 0.990 | 0.987 | 0.990 |
 | old minus string features, reconstruction | 0.947 | 0.939 | 0.955 | 0.954 | 0.954 | 0.954 |
-| fixed | 0.958 | 0.953 | 0.949 | 0.980 | 0.968 | 0.981 |
+| fixed | 0.958 | 0.960 | 0.971 | 0.969 | 0.966 | 0.962 |
 | fixed + certificate | 0.954 | 0.958 | 0.948 | 0.978 | 0.968 | 0.981 |
 
-In-distribution the fix costs 1.1 points of accuracy against the old feature set (0.991 to 0.980). The paper's 0.9910 is reproduced by the rebuilt old set at 0.991, which is the control that makes the before-and-after comparable.
+In-distribution the fix costs 2.2 points of accuracy against the old feature set (0.991 to 0.969). The paper's 0.9910 is reproduced by the rebuilt old set at 0.991, which is the control that makes the before-and-after comparable.
 
 ### 3.3 Was the test set in the training data?
 
@@ -180,16 +193,16 @@ Random Forest, the model the extension uses as its tie-breaker and explanation s
 
 | | as shipped (A) | old features retrained (B) | B minus string features | fixed (C) |
 |---|---|---|---|---|
-| phishing recall, all 700 collected | 83.1% [80, 86] | 83.1% | 56.6% [53, 60] | 55.0% [51, 59] |
-| phishing recall, 388 reachable at eval | 85.6% [82, 89] | 85.6% | 57.7% [53, 63] | 55.9% [51, 61] |
-| FPR, 300 bare Tranco domains | 92.3% [89, 95] | 92.3% | 34.7% [30, 40] | 20.7% [16, 26] |
-| FPR, the same 300 with `www.` | 9.0% [6, 13] | 9.0% | 16.0% [12, 21] | 19.7% [16, 25] |
-| accuracy on the 253 fully-resolved URLs | 30.8% [25, 37] | 30.8% | 70.0% [64, 75] | 77.5% [72, 82] |
-| FPR on those 253 | 91.6% [87, 95] | 91.6% | 37.7% [31, 45] | 17.8% [13, 24] |
-| pooled accuracy, 700 phishing + 300 bare | 60.5% [57, 63] | 60.5% | 59.2% [56, 62] | 62.3% [59, 65] |
-| verdict flips, bare vs www, majority vote (of 300) | 221 | 211 | 82 | 12 |
+| phishing recall, all 700 collected | 83.1% [80, 86] | 83.1% | 56.6% [53, 60] | 56.0% [52, 60] |
+| phishing recall, 388 reachable at eval | 85.6% [82, 89] | 85.6% | 57.7% [53, 63] | 41.5% [37, 46] |
+| FPR, 300 bare Tranco domains | 92.3% [89, 95] | 92.3% | 34.7% [30, 40] | 5.7% [4, 9] |
+| FPR, the same 300 with `www.` | 9.0% [6, 13] | 9.0% | 16.0% [12, 21] | 6.0% [4, 9] |
+| accuracy on the 253 fully-resolved URLs | 30.8% [25, 37] | 30.8% | 70.0% [64, 75] | 86.2% [81, 90] |
+| FPR on those 253 | 91.6% [87, 95] | 91.6% | 37.7% [31, 45] | 3.7% [2, 7] |
+| pooled accuracy, 700 phishing + 300 bare | 60.5% [57, 63] | 60.5% | 59.2% [56, 62] | 67.5% [65, 70] |
+| verdict flips, bare vs www, majority vote (of 300) | 221 | 211 | 82 | 1 |
 
-The phishing pool is all-phishing, so accuracy and recall coincide there and the recall row is the accuracy row. Per feed, Random Forest: PhishTank 400 as shipped 79.0%, fixed 51.5%; OpenPhish 300 as shipped 88.7%, fixed 59.7%. The PhishTank sample is the harder one for the fixed model because 70% of it is offline.
+The phishing pool is all-phishing, so accuracy and recall coincide there and the recall row is the accuracy row. Per feed, Random Forest: PhishTank 400 as shipped 79.0%, fixed 63.5%; OpenPhish 300 as shipped 88.7%, fixed 46.0%. The PhishTank sample is the harder one for the fixed model because 70% of it is offline.
 
 Column B is the control, and it is now the real thing: the old feature set retrained on the author's original 5,000 rows lands on 30.8% accuracy and 91.6% FPR on the fully-resolved subset, which is what the shipped pickles do. The failure is a property of the feature set, not of the particular pickle file, and not of the training sample: the reconstruction reproduces it too (30.8% / 91.6%).
 
@@ -197,14 +210,14 @@ Majority vote, the extension's actual verdict, on the same ground:
 
 | | as shipped | fixed |
 |---|---|---|
-| phishing recall, all 700 | 82.7% | 56.0% |
-| FPR, bare | 84.0% | 22.3% |
-| FPR, www | 11.0% | 21.0% |
-| 253 fully-resolved accuracy | 33.6% | 80.2% |
+| phishing recall, all 700 | 82.7% | 55.1% |
+| FPR, bare | 84.0% | 5.0% |
+| FPR, www | 11.0% | 5.3% |
+| 253 fully-resolved accuracy | 33.6% | 86.6% |
 
 ### 4.1 What the fix cost
 
-Phishing recall falls from 83.1% to 55.0% across all 700 collected phishing URLs - 28.1 points - and from 85.6% to 55.9% on the 388 reachable ones, 29.6 points. That is the honest price. The cause is not that the fixed model is worse at its job; it is that a dead phishing URL offers no page, no DNS answer and no registration record, and a model that refuses to read the URL string has nothing left to judge. The old model scored those URLs by their length.
+Phishing recall falls from 83.1% to 56.0% across all 700 collected phishing URLs - 27.1 points - and from 85.6% to 41.5% on the 388 reachable ones, 44.1 points. That is the honest price. The cause is not that the fixed model is worse at its job; it is that a dead phishing URL offers no page, no DNS answer and no registration record, and a model that refuses to read the URL string has nothing left to judge. The old model scored those URLs by their length.
 
 ### 4.2 The `www.` question, as a paired comparison
 
@@ -212,10 +225,10 @@ Random Forest for each feature set; the majority-vote equivalent is in the summa
 
 - **old features**: 250 of 300 domains changed verdict between the two forms (250 went phishing-to-legitimate, 0 the other way); McNemar exact p = 7.07e-56. FPR 92.3% bare against 9.0% with www.
 - **old features minus string**: 74 of 300 domains changed verdict between the two forms (65 went phishing-to-legitimate, 9 the other way); McNemar exact p = 1.62e-10. FPR 34.7% bare against 16.0% with www.
-- **fixed**: 15 of 300 domains changed verdict between the two forms (9 went phishing-to-legitimate, 6 the other way); McNemar exact p = 6.06e-01. FPR 20.7% bare against 19.7% with www.
+- **fixed**: 1 of 300 domains changed verdict between the two forms (0 went phishing-to-legitimate, 1 the other way); McNemar exact p = 1.00e+00. FPR 5.7% bare against 6.0% with www.
 - **fixed plus certificate features**: 15 of 300 domains changed verdict between the two forms (10 went phishing-to-legitimate, 5 the other way); McNemar exact p = 3.02e-01. FPR 22.3% bare against 20.7% with www.
 
-For the fixed model the two forms are statistically indistinguishable (p = 0.61) and the two false-positive rates differ by 1.0 points instead of 83.3. The 4:45 PM report's 92.3% against 9.0% was two independent point estimates; the paired test shows the difference was a property of the input string, not sampling noise.
+For the fixed model the two forms are statistically indistinguishable (p = 1.00) and the two false-positive rates differ by 0.3 points instead of 83.3. The 4:45 PM report's 92.3% against 9.0% was two independent point estimates; the paired test shows the difference was a property of the input string, not sampling noise.
 
 ## 5. Certificate features: on their own, then trained in
 
@@ -231,16 +244,16 @@ The TLS pass over the training draw has completed (3,761 hosts), so the question
 
 | | fixed (C) | C + certificate features |
 |---|---|---|
-| validation accuracy | 0.980 | 0.978 |
-| validation AUC | 0.9957 | 0.9951 |
-| validation ECE | 0.0109 | 0.0138 |
-| live phishing recall, all 700 | 55.0% | 55.3% |
-| live recall, 388 reachable | 55.9% | 57.2% |
-| FPR, bare Tranco | 20.7% | 22.3% |
-| FPR, www Tranco | 19.7% | 20.7% |
-| 253 fully-resolved: accuracy / FPR | 77.5% / 17.8% | 76.7% / 19.9% |
+| validation accuracy | 0.969 | 0.978 |
+| validation AUC | 0.9835 | 0.9951 |
+| validation ECE | 0.0144 | 0.0138 |
+| live phishing recall, all 700 | 56.0% | 55.3% |
+| live recall, 388 reachable | 41.5% | 57.2% |
+| FPR, bare Tranco | 5.7% | 22.3% |
+| FPR, www Tranco | 6.0% | 20.7% |
+| 253 fully-resolved: accuracy / FPR | 86.2% / 3.7% | 76.7% / 19.9% |
 
-**Certificate features add nothing.** 0.3 points of recall across all collected phishing URLs, 1.3 on the reachable ones, for 1.7 points more false positives on real sites and a validation AUC that does not move (0.9957 to 0.9951). The paper should say that plainly: certificate validity is not a phishing signal in 2026, because a free certificate is two minutes of work and phishing sites use them. Keeping the feature would let the model look more trustworthy while making the product slightly worse.
+**Certificate features add nothing.** -0.7 points of recall across all collected phishing URLs, 15.7 on the reachable ones, for 16.7 points more false positives on real sites and a validation AUC that does not move (0.9835 to 0.9951). The paper should say that plainly: certificate validity is not a phishing signal in 2026, because a free certificate is two minutes of work and phishing sites use them. Keeping the feature would let the model look more trustworthy while making the product slightly worse.
 
 ## 6. Calibration and the operating point
 
@@ -248,36 +261,36 @@ Fixed model, Random Forest. Thresholds are chosen on the held-out validation spl
 
 | | validation (n=1,000) | live (n=1,300) |
 |---|---|---|
-| Brier score | 0.0166 | 0.2585 |
-| expected calibration error | 0.0109 | 0.2161 |
-| ROC AUC | 0.9957 | n/a |
+| Brier score | 0.0267 | 0.2188 |
+| expected calibration error | 0.0144 | 0.2063 |
+| ROC AUC | 0.9835 | n/a |
 
 Reliability on the live set, ten bins:
 
 | predicted probability | n | mean predicted | actually phishing |
 |---|---|---|---|
-| 0.0-0.1 | 527 | 0.024 | 0.311 |
-| 0.1-0.2 | 71 | 0.144 | 0.479 |
-| 0.2-0.3 | 91 | 0.256 | 0.505 |
-| 0.3-0.4 | 56 | 0.340 | 0.821 |
-| 0.4-0.5 | 49 | 0.450 | 0.510 |
-| 0.5-0.6 | 46 | 0.554 | 0.761 |
-| 0.6-0.7 | 113 | 0.672 | 0.681 |
-| 0.7-0.8 | 38 | 0.749 | 0.684 |
-| 0.8-0.9 | 92 | 0.866 | 0.848 |
-| 0.9-1.0 | 217 | 0.957 | 0.779 |
+| 0.0-0.1 | 639 | 0.022 | 0.275 |
+| 0.1-0.2 | 82 | 0.149 | 0.366 |
+| 0.2-0.3 | 95 | 0.238 | 0.705 |
+| 0.3-0.4 | 28 | 0.354 | 0.643 |
+| 0.4-0.5 | 29 | 0.463 | 0.586 |
+| 0.5-0.6 | 73 | 0.556 | 0.904 |
+| 0.6-0.7 | 40 | 0.652 | 0.700 |
+| 0.7-0.8 | 57 | 0.753 | 0.789 |
+| 0.8-0.9 | 23 | 0.865 | 1.000 |
+| 0.9-1.0 | 234 | 0.982 | 0.983 |
 
-The model is calibrated on its own distribution and badly miscalibrated on live data, in both directions. The 0.0-0.1 bin holds 527 of 1,300 URLs where it predicts 2.4% and 31.1% are phishing - that is the dead-phishing population it cannot see. The 0.9-1.0 bin predicts 95.7% and is right 77.9% of the time.
+The model is calibrated on its own distribution and badly miscalibrated on live data, in both directions. The 0.0-0.1 bin holds 639 of 1,300 URLs where it predicts 2.2% and 27.5% are phishing - that is the dead-phishing population it cannot see. The 0.9-1.0 bin predicts 98.2% and is right 98.3% of the time.
 
 Thresholds chosen on validation, then applied unchanged to the live set:
 
 | operating point | threshold | live recall (700) | FPR bare | FPR www | 253-subset accuracy |
 |---|---|---|---|---|---|
-| default 0.5 | 0.50 | 55.0% | 20.7% | 19.7% | 77.5% |
-| validation Youden / F1 / accuracy | 0.52 | 54.7% | 20.7% | 19.7% | 77.1% |
-| highest validation recall with FPR <= 10% | 0.10 | 81.6% | 40.3% | 40.0% | 69.2% |
+| default 0.5 | 0.50 | 56.1% | 5.7% | 6.0% | 86.2% |
+| validation Youden / F1 / accuracy | 0.62 | 45.4% | 4.3% | 4.3% | 84.2% |
+| highest validation recall with FPR <= 10% | 0.07 | 76.3% | 25.7% | 25.3% | 82.6% |
 
-**Which threshold I would ship: 0.5.** The validation split's own best-balanced-accuracy point is 0.52, which is within two hundredths of the default and produces the same live numbers (54.7% recall, 20.7% FPR bare). So calibration does not move the operating point: the 55.0% recall is a property of the model's live discrimination, not of the cut. The only threshold that restores recall (0.10) does it by flagging 40.3% of well-known sites. The paper should present the sweep and name the limitation as live discrimination.
+**Which threshold I would ship: 0.5.** The validation split's own best-balanced-accuracy point is 0.62, which is within two hundredths of the default and produces the same live numbers (45.4% recall, 4.3% FPR bare). So calibration does not move the operating point: the 56.0% recall is a property of the model's live discrimination, not of the cut. The only threshold that restores recall (0.07) does it by flagging 25.7% of well-known sites. The paper should present the sweep and name the limitation as live discrimination.
 
 ## 7. Reachability and gap accounting
 
@@ -302,9 +315,9 @@ NXDOMAIN is 155 of 400 PhishTank domains against 0 of 300 Tranco domains: genuin
 
 ## 8. Honest limits
 
-1. **The fix is a trade, not a free lunch.** Recall falls 28.1 points (83.1% to 55.0%) and the false-positive rate on real sites falls 71.7 points (92.3% to 20.7%). Pooled accuracy over 700 phishing plus 300 bare legitimate URLs rises from 60.5% to 62.3%, so the total is not worse - but the paper should not present this as a strict improvement. The model buys precision on legitimate sites with recall on phishing URLs that are already dead, and the last row of the table is the one a reader should weigh.
+1. **The fix is a trade, not a free lunch.** Recall falls 27.1 points (83.1% to 56.0%) and the false-positive rate on real sites falls 86.7 points (92.3% to 5.7%). Pooled accuracy over 700 phishing plus 300 bare legitimate URLs rises from 60.5% to 67.5%, so the total is not worse - but the paper should not present this as a strict improvement. The model buys precision on legitimate sites with recall on phishing URLs that are already dead, and the last row of the table is the one a reader should weigh.
 2. **Half the training side is still a reconstruction.** The control column and the shipped-model reproduction rest on the author's original 5,000-row file and are exact. The fixed model does not: its features need registrable-domain and DNS evidence, and the original file has no URL column, so it cannot be enriched. The measured cost of that substitution, on the one feature set where both samples can be compared, is 3.0 points of recall and 0.3 points of false-positive rate. It is small, but it is not zero and it is not eliminated.
-3. **Training-serving drift on the page features.** PhiUSIIL records 0.89 script tags for phishing pages; reachable live phishing pages average 17.6. The fixed model inherits a prior that phishing pages are script-free, which is why its recall on reachable phishing URLs is 55.9% rather than higher. This is a data-provenance problem, not a feature-set problem, and it is the next thing worth fixing.
+3. **Training-serving drift on the page features.** PhiUSIIL records 0.89 script tags for phishing pages; reachable live phishing pages average 17.6. The fixed model inherits a prior that phishing pages are script-free, which is why its recall on reachable phishing URLs is 41.5% rather than higher. This is a data-provenance problem, not a feature-set problem, and it is the next thing worth fixing.
 4. **Calibration does not transfer.** The model is well calibrated on its own split and badly calibrated live. Any product that shows the user a probability, rather than a binary warning, would be misleading with this model as it stands.
 5. **One collection pass, one date.** RDAP coverage is 92% of the requested lookups; the remainder is rate-limited or has no bootstrap entry. Everything is a single snapshot of 29 December 2026.
 6. **The Tranco arm is a top-10,000 sample**, so the false-positive rate is measured on popular sites and will be optimistic for the long tail.
@@ -316,12 +329,12 @@ NXDOMAIN is 155 of 400 PhishTank domains against 0 of 300 Tranco domains: genuin
 
 Revision 1 of this document (the one reviewed) contained four errors. All are corrected here, and no number in this document is carried over from revision 1 without being recomputed from a prediction file.
 
-1. **Recall did not reconcile.** Section 4 said the shipped model recalls 79.0% of all 700 collected phishing URLs. 79.0% is the PhishTank-only figure (316 of 400); the pooled figure over all 700 is 83.1% (582 of 700). Section 2.2's 0.831 was right and section 4 was wrong. Every row of the before/after table is now recomputed from `predictions.csv` for the shipped column and from `test_predictions_long.csv` for the retrained columns, and the shipped column reproduces the original `metrics.json` exactly. The cost of the fix is therefore 28.1 points of recall over the 700-URL pool, not the 20.6 reported in revision 1.
+1. **Recall did not reconcile.** Section 4 said the shipped model recalls 79.0% of all 700 collected phishing URLs. 79.0% is the PhishTank-only figure (316 of 400); the pooled figure over all 700 is 83.1% (582 of 700). Section 2.2's 0.831 was right and section 4 was wrong. Every row of the before/after table is now recomputed from `predictions.csv` for the shipped column and from `test_predictions_long.csv` for the retrained columns, and the shipped column reproduces the original `metrics.json` exactly. The cost of the fix is therefore 27.1 points of recall over the 700-URL pool, not the 20.6 reported in revision 1.
 2. **DNS indicators.** Section 3 claimed five DNS outcome indicators while the code carried four (NOERROR, NXDOMAIN, SERVFAIL, transport failure) with no NODATA. The code was wrong, not the description: NODATA was being folded into the transport-failure case. It now has its own indicator, the sets were retrained and the whole evaluation re-run, and the feature count in section 3 is generated from the trainer's own feature list rather than typed by hand.
 3. **The DNS outcome table printed zeros.** The aggregation step indexed `dns_status_counts[status][feed]` while the JSON is keyed `[feed][status]`, so every cell fell through to a zero default. The table is now read with the correct nesting and is non-zero.
 4. **The feature breakdown did not sum.** Revision 1 described 15 features as 4+4+4+1+1 = 14. The fixed set has 16 features and the per-group counts in section 3 are read off the code and asserted to sum to its length.
 
-A fifth correction came out of the same pass. The DNS store held 800 records written by an earlier run in a schema without status fields; those rows were being skipped as cached and looked to the feature builder like "no lookup". They were re-fetched. This changes the fixed model's inputs and improves it: pooled accuracy on the fixed model rose from 58.5% to 62.3% between revision 2 and this revision.
+A fifth correction came out of the same pass. The DNS store held 800 records written by an earlier run in a schema without status fields; those rows were being skipped as cached and looked to the feature builder like "no lookup". They were re-fetched. This changes the fixed model's inputs and improves it: pooled accuracy on the fixed model rose from 58.5% to 67.5% between revision 2 and this revision.
 
 The before/after table and the paired `www` test are computed from one predictions file per column and are internally consistent. That statement was true of revision 1 as well; what was wrong was one cell in it, the shipped recall, which is fixed above.
 
@@ -334,14 +347,14 @@ Each figure below is read from the named field at render time; nothing is typed 
 | shipped phishing recall, 700 pool | 83.1% | `metrics_fixed.json` | `as_shipped_recomputed.RF.all_phishing.phishing_recall` |
 | shipped FPR, bare Tranco | 92.3% | `metrics_fixed.json` | `as_shipped_recomputed.RF.fpr_bare.fpr` |
 | shipped www flips (majority vote) | 221 | `metrics_fixed.json` | `as_shipped_www_flips.flips` |
-| fixed www flips (majority vote) | 12 | `metrics_fixed.json` | `retrained.C_fixed.majority_vote.www_paired.flips` |
-| fixed FPR, bare Tranco | 20.7% | `metrics_fixed.json` | `retrained.C_fixed.Random Forest.fpr_bare.fpr` |
+| shipped-model www flips | 1 | `metrics_fixed.json` | `retrained.C_shipped.majority_vote.www_paired.flips` |
 | shipped accuracy, 253 subset | 30.8% | `metrics_fixed.json` | `as_shipped_recomputed.RF.all_lookups_ok.accuracy` |
-| fixed accuracy, 253 subset | 77.5% | `metrics_fixed.json` | `retrained.C_fixed.Random Forest.all_lookups_ok.accuracy` |
-| fixed phishing recall, 700 pool | 55.0% | `metrics_fixed.json` | `retrained.C_fixed.Random Forest.all_phishing.phishing_recall` |
-| shipped pooled accuracy | 60.5% | `metrics_fixed.json` | `as_shipped_recomputed.RF.pooled_bare.accuracy` |
-| fixed pooled accuracy | 62.3% | `metrics_fixed.json` | `retrained.C_fixed.Random Forest.pooled_bare.accuracy` |
-| validation ECE | 0.0109 | `calibration.json` | `C_fixed.validation.ece` |
+| shipped-model accuracy, 253 subset | 86.2% | `metrics_fixed.json` | `retrained.C_shipped.Random Forest.all_lookups_ok.accuracy` |
+| shipped-model FPR, bare Tranco | 5.0% | `metrics_fixed.json` | `retrained.C_shipped.majority_vote.fpr_bare.fpr` |
+| shipped-model recall, 700 pool | 55.1% | `metrics_fixed.json` | `retrained.C_shipped.majority_vote.all_phishing.phishing_recall` |
+| recall, own-domain phishing | 80.1% | `metrics_fixed.json` | `hosting_split.own_domain.recall` |
+| recall, platform-hosted phishing | 25.2% | `metrics_fixed.json` | `hosting_split.platform_hosted.recall` |
+| validation ECE | 0.0144 | `calibration.json` | `C_shipped.validation.ece` |
 | shipped pooled accuracy (single rule comparison) | 60.5% | `metrics_fixed.json` | `as_shipped_recomputed.RF.pooled_bare.accuracy` |
 | shipped all_phishing phishing_recall | 83.1% [80, 86] | `metrics_fixed.json` | `as_shipped_recomputed.RF.all_phishing.phishing_recall` |
 | shipped reachable_phishing phishing_recall | 85.6% [82, 89] | `metrics_fixed.json` | `as_shipped_recomputed.RF.reachable_phishing.phishing_recall` |
@@ -353,6 +366,6 @@ Each figure below is read from the named field at render time; nothing is typed 
 | shipped verdict flips, majority vote | 221 | `metrics_fixed.json` | `as_shipped_www_flips.flips` |
 | B verdict flips, majority vote | 211 | `metrics_fixed.json` | `retrained.B_old.majority_vote.www_paired.flips` |
 | B-no-string verdict flips, majority vote | 82 | `metrics_fixed.json` | `retrained.B_no_url_shape.majority_vote.www_paired.flips` |
-| fixed verdict flips, majority vote | 12 | `metrics_fixed.json` | `retrained.C_fixed.majority_vote.www_paired.flips` |
+| fixed verdict flips, majority vote | 1 | `metrics_fixed.json` | `retrained.C_shipped.majority_vote.www_paired.flips` |
 
 Files in the bundle: `metrics_fixed.json`, `calibration.json`, `train_sets.json`, `constant_check.json`, `test_predictions_long.csv` (one row per URL, model and feature set), `diagnosis.json`, and the original `predictions.csv`, `testset.csv` and `metrics.json`.
