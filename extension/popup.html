@@ -12,436 +12,263 @@
 
     <style>
 
+        :root {
+            --ink: #1f2328;
+            --muted: #5b6470;
+            --line: #e3e6ea;
+            --bg: #ffffff;
+            --panel: #f7f8fa;
+            --phish: #b3261e;
+            --phish-bg: #fdecea;
+            --legit: #146c2e;
+            --legit-bg: #e7f4ea;
+            --abstain: #8a5300;
+            --abstain-bg: #fdf3e2;
+        }
+
+        * { box-sizing: border-box; }
+
         body {
             width: 400px;
             margin: 0;
-            padding: 18px;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-            font-size: 13px;
-            color: #202124;
+            padding: 14px;
+            font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            font-size: 12.5px;
+            color: var(--ink);
+            background: var(--bg);
         }
+
+        header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        header h1 {
+            font-size: 13px;
+            font-weight: 650;
+            margin: 0;
+            letter-spacing: 0.01em;
+        }
+
+        #backend-status {
+            font-size: 10.5px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .site {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-bottom: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ---------- verdict banner ---------- */
+
+        .verdict {
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+        }
+
+        .verdict .word {
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            line-height: 1.1;
+        }
+
+        .verdict .meta {
+            margin-top: 5px;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .verdict.phishing { background: var(--phish-bg); border-color: #f3c4bf; }
+        .verdict.phishing .word { color: var(--phish); }
+        .verdict.legitimate { background: var(--legit-bg); border-color: #bfe0c7; }
+        .verdict.legitimate .word { color: var(--legit); }
+        .verdict.abstain { background: var(--abstain-bg); border-color: #f0d9ae; }
+        .verdict.abstain .word { color: var(--abstain); }
+
+        /* ---------- sections ---------- */
+
+        section { margin-bottom: 12px; }
 
         h2 {
-            margin-top: 0;
-            margin-bottom: 14px;
-            font-size: 18px;
-        }
-
-        h3 {
-            margin: 0 0 10px;
-            font-size: 14px;
-        }
-
-        h4 {
-            margin: 0 0 6px;
-            font-size: 12px;
+            font-size: 10.5px;
+            font-weight: 650;
             text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: #5f6368;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin: 0 0 6px;
         }
 
-        .section {
-            margin-bottom: 12px;
-        }
-
-        .label {
-            font-weight: bold;
-        }
-
-        .value {
-            word-break: break-word;
-        }
-
-        .features {
-            margin-top: 14px;
-            padding: 12px;
-            background: #f2f2f2;
-            border-radius: 8px;
-        }
-
-        .feature {
-            margin: 6px 0;
-        }
-
-        #keywords {
-            word-break: break-word;
-        }
-
-        #verdict-box {
-            padding: 14px;
-            border-radius: 8px;
-            margin-bottom: 14px;
-            text-align: center;
-            background: #e8eaed;
-        }
-
-        #verdict-box.phishing {
-            background: #fce8e6;
-            color: #a50e0e;
-        }
-
-        #verdict-box.legitimate {
-            background: #e6f4ea;
-            color: #0d652d;
-        }
-
-        #verdict {
-            font-size: 20px;
-            font-weight: bold;
-        }
-
-        #verdict-detail {
-            margin-top: 6px;
-            font-size: 12px;
-        }
-
-        /* ---------- explanation ---------- */
-
-        #explanation-summary {
-            margin: 0 0 10px;
-            font-size: 13px;
+        .summary {
+            font-size: 12.5px;
             line-height: 1.45;
+            margin: 0 0 8px;
         }
 
-        #explanation-note {
-            margin: 10px 0 0;
-            font-size: 11px;
-            line-height: 1.4;
-            color: #5f6368;
-        }
-
-        .factor-group {
-            margin-bottom: 12px;
-        }
-
-        .factor-list {
+        ul.evidence {
             list-style: none;
             margin: 0;
             padding: 0;
         }
 
-        .factor {
-            padding: 7px 0;
-            border-top: 1px solid #e3e3e3;
-        }
-
-        .factor-list.compact .factor {
-            padding: 5px 0;
-        }
-
-        .factor-text {
-            line-height: 1.4;
-        }
-
-        .factor-meta {
-            display: flex;
-            align-items: center;
+        ul.evidence li {
+            display: grid;
+            grid-template-columns: 1fr auto;
             gap: 8px;
-            margin-top: 3px;
+            align-items: baseline;
+            padding: 5px 0;
+            border-top: 1px solid var(--line);
+            font-size: 12px;
+            line-height: 1.35;
         }
 
-        .chip {
-            display: inline-block;
-            padding: 1px 7px;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: bold;
+        ul.evidence li:first-child { border-top: none; }
+
+        ul.evidence .points {
+            font-variant-numeric: tabular-nums;
+            font-weight: 650;
+            font-size: 11.5px;
             white-space: nowrap;
         }
 
-        .chip.phishing {
-            background: #fce8e6;
-            color: #a50e0e;
+        .points.up { color: var(--phish); }
+        .points.down { color: var(--legit); }
+
+        /* ---------- feature grid ---------- */
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 12px;
         }
 
-        .chip.legitimate {
-            background: #e6f4ea;
-            color: #0d652d;
+        .group-title {
+            grid-column: 1 / -1;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-top: 6px;
         }
 
-        .agreement {
-            font-size: 11px;
-            color: #5f6368;
-        }
+        .group-title:first-child { margin-top: 0; }
 
-        .bar-track {
-            height: 5px;
-            margin-top: 4px;
-            background: #e0e0e0;
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .bar {
-            height: 100%;
-            border-radius: 3px;
-        }
-
-        .bar.phishing {
-            background: #d93025;
-        }
-
-        .bar.legitimate {
-            background: #188038;
-        }
-
-        .empty {
-            margin: 0;
-            font-size: 12px;
-            color: #5f6368;
-        }
-
-        /* ---------- per-model cards ---------- */
-
-        .model-card {
-            padding: 9px 0;
-            border-top: 1px solid #e3e3e3;
-        }
-
-        .model-card:first-child {
-            border-top: none;
-        }
-
-        .model-head {
+        .kv {
             display: flex;
             justify-content: space-between;
-            gap: 8px;
-            font-size: 12px;
+            gap: 6px;
+            padding: 3px 0;
+            border-bottom: 1px dotted var(--line);
+            font-size: 11.5px;
         }
 
-        .model-name {
-            font-weight: bold;
+        .kv span:first-child {
+            color: var(--muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .model-verdict.phishing {
-            color: #a50e0e;
+        .kv span:last-child {
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            white-space: nowrap;
         }
 
-        .model-verdict.legitimate {
-            color: #0d652d;
+        .kv .unknown { color: #9aa3ad; font-weight: 500; }
+
+        /* ---------- models ---------- */
+
+        .models {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
         }
 
-        .model-why {
-            margin: 4px 0 0;
-            font-size: 12px;
-            line-height: 1.4;
-            color: #3c4043;
+        .chip {
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 3px 8px;
+            font-size: 10.5px;
+            background: var(--panel);
+            white-space: nowrap;
         }
 
-        details {
-            margin-top: 5px;
-        }
+        .chip b { font-weight: 650; }
+        .chip.phishing { border-color: #f3c4bf; }
+        .chip.legitimate { border-color: #bfe0c7; }
 
-        summary {
-            cursor: pointer;
+        /* ---------- certificate ---------- */
+
+        .cert {
             font-size: 11px;
-            color: #1a73e8;
+            color: var(--muted);
+            line-height: 1.5;
+            border-top: 1px solid var(--line);
+            padding-top: 8px;
+        }
+
+        .note {
+            font-size: 10.5px;
+            color: var(--muted);
+            margin-top: 6px;
+            line-height: 1.4;
         }
 
     </style>
 
 </head>
 
-
 <body>
 
-    <h2>AI Phishing Detection</h2>
-
-    <p>
-        <strong>Backend:</strong>
+    <header>
+        <h1>Phishing check</h1>
         <span id="backend-status">Checking...</span>
-    </p>
+    </header>
 
-
-    <!-- VERDICT -->
-
-    <div id="verdict-box">
-        <div id="verdict">Analyzing...</div>
-        <div id="verdict-detail"></div>
+    <div class="site">
+        <span id="site">Waiting for this tab...</span>
     </div>
 
-
-    <!-- WHY THIS VERDICT -->
-
-    <div class="features">
-
-        <h3>Why this verdict?</h3>
-
-        <p id="explanation-summary">Waiting for analysis...</p>
-
-        <div id="explanation-groups"></div>
-
-        <p id="explanation-note"></p>
-
+    <div id="verdict-box" class="verdict">
+        <div class="word" id="verdict">Analyzing</div>
+        <div class="meta" id="verdict-meta"></div>
     </div>
 
+    <section id="why">
+        <h2>Why</h2>
+        <p class="summary" id="explanation-summary">Waiting for the analysis...</p>
+        <ul class="evidence" id="evidence"></ul>
+    </section>
 
-    <!-- PER MODEL -->
+    <section id="features">
+        <h2>Features the model used</h2>
+        <div class="grid" id="feature-grid"></div>
+        <p class="note" id="feature-note">
+            Domain features are computed on the registrable domain, so the bare and
+            <code>www.</code> forms of a site are scored identically. "unknown" means the
+            lookup did not return a value; it is not treated as a negative answer.
+        </p>
+    </section>
 
-    <div class="features">
+    <section id="models-section">
+        <h2>Models</h2>
+        <div class="models" id="models"></div>
+    </section>
 
-        <h3>Each model's own reasons</h3>
-
-        <div id="model-results"></div>
-
-    </div>
-
-
-    <div class="section">
-
-        <span class="label">Website:</span>
-
-        <span id="website"
-              class="value">
-            Loading...
-        </span>
-
-    </div>
-
-
-    <div class="section">
-
-        <span class="label">Title:</span>
-
-        <span id="title"
-              class="value">
-            Loading...
-        </span>
-
-    </div>
-
-
-    <!-- URL FEATURES -->
-
-    <div class="features">
-
-        <h3>URL Features</h3>
-
-        <div class="feature">
-            <span class="label">URL Length:</span>
-            <span id="url-length">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Dot Count:</span>
-            <span id="dot-count">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Digit Count:</span>
-            <span id="digit-count">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Suspicious Keyword Count:</span>
-            <span id="keyword-count">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Detected Keywords:</span>
-            <span id="keywords">None</span>
-        </div>
-
-    </div>
-
-
-    <!-- HTML FEATURES -->
-
-    <div class="features">
-
-        <h3>HTML Features</h3>
-
-        <div class="feature">
-            <span class="label">Form Count:</span>
-            <span id="form-count">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Hidden Input Count:</span>
-            <span id="hidden-input-count">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">External Script Count:</span>
-            <span id="external-script-count">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Iframe Count:</span>
-            <span id="iframe-count">-</span>
-        </div>
-
-    </div>
-
-
-    <!-- DOMAIN FEATURES -->
-
-    <div class="features">
-
-        <h3>Domain Features</h3>
-
-        <div class="feature">
-            <span class="label">Domain Name:</span>
-            <span id="domain-name">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Resolved IP:</span>
-            <span id="resolved-ip">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Domain Age:</span>
-            <span id="domain-age">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Registration Date:</span>
-            <span id="registration-date">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Expiration Date:</span>
-            <span id="expiration-date">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">RDAP Data Available:</span>
-            <span id="rdap-available">-</span>
-        </div>
-
-    </div>
-
-    <!-- SSL FEATURES -->
-
-    <div class="features">
-
-        <h3>SSL / Security Features</h3>
-
-        <div class="feature">
-            <span class="label">HTTPS Enabled:</span>
-            <span id="https-enabled">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Certificate Valid:</span>
-            <span id="certificate-valid">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Certificate Expiry:</span>
-            <span id="certificate-expiry">-</span>
-        </div>
-
-        <div class="feature">
-            <span class="label">Certificate Issuer:</span>
-            <span id="certificate-issuer">-</span>
-        </div>
-
-    </div>
-
-    <script src="popup.js"></script>
+    <div class="cert" id="cert"></div>
 
 </body>
 

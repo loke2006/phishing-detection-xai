@@ -37,6 +37,10 @@ function updateBadge(tabId, prediction) {
     } else if (prediction.verdict === "LEGITIMATE") {
         chrome.action.setBadgeText({ tabId, text: "OK" });
         chrome.action.setBadgeBackgroundColor({ tabId, color: "#188038" });
+    } else if (prediction.verdict === "INSUFFICIENT_EVIDENCE" || prediction.abstained) {
+        // Both domain lookups failed: say so rather than guess either way.
+        chrome.action.setBadgeText({ tabId, text: "~" });
+        chrome.action.setBadgeBackgroundColor({ tabId, color: "#f9ab00" });
     } else {
         chrome.action.setBadgeText({ tabId, text: "?" });
         chrome.action.setBadgeBackgroundColor({ tabId, color: "#f9ab00" });
