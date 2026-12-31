@@ -567,7 +567,11 @@ def consensus(explanations, per_model, verdict, total_models, top_n=4):
 
     # Missing-value indicators are excluded from the human-facing lists: "the registration
     # age was found" is the absence of a flag, and nobody can reason about it as evidence.
-    readable = [c for c in merged if not str(c["feature"]).endswith("_missing")]
+    # rdap_available is suppressed as well: its local contribution is positive for only
+    # 2.7% of rows, and "registration data was found" pushing towards phishing is a
+    # sentence no reader can act on.
+    readable = [c for c in merged
+                if not str(c["feature"]).endswith("_missing") and c["feature"] != "rdap_available"]
 
     towards = [c for c in readable
                if c["points"] * sign >= MIN_POINTS and c["models_agreeing"] > 0]

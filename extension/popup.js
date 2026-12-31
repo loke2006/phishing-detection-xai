@@ -118,11 +118,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         text(summaryElement, explanation.summary || "");
 
-        // Missing-value indicators are dropped from the human-facing list: "the age was
-        // found" is the absence of a flag, not evidence a person can reason about.
+        // Two features are kept out of the human-facing evidence list and stay in the
+        // feature grid: missing-value indicators ("the age was found" is the absence of a
+        // flag), and rdap_available, whose local contribution is positive for only 2.7% of
+        // rows and is an interaction the reader cannot reason about. Everything else is
+        // a line a person can nod at.
+        const SUPPRESSED = new Set(["rdap_available"]);
         const rows = (explanation.towards_verdict || []).slice(0, 3)
             .concat((explanation.against_verdict || []).slice(0, 2))
-            .filter((row) => !String(row.feature || "").endsWith("_missing"));
+            .filter((row) => {
+                const feature = String(row.feature || "");
+                return !feature.endsWith("_missing") && !SUPPRESSED.has(feature);
+            });
 
         const groups = [
             ["Pushing towards phishing", rows.filter((r) => Number(r.points || 0) > 0), "up"],
