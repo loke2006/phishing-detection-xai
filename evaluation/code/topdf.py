@@ -1,11 +1,18 @@
+"""Render results/report.md to the PDF.
+
+Uses the markdown package instead of pandoc, so the PDF can be rebuilt on a
+machine without pandoc installed (which is most of them, including the demo
+laptop). Tables, fenced code and headings all render through xhtml2pdf.
+"""
 import re
-import subprocess
 import sys
 
+import markdown
 from xhtml2pdf import pisa
 
-html = subprocess.run(["pandoc", "report.md", "-t", "html5", "--standalone"],
-                      capture_output=True, text=True, check=True).stdout
+_source = open("results/report.md", encoding="utf-8").read()
+html = markdown.markdown(_source, extensions=["tables", "fenced_code", "sane_lists"])
+html = ("<html><head><meta charset='utf-8'></head><body>" + html + "</body></html>")
 css = """
 @page { size: A4; margin: 1.7cm 1.5cm; }
 body { font-family: Helvetica, Arial, sans-serif; font-size: 9pt; line-height: 1.38; color: #111; }
