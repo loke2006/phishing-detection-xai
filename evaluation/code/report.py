@@ -53,7 +53,7 @@ def cell(block, key, label=None, src=None, field=None):
 R = M["retrained"]
 SR = M["as_shipped_recomputed"]
 PS = M["per_source"]
-cf = C["C_fixed"]
+cf = C["C_shipped"]
 
 # ---------------------------------------------------------------- header
 w("# Phishing detector: shortcut diagnosis, feature fix, and a re-run of the live evaluation")
@@ -88,34 +88,34 @@ w(f"The shipped model recalls {fig('shipped phishing recall, 700 pool', pct(ship
   f"of 300 well-known legitimate domains as phishing. Removing the string features and rebuilding the "
   f"feature set around the registrable domain removes the `www.` artefact - majority-vote verdict "
   f"flips between the two forms fall from {fig('shipped www flips (majority vote)', str(M['as_shipped_www_flips']['flips']), 'metrics_fixed.json', 'as_shipped_www_flips.flips')} "
-  f"to {fig('fixed www flips (majority vote)', str(R['C_fixed'][VOTE]['www_paired']['flips']), 'metrics_fixed.json', 'retrained.C_fixed.majority_vote.www_paired.flips')} "
-  f"of 300, McNemar p={R['C_fixed'][VOTE]['www_paired']['mcnemar_p']:.2f} - and cuts the false-positive "
+  f"to {fig('fixed www flips (majority vote)', str(R['C_shipped'][VOTE]['www_paired']['flips']), 'metrics_fixed.json', 'retrained.C_shipped.majority_vote.www_paired.flips')} "
+  f"of 300, McNemar p={R['C_shipped'][VOTE]['www_paired']['mcnemar_p']:.2f} - and cuts the false-positive "
   f"rate on bare Tranco domains to "
-  f"{fig('fixed FPR, bare Tranco', pct(R['C_fixed'][RF]['fpr_bare']['fpr']), 'metrics_fixed.json', 'retrained.C_fixed.Random Forest.fpr_bare.fpr')}. "
+  f"{fig('fixed FPR, bare Tranco', pct(R['C_shipped'][RF]['fpr_bare']['fpr']), 'metrics_fixed.json', 'retrained.C_shipped.Random Forest.fpr_bare.fpr')}. "
   f"On the 253 URLs where every lookup succeeded, accuracy goes from "
   f"{fig('shipped accuracy, 253 subset', pct(SR['RF']['all_lookups_ok']['accuracy']), 'metrics_fixed.json', 'as_shipped_recomputed.RF.all_lookups_ok.accuracy')} "
-  f"to {fig('fixed accuracy, 253 subset', pct(R['C_fixed'][RF]['all_lookups_ok']['accuracy']), 'metrics_fixed.json', 'retrained.C_fixed.Random Forest.all_lookups_ok.accuracy')}.")
+  f"to {fig('fixed accuracy, 253 subset', pct(R['C_shipped'][RF]['all_lookups_ok']['accuracy']), 'metrics_fixed.json', 'retrained.C_shipped.Random Forest.all_lookups_ok.accuracy')}.")
 w("")
 w(f"It costs phishing recall: "
-  f"{fig('fixed phishing recall, 700 pool', pct(R['C_fixed'][RF]['all_phishing']['phishing_recall']), 'metrics_fixed.json', 'retrained.C_fixed.Random Forest.all_phishing.phishing_recall')} "
-  f"on the same 700 URLs, a fall of {100*(ship_all['phishing_recall']-R['C_fixed'][RF]['all_phishing']['phishing_recall']):.1f} points, "
-  f"and {pct(R['C_fixed'][RF]['reachable_phishing']['phishing_recall'])} on the 388 still reachable at "
+  f"{fig('fixed phishing recall, 700 pool', pct(R['C_shipped'][RF]['all_phishing']['phishing_recall']), 'metrics_fixed.json', 'retrained.C_shipped.Random Forest.all_phishing.phishing_recall')} "
+  f"on the same 700 URLs, a fall of {100*(ship_all['phishing_recall']-R['C_shipped'][RF]['all_phishing']['phishing_recall']):.1f} points, "
+  f"and {pct(R['C_shipped'][RF]['reachable_phishing']['phishing_recall'])} on the 388 still reachable at "
   f"evaluation. Pooled accuracy over 700 phishing plus 300 bare legitimate URLs moves from "
   f"{fig('shipped pooled accuracy', pct(M['as_shipped_recomputed']['RF']['pooled_bare']['accuracy']), 'metrics_fixed.json', 'as_shipped_recomputed.RF.pooled_bare.accuracy')} "
-  f"to {fig('fixed pooled accuracy', pct(R['C_fixed'][RF]['pooled_bare']['accuracy']), 'metrics_fixed.json', 'retrained.C_fixed.Random Forest.pooled_bare.accuracy')}: "
+  f"to {fig('fixed pooled accuracy', pct(R['C_shipped'][RF]['pooled_bare']['accuracy']), 'metrics_fixed.json', 'retrained.C_shipped.Random Forest.pooled_bare.accuracy')}: "
   f"the total is slightly better, but the model stops being wrong in the same way and starts being "
   f"limited by missing evidence instead.")
 w("")
-_val_ece = fig('validation ECE', f"{cf['validation']['ece']:.4f}", 'calibration.json', 'C_fixed.validation.ece')
+_val_ece = fig('validation ECE', f"{cf['validation']['ece']:.4f}", 'calibration.json', 'C_shipped.validation.ece')
 w(f"Two further results. The fixed model is well calibrated on its own validation split (ECE "
   f"{_val_ece}) "
   f"and badly calibrated on live data (ECE {cf['test']['ece']:.4f}), but the threshold the validation "
   f"split selects ({cf['validation']['thresholds']['youden']['threshold']:.2f}) is indistinguishable "
   f"from the 0.5 default and performs the same, so the recall figure is not a threshold artefact. "
   f"And certificate features, now collected for the whole training draw, add nothing measurable: "
-  f"+{100*(R['C_cert'][RF]['all_phishing']['phishing_recall']-R['C_fixed'][RF]['all_phishing']['phishing_recall']):.1f} "
+  f"+{100*(R['C_cert'][RF]['all_phishing']['phishing_recall']-R['C_shipped'][RF]['all_phishing']['phishing_recall']):.1f} "
   f"points of recall for "
-  f"+{100*(R['C_cert'][RF]['fpr_bare']['fpr']-R['C_fixed'][RF]['fpr_bare']['fpr']):.1f} points of "
+  f"+{100*(R['C_cert'][RF]['fpr_bare']['fpr']-R['C_shipped'][RF]['fpr_bare']['fpr']):.1f} points of "
   f"false positives.")
 w("")
 
@@ -237,13 +237,15 @@ w("**Added:** DNS behaviour at the registrable domain, with the failure conditio
   "blocked or HTTP error) - plus the A-record count and MX presence. `https_enabled` is kept because "
   "it is a property of the site, not of its spelling, and is invariant under the `www.` prefix.")
 w("")
-feats = T["C_fixed"]["features"]
+feats = T["C_shipped"]["features"]
 groups = [
-    ("page behaviour", ["has_external_form_submit", "hidden_input_signal", "javascript_count", "iframe_count"]),
+    ("page behaviour", ["has_external_form_submit", "iframe_count"]),
     ("registrable-domain registration", ["domain_age_days", "days_to_expiry", "rdap_available"]),
-    ("missing-value indicator", ["domain_age_missing"]),
     ("DNS", ["dns_a_count", "dns_has_mx", "dns_status_ok", "dns_status_nodata",
              "dns_status_nxdomain", "dns_status_servfail", "dns_status_error"]),
+    ("registrable-domain spelling", ["reg_digit_count", "reg_hyphen_count",
+                                     "reg_tld_cheap", "reg_punycode"]),
+    ("missing-value indicator", ["domain_age_missing"]),
     ("transport security", ["https_enabled"]),
 ]
 listed = [f for _, fs in groups for f in fs]
@@ -309,15 +311,15 @@ w("|---|---|---|---|---|---|---|")
 LABELS = [("B_old", "old features, real training file"),
           ("B_old_recon", "old features, reconstruction"),
           ("B_no_url_shape", "old minus string features, reconstruction"),
-          ("C_fixed", "fixed"), ("C_cert", "fixed + certificate")]
+          ("C_shipped", "fixed"), ("C_cert", "fixed + certificate")]
 for k, lab in LABELS:
     row = [f"{T[k]['validation'][m]['accuracy']:.3f}" for m in MODELS]
     w(f"| {lab} | " + " | ".join(row) + " |")
 w("")
 w(f"In-distribution the fix costs "
-  f"{100*(T['B_old']['validation'][RF]['accuracy']-T['C_fixed']['validation'][RF]['accuracy']):.1f} "
+  f"{100*(T['B_old']['validation'][RF]['accuracy']-T['C_shipped']['validation'][RF]['accuracy']):.1f} "
   f"points of accuracy against the old feature set "
-  f"({T['B_old']['validation'][RF]['accuracy']:.3f} to {T['C_fixed']['validation'][RF]['accuracy']:.3f}). "
+  f"({T['B_old']['validation'][RF]['accuracy']:.3f} to {T['C_shipped']['validation'][RF]['accuracy']:.3f}). "
   f"The paper's 0.9910 is reproduced by the rebuilt old set at {T['B_old']['validation'][RF]['accuracy']:.3f}, "
   f"which is the control that makes the before-and-after comparable.")
 w("")
@@ -366,7 +368,7 @@ w("Random Forest, the model the extension uses as its tie-breaker and explanatio
 w("")
 w("| | as shipped (A) | old features retrained (B) | B minus string features | fixed (C) |")
 w("|---|---|---|---|---|")
-bt, bt2, ct = R["B_old"][RF], R["B_no_url_shape"][RF], R["C_fixed"][RF]
+bt, bt2, ct = R["B_old"][RF], R["B_no_url_shape"][RF], R["C_shipped"][RF]
 rows = [
     ("phishing recall, all 700 collected", ("SR", "all_phishing", "phishing_recall"),
      (bt, "all_phishing", "phishing_recall"), (bt2, "all_phishing", "phishing_recall"),
@@ -398,18 +400,18 @@ for label, a, b, c2, c3 in rows:
 _sf = M["as_shipped_www_flips"]["flips"]
 _vb = R["B_old"][VOTE]["www_paired"]["flips"]
 _vb2 = R["B_no_url_shape"][VOTE]["www_paired"]["flips"]
-_vc = R["C_fixed"][VOTE]["www_paired"]["flips"]
+_vc = R["C_shipped"][VOTE]["www_paired"]["flips"]
 fig("shipped verdict flips, majority vote", str(_sf), "metrics_fixed.json", "as_shipped_www_flips.flips")
 fig("B verdict flips, majority vote", str(_vb), "metrics_fixed.json", "retrained.B_old.majority_vote.www_paired.flips")
 fig("B-no-string verdict flips, majority vote", str(_vb2), "metrics_fixed.json", "retrained.B_no_url_shape.majority_vote.www_paired.flips")
-fig("fixed verdict flips, majority vote", str(_vc), "metrics_fixed.json", "retrained.C_fixed.majority_vote.www_paired.flips")
+fig("fixed verdict flips, majority vote", str(_vc), "metrics_fixed.json", "retrained.C_shipped.majority_vote.www_paired.flips")
 w(f"| verdict flips, bare vs www, majority vote (of 300) | {_sf} | {_vb} | {_vb2} | {_vc} |")
 w("")
 w("The phishing pool is all-phishing, so accuracy and recall coincide there and the recall row is "
   "the accuracy row. Per feed, Random Forest: PhishTank 400 as shipped "
-  f"{pct(SR['RF']['phishtank']['phishing_recall'])}, fixed {pct(PS['C_fixed'][RF]['phishtank']['accuracy'])}; "
+  f"{pct(SR['RF']['phishtank']['phishing_recall'])}, fixed {pct(PS['C_shipped'][RF]['phishtank']['accuracy'])}; "
   f"OpenPhish 300 as shipped {pct(SR['RF']['openphish']['phishing_recall'])}, fixed "
-  f"{pct(PS['C_fixed'][RF]['openphish']['accuracy'])}. The PhishTank sample is the harder one for the "
+  f"{pct(PS['C_shipped'][RF]['openphish']['accuracy'])}. The PhishTank sample is the harder one for the "
   f"fixed model because 70% of it is offline.")
 w("")
 w(f"Column B is the control, and it is now the real thing: the old feature set retrained on the "
@@ -422,7 +424,7 @@ w(f"Column B is the control, and it is now the real thing: the old feature set r
 w("")
 w("Majority vote, the extension's actual verdict, on the same ground:")
 w("")
-vt = R["C_fixed"][VOTE]
+vt = R["C_shipped"][VOTE]
 sv = SR["vote"]
 w("| | as shipped | fixed |")
 w("|---|---|---|")
@@ -449,7 +451,7 @@ w("")
 w("Random Forest for each feature set; the majority-vote equivalent is in the summary and in section 4.")
 w("")
 for k, lab in [("B_old", "old features"), ("B_no_url_shape", "old features minus string"),
-               ("C_fixed", "fixed"), ("C_cert", "fixed plus certificate features")]:
+               ("C_shipped", "fixed"), ("C_cert", "fixed plus certificate features")]:
     d = R[k][RF]["www_paired"]
     w(f"- **{lab}**: {d['flips']} of 300 domains changed verdict between the two forms "
       f"({d['bare_phish_www_legit']} went phishing-to-legitimate, {d['bare_legit_www_phish']} the "
@@ -488,7 +490,7 @@ w("")
 cc = C["C_cert"]
 w("| | fixed (C) | C + certificate features |")
 w("|---|---|---|")
-w(f"| validation accuracy | {T['C_fixed']['validation'][RF]['accuracy']:.3f} | {T['C_cert']['validation'][RF]['accuracy']:.3f} |")
+w(f"| validation accuracy | {T['C_shipped']['validation'][RF]['accuracy']:.3f} | {T['C_cert']['validation'][RF]['accuracy']:.3f} |")
 w(f"| validation AUC | {cf['validation']['auc']:.4f} | {cc['validation']['auc']:.4f} |")
 w(f"| validation ECE | {cf['validation']['ece']:.4f} | {cc['validation']['ece']:.4f} |")
 w(f"| live phishing recall, all 700 | {pct(ct['all_phishing']['phishing_recall'])} | {pct(R['C_cert'][RF]['all_phishing']['phishing_recall'])} |")

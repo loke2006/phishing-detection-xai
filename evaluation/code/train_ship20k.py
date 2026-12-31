@@ -212,6 +212,11 @@ val["Stacking"] = {"accuracy": float((yh == (1 - yb)).mean()),
 print(f"{'Stacking':22s} val acc {val['Stacking']['accuracy']:.4f} "
       f"recall {val['Stacking']['phishing_recall']:.4f} fpr {val['Stacking']['fpr']:.4f}", flush=True)
 
+# holdout probabilities for the calibration section
+_rf = models["Random Forest"]
+_pv = _rf.predict_proba(imp.transform(Xb))[:, list(_rf.classes_).index(0)]
+json.dump({"p": _pv.tolist(), "y": (1 - yb).tolist()}, open(OUT / "val_probs_C_shipped.json", "w"))
+
 Xte_i = imp.transform(Xte)
 Xte_s = sc.transform(Xte_i)
 probs, preds = {}, {}

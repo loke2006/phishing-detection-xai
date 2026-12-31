@@ -291,5 +291,71 @@
     "n": 1000
    }
   }
+ },
+ "C_shipped": {
+  "features": [
+   "https_enabled",
+   "has_external_form_submit",
+   "iframe_count",
+   "domain_age_days",
+   "days_to_expiry",
+   "rdap_available",
+   "dns_a_count",
+   "dns_has_mx",
+   "dns_status_ok",
+   "dns_status_nodata",
+   "dns_status_nxdomain",
+   "dns_status_servfail",
+   "dns_status_error",
+   "reg_digit_count",
+   "reg_hyphen_count",
+   "reg_tld_cheap",
+   "reg_punycode",
+   "domain_age_missing"
+  ],
+  "validation": {
+   "KNN": {
+    "accuracy": 0.958063521430774,
+    "phishing_recall": 0.9256544502617801,
+    "fpr": 0.028409090909090908,
+    "auc": 0.9751253981620474,
+    "n": 3243
+   },
+   "SVM": {
+    "accuracy": 0.9596053037311132,
+    "phishing_recall": 0.9277486910994764,
+    "fpr": 0.027097902097902096,
+    "auc": 0.9840126496540109,
+    "n": 3243
+   },
+   "Logistic Regression": {
+    "accuracy": 0.9707061362935554,
+    "phishing_recall": 0.9193717277486911,
+    "fpr": 0.007867132867132868,
+    "auc": 0.986115585984696,
+    "n": 3243
+   },
+   "Random Forest": {
+    "accuracy": 0.9688559975331483,
+    "phishing_recall": 0.9277486910994764,
+    "fpr": 0.013986013986013986,
+    "auc": 0.9834886317870611,
+    "n": 3243
+   },
+   "Decision Tree": {
+    "accuracy": 0.9663891458526056,
+    "phishing_recall": 0.9287958115183246,
+    "fpr": 0.01791958041958042,
+    "auc": 0.9716931955479075,
+    "n": 3243
+   },
+   "Stacking": {
+    "accuracy": 0.961763798951588,
+    "phishing_recall": 0.9361256544502617,
+    "fpr": 0.027534965034965036,
+    "auc": 0.9844556621389082,
+    "n": 3243
+   }
+  }
  }
 }

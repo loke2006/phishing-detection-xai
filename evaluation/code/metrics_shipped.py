@@ -97,10 +97,13 @@ for tag in ("umbrella", "majestic"):
     if p.exists():
         arms[tag] = json.loads(p.read_text())
 
-per_source = {m: {s: {"n": int((pred.source == s).sum()),
-                      "accuracy": float((pred[("ship_pred_vote" if m == "majority_vote" else f"ship_pred_{m}")].values.astype(int)[pred.source.values == s] == y[pred.source.values == s]).mean())}
-                  for s in ("phishtank", "openphish", "tranco", "tranco_www")}
-              for m in ("Random Forest", "majority_vote")}
+per_source = {}
+for m in MODELS + ["majority_vote"]:
+    col = "ship_pred_vote" if m == "majority_vote" else f"ship_pred_{m}"
+    yh = pred[col].values.astype(int)
+    per_source[m] = {src: {"n": int((pred.source == src).sum()),
+                           "accuracy": float((yh[pred.source.values == src] == y[pred.source.values == src]).mean())}
+                     for src in ("phishtank", "openphish", "tranco", "tranco_www")}
 
 out = {"features": list(pred.filter(like="ship_pred_").columns), "test_set": {"n": int(len(pred))},
        "retrained": {"C_shipped": results}, "hosting_split": hosting,
@@ -112,6 +115,7 @@ out = {"features": list(pred.filter(like="ship_pred_").columns), "test_set": {"n
 mf = json.loads((RES / "metrics_fixed.json").read_text())
 mf["retrained"]["C_shipped"] = results
 mf["hosting_split"] = hosting
+mf.setdefault("per_source", {})["C_shipped"] = per_source
 mf["arms"] = arms
 (RES / "metrics_fixed.json").write_text(json.dumps(mf, indent=1, default=str))
 
