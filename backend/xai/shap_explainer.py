@@ -565,9 +565,13 @@ def consensus(explanations, per_model, verdict, total_models, top_n=4):
     # LEGITIMATE verdict, the evidence *for* the verdict is the negative side.
     sign = 1 if verdict == "PHISHING" else -1
 
-    towards = [c for c in merged
+    # Missing-value indicators are excluded from the human-facing lists: "the registration
+    # age was found" is the absence of a flag, and nobody can reason about it as evidence.
+    readable = [c for c in merged if not str(c["feature"]).endswith("_missing")]
+
+    towards = [c for c in readable
                if c["points"] * sign >= MIN_POINTS and c["models_agreeing"] > 0]
-    away = [c for c in merged
+    away = [c for c in readable
             if c["points"] * sign <= -MIN_POINTS and c["models_agreeing"] > 0]
     negligible = [c for c in merged if abs(c["points"]) < MIN_POINTS]
 

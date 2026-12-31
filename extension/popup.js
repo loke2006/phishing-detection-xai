@@ -112,30 +112,46 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderEvidence(explanation) {
         evidenceElement.innerHTML = "";
         if (!explanation || !explanation.available) {
-            summaryElement.textContent =
-                "No explanation was returned for this page.";
+            summaryElement.textContent = "No explanation was returned for this page.";
             return;
         }
 
         text(summaryElement, explanation.summary || "");
 
+        // Missing-value indicators are dropped from the human-facing list: "the age was
+        // found" is the absence of a flag, not evidence a person can reason about.
         const rows = (explanation.towards_verdict || []).slice(0, 3)
-            .concat((explanation.against_verdict || []).slice(0, 2));
+            .concat((explanation.against_verdict || []).slice(0, 2))
+            .filter((row) => !String(row.feature || "").endsWith("_missing"));
 
-        for (const row of rows) {
-            const li = document.createElement("li");
+        const groups = [
+            ["Pushing towards phishing", rows.filter((r) => Number(r.points || 0) > 0), "up"],
+            ["Pushing towards legitimate", rows.filter((r) => Number(r.points || 0) < 0), "down"]
+        ];
 
-            const fact = document.createElement("span");
-            fact.textContent = row.fact || row.label || row.feature;
+        for (const [title, items, direction] of groups) {
+            if (!items.length) continue;
 
-            const points = document.createElement("span");
-            const p = Number(row.points || 0);
-            points.className = "points " + (p >= 0 ? "up" : "down");
-            points.textContent = (p >= 0 ? "+" : "\u2212") + Math.abs(p).toFixed(1) + " pts";
+            const heading = document.createElement("li");
+            heading.className = "evidence-heading";
+            heading.textContent = title;
+            evidenceElement.appendChild(heading);
 
-            li.appendChild(fact);
-            li.appendChild(points);
-            evidenceElement.appendChild(li);
+            for (const row of items) {
+                const li = document.createElement("li");
+
+                const fact = document.createElement("span");
+                fact.textContent = row.fact || row.label || row.feature;
+
+                const points = document.createElement("span");
+                const p = Number(row.points || 0);
+                points.className = "points " + direction;
+                points.textContent = (p >= 0 ? "+" : "\u2212") + Math.abs(p).toFixed(1) + " pts";
+
+                li.appendChild(fact);
+                li.appendChild(points);
+                evidenceElement.appendChild(li);
+            }
         }
     }
 
@@ -153,6 +169,11 @@ document.addEventListener("DOMContentLoaded", () => {
             chip.appendChild(document.createTextNode(" " + pct + "%"));
             modelsElement.appendChild(chip);
         }
+
+        const legend = document.createElement("div");
+        legend.className = "models-legend";
+        legend.textContent = "Each chip is that model's probability of phishing; 50% is the decision line.";
+        modelsElement.appendChild(legend);
     }
 
     function renderVerdict(prediction) {
@@ -177,18 +198,42 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function humanIssuer(raw) {
+        if (!raw) return null;
+        const parts = {};
+        for (const piece of String(raw).split(",")) {
+            const [k, v] = piece.split("=").map((x) => (x || "").trim());
+            if (k && v) parts[k] = v;
+        }
+        const org = parts.organizationName || parts.commonName || null;
+        const country = parts.countryName || null;
+        if (!org) return null;
+        return country ? `${org}, ${country}` : org;
+    }
+
+    function humanDate(iso) {
+        if (!iso) return null;
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
+        return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    }
+
     function renderCertificate(ssl) {
         if (!ssl || !ssl.https_enabled) {
-            certElement.textContent =
-                "Certificate: not used, the page is not served over HTTPS.";
+            certElement.textContent = "Certificate: the page is not served over HTTPS.";
             return;
         }
         const status = ssl.certificate_check_status || "unavailable";
-        const issuer = ssl.certificate_issuer || "issuer unknown";
-        const expiry = ssl.certificate_expiry_date
-            ? ssl.certificate_expiry_date.slice(0, 10) : "expiry unknown";
+        const issuer = humanIssuer(ssl.certificate_issuer);
+        const expiry = humanDate(ssl.certificate_expiry_date);
+
+        const bits = [];
+        if (issuer) bits.push(issuer);
+        if (expiry) bits.push("expires " + expiry);
+        const detail = bits.length ? bits.join(", ") : "no certificate details";
+
         certElement.textContent =
-            `Certificate (shown, not scored): ${status}, ${issuer}, expires ${expiry}.`;
+            `Certificate (shown, not scored): ${status}${status === "verified" ? ", " : " \u2014 "}${detail}.`;
     }
 
     function displayData(response) {
