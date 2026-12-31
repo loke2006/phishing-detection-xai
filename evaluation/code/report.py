@@ -262,16 +262,57 @@ w("Decided from the diagnosis: the leak is the URL string, the RDAP target, and 
 w("")
 w("**Removed:** `url_length`, `dot_count`, `digit_count`, `suspicious_keyword_count`. All four are "
   "functions of the URL string, all four are under the phisher's control, and the first and third "
-  "separate the live classes almost perfectly on their own. Nothing in the fixed set is computed "
+  "separate the live classes almost perfectly on their own. Nothing in the shipped set is computed "
   "from the URL string except the scheme.")
 w("")
 w("**Replaced:** the domain block now describes the registrable domain (eTLD+1) rather than the "
-  "hostname, so `www.` cannot change it.")
+  "hostname, so `www.` cannot change it, and so the bare and `www.` forms of a site are served "
+  "identical features by construction.")
 w("")
 w("**Added:** DNS behaviour at the registrable domain, with the failure conditions kept apart as "
   "separate indicators - NOERROR, NODATA, NXDOMAIN, SERVFAIL and a transport failure (timeout, "
-  "blocked or HTTP error) - plus the A-record count and MX presence. `https_enabled` is kept because "
-  "it is a property of the site, not of its spelling, and is invariant under the `www.` prefix.")
+  "blocked or HTTP error) - plus the A-record count and MX presence; and four features describing the "
+  "spelling of the registrable-domain label (digits, hyphens, a low-cost TLD, punycode). "
+  "`https_enabled` is kept because it is a property of the site, not of its spelling.")
+w("")
+w("**Rejected on measurement, and this matters as much as what was kept.** Three additions were tried "
+  "and dropped:")
+w("")
+w("- `reg_len` and `reg_label_len`, the length of the registrable domain and of its label. They taught "
+  "the model that a short domain label is phishing, because the training legitimate domains are long "
+  "and the phishing ones are short. `google.com` and `github.com` both have a six-character label, and "
+  "both were flagged. That is the `url_length` artefact reproduced at the registrable domain, which is "
+  "the exact failure this work exists to remove, and it was found in our own feature set by auditing "
+  "it the same way the original leak was found.")
+w("- `hidden_input_signal` and `javascript_count`, the other two page facts. On the cleaned training "
+  "data they cost recall and added false positives: with four page features recall was 46.9% at 9.3% "
+  "false positives, with two it was 51.6% at 7.3%, and with none 46.3% at 3.7%. Two page facts earn "
+  "their place, two do not, and the null result is reported rather than quietly dropped.")
+w("- Certificate validity and expiry, measured in section 5 and worth nothing on this ground.")
+w("")
+w("**Training data, and the label-noise filter that changed the model.** The model is trained on a "
+  "stratified 20,000-row draw from PhiUSIIL (seed 42), enriched with live RDAP and DNS evidence. The "
+  "RBF SVM and the KNN are fitted on a 6,000-row stratified subsample, because a full RBF kernel "
+  "matrix does not fit in this machine's memory; every other model sees all 16,000 training rows, and "
+  "the two are labelled as such wherever they appear.")
+w("")
+w("PhiUSIIL labels URLs, not domains. Aggregating a URL to its registrable domain therefore turns "
+  "phishing hosted on a legitimate platform into a phishing-labelled popular domain, and 3,785 of the "
+  "8,562 phishing rows in the draw - 44% - had a registrable domain inside the Tranco top-1M, "
+  "`google.com` among them through its redirect URLs. Those rows are dropped. The rule assumes that a "
+  "domain in the top million of a popularity ranking is not malicious as a domain; what it would get "
+  "wrong is a genuinely compromised popular domain, whose phishing URLs would be discarded with the "
+  "rest. The cost of not dropping them is measurable and large: with them the model recalls 82.6% and "
+  "flags 17.0% of popular legitimate sites, because it has been taught that firebaseapp.com and "
+  "pages.dev are malicious.")
+w("")
+w("**Filling the gaps, and how the first attempt was wrong.** Missing lookup values are not all the "
+  "same. A registration age that never arrived is filled with -1, a value no real observation can "
+  "take, so a tree can separate \"we never found out\" from any real age; everything else is filled "
+  "with the training median, and a `domain_age_missing` indicator tells the model which case it is in. "
+  "The first build of that imputer was inert - it lost the column names before comparing them against "
+  "its sentinel list, so every missing value was filled with the median while the code said otherwise - "
+  "and the numbers in this document are from the corrected version.")
 w("")
 feats = T["C_shipped"]["features"]
 groups = [
@@ -638,41 +679,50 @@ w("")
 # ---------------------------------------------------------------- 8 limits
 w("## 8. Honest limits")
 w("")
-w(f"1. **The fix is a trade, not a free lunch.** Recall falls "
-  f"{100*(ship_all['phishing_recall']-ct['all_phishing']['phishing_recall']):.1f} points "
-  f"({pct(ship_all['phishing_recall'])} to {pct(ct['all_phishing']['phishing_recall'])}) and the "
-  f"false-positive rate on real sites falls "
-  f"{100*(SR['RF']['fpr_bare']['fpr']-ct['fpr_bare']['fpr']):.1f} points "
-  f"({pct(SR['RF']['fpr_bare']['fpr'])} to {pct(ct['fpr_bare']['fpr'])}). Pooled accuracy over 700 "
-  f"phishing plus 300 bare legitimate URLs rises from 60.5% to {pct(ct['pooled_bare']['accuracy'])}, "
-  f"so the total is not worse - but the paper should not present this as a strict improvement. The "
-  f"model buys precision on legitimate sites with recall on phishing URLs that are already dead, and "
-  f"the last row of the table is the one a reader should weigh.")
-w("2. **Half the training side is still a reconstruction.** The control column and the shipped-model "
-  "reproduction rest on the author's original 5,000-row file and are exact. The fixed model does not: "
-  "its features need registrable-domain and DNS evidence, and the original file has no URL column, so "
-  "it cannot be enriched. The measured cost of that substitution, on the one feature set where both "
-  "samples can be compared, is "
-  f"{abs(100*(bt['all_phishing']['phishing_recall']-R['B_old_recon'][RF]['all_phishing']['phishing_recall'])):.1f} "
-  f"points of recall and "
-  f"{abs(100*(bt['fpr_bare']['fpr']-R['B_old_recon'][RF]['fpr_bare']['fpr'])):.1f} points of "
-  f"false-positive rate. It is small, but it is not zero and it is not eliminated.")
-w(f"3. **Training-serving drift on the page features.** PhiUSIIL records "
-  f"{DG['phiusiil_www_artifact']['phish_javascript_mean']:.2f} script tags for phishing pages; "
-  f"reachable live phishing pages average 17.6. The fixed model inherits a prior that phishing pages "
-  f"are script-free, which is why its recall on reachable phishing URLs is "
-  f"{pct(ct['reachable_phishing']['phishing_recall'])} rather than higher. This is a data-provenance "
-  f"problem, not a feature-set problem, and it is the next thing worth fixing.")
-w("4. **Calibration does not transfer.** The model is well calibrated on its own split and badly "
-  "calibrated live. Any product that shows the user a probability, rather than a binary warning, "
-  "would be misleading with this model as it stands.")
-w("5. **One collection pass, one date.** RDAP coverage is 92% of the requested lookups; the remainder "
-  "is rate-limited or has no bootstrap entry. Everything is a single snapshot of 29 December 2026.")
-w("6. **The Tranco arm is a top-10,000 sample**, so the false-positive rate is measured on popular "
-  "sites and will be optimistic for the long tail.")
-w("7. Out of scope for this run, and correctly so: cross-dataset evaluation, live recalibration, "
-  "adversarial evasion, and extension runtime cost. The extension still calls the same predictor "
-  "interface, so a retrained model can be dropped in without touching `content.js`.")
+w(f"1. **The recall ceiling is structural, not tunable.** Of the 700 collected phishing URLs, "
+  f"{HS['platform_hosted']['n']} ({pct(HS['platform_share_of_phishing'])}) are hosted on a registrable "
+  f"domain that appears in a popularity list. The model recalls "
+  f"{pct(HS['own_domain']['recall'])} of the {HS['own_domain']['n']} that have their own domain and "
+  f"{pct(HS['platform_hosted']['recall'])} of the {HS['platform_hosted']['n']} that do not. No "
+  f"domain-level feature can separate a phishing page on pages.dev from a developer's landing page on "
+  f"pages.dev, so this gap is a statement about which modality sees what, not a defect to tune. "
+  f"Closing it needs page and URL evidence, which is what the extension's DOM facts are for and what "
+  f"the next iteration should invest in.")
+w(f"2. **The false-positive rate depends on which popularity list you ask.** "
+  f"{pct(R['C_shipped'][VOTE]['fpr_bare']['fpr'])} on the Tranco arm, {pct(ARMS['majestic']['fpr_vote'])} "
+  f"on Majestic Million ({ARMS['majestic']['n']} domains), {pct(ARMS['umbrella']['fpr_vote'])} on Cisco "
+  f"Umbrella ({ARMS['umbrella']['n']} domains). The Tranco figure is the optimistic one, because the "
+  f"training label-noise filter uses the Tranco list, so that arm is the one the model was cleaned "
+  f"against. The paper should quote the range, not the best number in it.")
+w(f"3. **The training data is a 2023 crawl.** PhiUSIIL was collected in 2023-24 and every added row "
+  f"shares that provenance, so this work fixes an overfit and a labelling error but cannot say "
+  f"anything about drift between the training period and today. The 2025 sets that would answer that "
+  f"question were not obtainable in time for this run.")
+w("4. **The label-noise filter is a judgement call.** It drops labelled-phishing rows whose registrable "
+  "domain sits in the Tranco top-1M, on the assumption that a top-million domain is not malicious as a "
+  "domain. A genuinely compromised popular domain would be discarded with the rest. The alternative - "
+  "keeping the rows - produces a model that flags google.com, which is worse, but the choice should be "
+  "stated rather than buried.")
+w(f"5. **Calibration does not transfer.** The model is well calibrated on its own validation split "
+  f"(ECE {_ece_val}) and badly calibrated on live URLs (ECE {cf['test']['ece']:.4f}). Any product that "
+  f"shows the user a probability rather than a binary verdict would mislead with this model as it "
+  f"stands. No threshold repairs it: the validation Youden point trades recall away rather than "
+  f"buying it.")
+w("6. **Two of the four page facts do not earn their place.** `hidden_input_signal` and "
+  "`javascript_count` cost recall and added false positives on the cleaned data and are not in the "
+  "shipped set. The two that remain still carry training-serving drift: PhiUSIIL records far fewer "
+  "script tags for phishing pages than live pages have, which caps what they can contribute.")
+w("7. **The certificate is collected and shown but not used.** Validity, validity-missing and "
+  "expiry-missing were measured and added nothing on this ground (section 5). Certificate age - days "
+  "since `notBefore` - was not measured, so the paper should say the certificate is evidence for the "
+  "user and not for the classifier, and that one certificate feature remains untested.")
+w("8. **One collection pass, one date.** RDAP and DNS were collected on 29-31 December 2026. Coverage "
+  "is 92% of requested lookups; the remainder is rate-limited or has no RDAP bootstrap entry, and is "
+  "recorded as a gap rather than imputed silently. The two independent arms were sampled and scored on "
+  "31 December.")
+w("9. Out of scope for this run, and correctly so: cross-dataset evaluation (UCI 327 and ISCX-URL2016), "
+  "live recalibration, adversarial evasion, and extension runtime cost. The extension calls the same "
+  "predictor interface, so a retrained model drops in without touching `content.js`.")
 w("")
 
 # ---------------------------------------------------------------- 9 changelog
