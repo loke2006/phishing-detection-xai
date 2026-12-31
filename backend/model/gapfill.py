@@ -29,10 +29,10 @@ class GapImputer:
         self.sentinel_value = sentinel_value
 
     def fit(self, X, y=None):
+        # read the column names before converting, or they are lost
+        names = [str(c) for c in getattr(X, "columns", [])]
+        self.feature_names_in_ = np.array(names, dtype=object)
         X = np.asarray(X, dtype=float)
-        self.feature_names_in_ = np.array(getattr(X, "columns", []), dtype=object) \
-            if hasattr(X, "columns") else np.array([])
-        names = list(self.feature_names_in_)
         self.statistics_ = []
         for i in range(X.shape[1]):
             name = names[i] if i < len(names) else ""

@@ -1,0 +1,9 @@
+{
+ "arm": "majestic",
+ "n": 300,
+ "flagged_rf": 16,
+ "flagged_vote": 18,
+ "fpr_rf": 0.05333333333333334,
+ "fpr_vote": 0.06,
+ "page_ok": 253
+}

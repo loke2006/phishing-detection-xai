@@ -1,0 +1,9 @@
+{
+ "arm": "umbrella",
+ "n": 300,
+ "flagged_rf": 37,
+ "flagged_vote": 29,
+ "fpr_rf": 0.12333333333333334,
+ "fpr_vote": 0.09666666666666666,
+ "page_ok": 172
+}
