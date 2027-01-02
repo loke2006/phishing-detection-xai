@@ -79,22 +79,22 @@ async def main():
             await popup.goto(f"chrome-extension://{ext_id}/popup.html?tabId={tab_id}")
 
             try:
-                await popup.wait_for_selector(".model-card", timeout=60000)
+                await popup.wait_for_selector("#models .chip", timeout=60000)
             except Exception as error:
                 print("popup did not render model cards:", error, flush=True)
 
             await popup.wait_for_timeout(1200)
 
             verdict = await popup.eval_on_selector("#verdict", "el => el.textContent")
-            detail = await popup.eval_on_selector("#verdict-detail", "el => el.textContent")
+            detail = await popup.eval_on_selector("#verdict-meta", "el => el.textContent")
             summary = await popup.eval_on_selector(
                 "#explanation-summary", "el => el.textContent")
-            note = await popup.eval_on_selector("#explanation-note", "el => el.textContent")
+            note = await popup.eval_on_selector("#cert", "el => el.textContent")
             factors = await popup.eval_on_selector_all(
-                ".factor-group .factor",
+                "#evidence li",
                 "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
             models = await popup.eval_on_selector_all(
-                ".model-card",
+                "#models .chip",
                 "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
 
             shot = os.path.join(OUT, f"{name}.png")

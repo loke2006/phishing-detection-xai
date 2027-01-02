@@ -66,6 +66,13 @@ document.addEventListener("DOMContentLoaded", () => {
     ]);
 
     let attempts = 0;
+    const startedAt = Date.now();
+
+    // A cold analysis on an uncached domain runs RDAP, DNS and a page fetch, and the
+    // first one on a slow machine can take well over the 30 seconds the old counter
+    // allowed. Poll until the background has a result, and show the elapsed time so a
+    // slow lookup does not look like a stuck popup.
+    const GIVE_UP_AFTER_MS = 180000;
 
     function text(node, value) {
         node.textContent = value == null ? "" : String(value);
@@ -284,9 +291,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function requestPageData() {
         attempts++;
-        if (attempts > 60) {
-            text(statusElement, "No data for this page");
+        const elapsed = Date.now() - startedAt;
+        if (elapsed > GIVE_UP_AFTER_MS) {
+            text(statusElement, "No result yet");
             text(verdictElement, "NO RESULT");
+            text(verdictMeta, "The analysis is still running in the background. "
+                + "Reopen this popup in a moment to see the result.");
             return;
         }
 
@@ -297,7 +307,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             const done = displayData(response);
             if (!done) {
-                text(statusElement, "Analyzing...");
+                const secs = Math.round((Date.now() - startedAt) / 1000);
+                text(statusElement, secs >= 3 ? `Analyzing... ${secs}s` : "Analyzing...");
                 setTimeout(requestPageData, 500);
             }
         });
