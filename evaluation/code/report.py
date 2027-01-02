@@ -147,13 +147,19 @@ w(f"Two further results. The model is well calibrated on its own validation spli
   f"legitimate distribution - {pct(ARMS['umbrella']['fpr_vote'])} against {pct(ARMS['umbrella']['fpr_rf'])} "
   f"on the Umbrella arm - which is the direction a shipped verdict should err in.")
 w("")
-w("Finally, one finding about this work rather than about the model. The gap-aware imputation described "
-  "in section 3 was inert in the first build: the imputer lost the column names before it compared them "
-  "against its sentinel list, so every missing lookup value was filled with the median while the code "
-  "and the report said otherwise. It was found by testing what the code claimed rather than reading it, "
-  "which is the same method that found the URL-shape artefact. That is the fourth instance of a "
-  "described-but-wrong behaviour found in this project in a week, and it is the argument for the audit "
-  "rather than against it.")
+w("Finally, a finding about the work rather than about the model, and the one this paper would put "
+  "forward as its contribution about explanation panels. Seven times in a week, a behaviour was described "
+  "correctly in prose and was wrong in the artefact: the URL-shape artefact itself; a `www.` prefix "
+  "flipping 221 of 300 verdicts; five feature indicators that were constant because they were computed "
+  "after imputation; a gap-aware imputer that lost its column names and therefore never filled a "
+  "sentinel; a popup reading a response shape the backend no longer produced; a script tag missing from "
+  "the popup, which left the panel showing static text; and a panel telling the user that a domain both "
+  "does not resolve and exists in DNS, because two facts were phrased as claims about the domain when "
+  "they were statements about a lookup that had failed. None of those was a wrong number. Every one was "
+  "a true number described wrongly, and each was found by running the thing and comparing what it said "
+  "to what it did. That is the argument this paper can actually make about explainability: a SHAP panel "
+  "is a description layer with failure modes of its own, and it needs the same audit as the model "
+  "underneath it.")
 w("")
 
 # ---------------------------------------------------------------- 2 diagnosis
@@ -773,7 +779,23 @@ w("10. **The verdict layer withholds on a failed measurement, not on an absent f
   "actually has, with the panel saying which evidence does not apply. The two are distinguished because "
   "one is a failed measurement and the other is a feature the page cannot have; treating them alike "
   "made every local demonstration page unscorable.")
-w("11. Out of scope for this run, and correctly so: cross-dataset evaluation (UCI 327 and ISCX-URL2016), "
+w("10. **A page with no registrable domain is scored on an assumption the panel does not show.** With "
+  "no registrable domain the five DNS status flags are absent from the input, and the imputer fills them "
+  "with their training medians: the address lookup becomes a success. The verdict for such a page "
+  "therefore rests partly on an assumption rather than a measurement, and the panel does not display it, "
+  "because it would be false to show it. The frozen feature set has no unknown code for those five flags; "
+  "adding one is a version-two item, not a change to make in a frozen model.")
+w("")
+w("11. **The failure state that a real user hit first is absent from the evaluation.** Across the 1,300 "
+  "live rows the DNS status of the registrable domain is: ok 976, nxdomain 193, nodata 122, servfail 9, "
+  "transport error 0. No test row ever had a transport failure, so the contribution of the lookup-failed "
+  "flag is extrapolation - the published numbers neither support nor contradict it. This was found the "
+  "way most of the others were: the author opened his own college portal, both DNS queries failed in "
+  "transport while the registration lookup succeeded, and the panel explained the verdict with four "
+  "sentences that contradicted each other. That page is a better test case than any constructed here, "
+  "and a version-two evaluation should include transport failures by design rather than by luck.")
+w("")
+w("12. Out of scope for this run, and correctly so: cross-dataset evaluation (UCI 327 and ISCX-URL2016), "
   "live recalibration, adversarial evasion, and extension runtime cost. The extension calls the same "
   "predictor interface, so a retrained model drops in without touching `content.js`.")
 w("")

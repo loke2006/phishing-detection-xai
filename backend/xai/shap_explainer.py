@@ -305,23 +305,29 @@ def _value_fact(feature, value, missing, reference, keywords, short=False):
         return "The domain publishes no mail exchange records"
 
     if feature == "dns_status_ok":
-        return ("The domain name resolves normally" if value >= 0.5
-                else "The domain name does not resolve normally")
+        # Phrased as a statement about the lookup, never about the domain: with a
+        # transport failure the lookup tells us nothing about whether the name
+        # resolves, and saying it does not is a claim the evidence cannot carry.
+        return ("The domain's address lookup succeeded" if value >= 0.5
+                else "The domain's address lookup did not succeed")
 
     if feature == "dns_status_nodata":
+        # All four status flags are phrased as statements about the DNS answer, for
+        # the same reason as dns_status_ok: a failed lookup establishes nothing
+        # about the domain, and only about the answer that came back.
         if value >= 0.5:
-            return "The domain name exists but has no address record"
-        return "The domain name was not in the no-address condition"
+            return "The DNS answer was 'no address record'"
+        return "The DNS answer was not 'no address record'"
 
     if feature == "dns_status_nxdomain":
         if value >= 0.5:
-            return "The domain name does not exist in DNS"
-        return "The domain name exists in DNS"
+            return "The DNS answer was 'no such domain'"
+        return "The DNS answer was not 'no such domain'"
 
     if feature == "dns_status_servfail":
         if value >= 0.5:
-            return "The domain's DNS zone returned a server failure"
-        return "The domain's DNS zone answered normally"
+            return "The DNS answer was a server failure"
+        return "The DNS answer was not a server failure"
 
     if feature == "dns_status_error":
         if value >= 0.5:
