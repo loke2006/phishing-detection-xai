@@ -14,6 +14,7 @@ T = json.loads((OUT / "train_sets.json").read_text())
 CC = json.loads((OUT / "constant_check.json").read_text())
 DG = json.loads(Path(os.environ.get("EVAL_DIAG", str(OUT / "diagnosis.json"))).read_text())
 OV = json.loads((OUT / "overlap.json").read_text())
+OVR = json.loads((OUT / "overlap_real.json").read_text())
 
 MODELS = ["KNN", "SVM", "Logistic Regression", "Random Forest", "Decision Tree", "Stacking"]
 RF = "Random Forest"
@@ -58,7 +59,7 @@ cf = C["C_shipped"]
 # ---------------------------------------------------------------- header
 w("# Phishing detector: shortcut diagnosis, feature fix, and a re-run of the live evaluation")
 w("")
-w("**Revision 5, 31 December 2026.** This revision describes the model that ships in `backend/model/` "
+w("**Revision 6, 2 January 2027.** This revision describes the model that ships in `backend/model/` "
   "and the evidence behind it. It supersedes revisions 1 to 4, which described a feature set that was "
   "never deployed.")
 w("")
@@ -404,36 +405,77 @@ w("")
 # ---------------------------------------------------------------- 4 before/after
 w("### 3.3 Was the test set in the training data?")
 w("")
-w(f"Partly answerable, and the answer is not the flattering one. The original file has no URL column, "
-  f"so registrable-domain overlap with the 300 Tranco domains **cannot be measured from it**, and the "
-  f"report does not claim otherwise. Recovering the URLs from the feature fingerprint does not work "
-  f"either: the eight features that are deterministic functions of a PhiUSIIL row are low-cardinality, "
-  f"and the first row's fingerprint alone matches 220 different rows of that dataset. So no URL-level "
-  f"overlap figure is available for the real file.")
+_RF, _TS, _UR, _FO, _IA, _TD, _PD, _CO = (
+    OVR["real_file"], OVR["test_set"], OVR["url_overlap_with_corpus"],
+    OVR["feature_overlap_raw"], OVR["imputation_artefact"], OVR["training_draw"],
+    OVR["phishing_domain_overlap"], OVR["corrected"])
+w(f"No, and it is measured rather than argued. Three checks, in the order of what each can prove.")
 w("")
-w(f"What can be measured, on the {len(OV['feature_overlap']['features_used'])} features that are not "
-  f"constant in it:")
+w(f"**The test set was not drawn from the training file.** It is built by "
+  f"`harness_original/make_testset.py` with seed {_TS['build_seed']} from three live feeds, and that "
+  f"script never reads a feature CSV: {_TS['source_counts']['phishtank']} PhishTank URLs submitted on or "
+  f"after 2026-11-15, the training cutoff (earliest {_TS['phishtank_submission_min']}, latest "
+  f"{_TS['phishtank_submission_max']}, {_TS['phishtank_rows_before_cutoff']} earlier); all "
+  f"{_TS['source_counts']['openphish']} OpenPhish live-feed URLs; {_TS['source_counts']['tranco']} "
+  f"Tranco top-10,000 domains and the same {_TS['source_counts']['tranco_www']} with `www.`; "
+  f"{_TS['rows']:,} rows in total. The training file could not have supplied that set even in principle: "
+  f"it has no URL column, and its class balance is "
+  f"{_RF['label_counts']['0']:,}/{_RF['label_counts']['1']:,} where the test set is 700 phishing to 600 "
+  f"legitimate.")
 w("")
-w("| feed | rows at distance 0 | median NN distance | p10 NN distance |")
-w("|---|---|---|---|")
-for src, v in OV["feature_overlap"]["per_source"].items():
-    w(f"| {src} | {v['identical_rows']} of {v['n']} | {v['median_nn_distance']:.3f} | "
-      f"{v['p10_nn_distance']:.3f} |")
+w(f"**On the features, no row appears in both.** None of the {_TS['rows']:,} test rows matches any of "
+  f"the {_RF['rows']:,} training rows on all sixteen features, and none matches on the "
+  f"{len(_RF['features']) - len(_RF['constant_features'])} that are not constant in the file, comparing "
+  f"the values as collected: {_FO['identical_all_16']['total']} and "
+  f"{_FO['identical_on_11']['total']} rows respectively. An earlier pass in this "
+  f"project reported 36, 25, 15 and 137 such matches per feed. That pass compared after median "
+  f"imputation, and {_IA['rows_with_a_missing_value']:,} of the {_IA['rows']:,} test rows have at least "
+  f"one missing value among those features, so filling them with the training median collapses them "
+  f"onto one tuple. The comparison on the values as collected is the correct one, and it is zero.")
 w("")
-w(f"No test row is an exact copy of a training row across all sixteen features "
-  f"({sum(OV['feature_overlap']['exact_matches'].values())} of 1,300). After median imputation and "
-  f"scaling, {OV['feature_overlap']['per_source']['tranco_www']['identical_rows']} of the 300 "
-  f"`www.` Tranco rows sit at distance zero from some training row on those features - the same "
-  f"shape of site, which is what a popularity-ranked legitimate class looks like, not proof of the "
-  f"same domain.")
+w(f"**What the file cannot answer, and what can.** URL-level deduplication against the training file is "
+  f"impossible: it carries features, not URLs, so the question of whether a given test URL is in it has "
+  f"no answer from this file, and the report does not claim one. The question can be asked of the corpus "
+  f"the file was drawn from, PhiUSIIL ({OVR['corpus']['rows']:,} URLs), and that answer covers both "
+  f"models because both were trained from it. {_UR['exact_matches']} of the {_TS['rows']:,} test URLs "
+  f"match a corpus URL exactly; {_UR['normalised_matches']} match after normalising case, scheme, "
+  f"`www.` and the trailing slash, which is {_UR['distinct_domains']} of the 300 Tranco domains counted "
+  f"twice, bare and `www.`; {_UR['by_source_normalised']['phishtank'] + _UR['by_source_normalised']['openphish']} "
+  f"of the 700 phishing URLs do. Of those {_UR['distinct_domains']} domains, "
+  f"{len(_TD['overlapping_domains_in_draw'])} reach the shipped model's 20,000-row draw "
+  f"({', '.join(_TD['overlapping_domains_in_draw'])}), {_TD['training_rows_for_those_domains']} rows, "
+  f"all legitimate-labelled. On the phishing side the count is zero once the label-noise filter has run: "
+  f"{_PD['would_match_before_filter']} of the 700 would share a registrable domain with training data "
+  f"(pages.dev, vercel.app, blogspot.com and other free hosts), and those are exactly the rows the "
+  f"filter removed from the phishing class.")
 w("")
-w(f"The domain question can be answered on the reconstruction, which does carry hosts: "
-  f"{OV['domain_overlap']['tranco_domains_in_reconstruction']} of the 300 Tranco domains appear as a "
-  f"registrable domain anywhere in its 5,000 rows "
-  f"({', '.join(OV['domain_overlap']['examples'])}). Since the real file is a 5,000-row sample of the "
-  f"same corpus, its overlap is of that order and cannot explain a 92.3% false-positive rate. This is "
-  f"an expectation supported by a measurement on the sibling sample, not a measurement on the real "
-  f"file, and it should be written that way.")
+w(f"Corrected numbers, with the {_CO['contaminated_rows']} affected legitimate rows dropped:")
+w("")
+w("| | all 1,300 | with those rows dropped |")
+w("|---|---|---|")
+_mv = _CO["majority_vote"]
+for key, lab in (("all_phishing", "phishing recall, 700 collected"),
+                 ("fpr_bare", "FPR, 300 bare Tranco"),
+                 ("fpr_www", "FPR, the same 300 with `www.`"),
+                 ("all_lookups_ok", "accuracy on the 253 fully resolved"),
+                 ("pooled_bare", "pooled accuracy, 700 + 300")):
+    a_, b_ = _mv["all_1300"][key], _mv["minus_contaminated"][key]
+    v = a_["phishing_recall"] if key == "all_phishing" else (a_["fpr"] if "fpr" in key else a_["accuracy"])
+    v2 = b_["phishing_recall"] if key == "all_phishing" else (b_["fpr"] if "fpr" in key else b_["accuracy"])
+    w(f"| {lab} | {pct(fig(lab + ', all 1,300', v, 'overlap_real.json', f'corrected.majority_vote.all_1300.{key}'))} "
+      f"| {pct(fig(lab + ', corrected', v2, 'overlap_real.json', f'corrected.majority_vote.minus_contaminated.{key}'))} |")
+w("")
+_rfm = _CO["Random Forest"]
+w(f"Random Forest moves the same way: recall unchanged at "
+  f"{pct(_rfm['minus_contaminated']['all_phishing']['phishing_recall'])}, FPR "
+  f"{pct(_rfm['all_1300']['fpr_bare']['fpr'])} to {pct(_rfm['minus_contaminated']['fpr_bare']['fpr'])}, "
+  f"`www.` {pct(_rfm['all_1300']['fpr_www']['fpr'])} to {pct(_rfm['minus_contaminated']['fpr_www']['fpr'])}, "
+  f"pooled {pct(_rfm['all_1300']['pooled_bare']['accuracy'])} to "
+  f"{pct(_rfm['minus_contaminated']['pooled_bare']['accuracy'])}. The tables in section 4 quote the full "
+  f"1,300: nothing was selected on the test set, and dropping rows after seeing the result would be a "
+  f"choice, not a correction. The rows above are the size of the overlap's possible effect, and it is "
+  f"one tenth of a point of false-positive rate. What the overlap does not explain is the before number: "
+  f"the old model flagged 92.3% of the same 300 domains.")
 w("")
 w("## 4. Before and after, identical ground")
 w("")
@@ -728,7 +770,15 @@ w("")
 # ---------------------------------------------------------------- 9 changelog
 w("## 9. What changed from the version sent at 4:45 PM")
 w("")
-w("**Revision 4 (this one) replaces the training data for the control column.** The author supplied "
+w("**Revision 6 (this one) measures the train/test overlap rather than arguing it.** Section 3.3 was "
+  "rewritten against the original training file. The test set is not drawn from it, no test row matches "
+  "a training row on the features, and the URL-level check against the training corpus moves the "
+  "false-positive rate from 5.0% to 5.1% when the affected rows are dropped. It also corrects one of "
+  "this report's own numbers: the 36, 25, 15 and 137 distance-zero counts in revision 5 were an "
+  "artefact of median imputation, and the count on the values as collected is zero. No model, feature "
+  "or threshold changed, and the frozen artefacts are untouched.")
+w("")
+w("**Revision 4 replaces the training data for the control column.** The author supplied "
   "the original 5,000-row backend-aligned training file. Trained on it, the old feature set reproduces "
   "the shipped model exactly, so column B of the before/after table is no longer a reconstruction. The "
   "fixed model still is one, for the reason given in 3.2, and the size of that substitution is now "
@@ -785,6 +835,11 @@ for p in PROV:
 w("")
 w("Files in the bundle: `metrics_fixed.json`, `calibration.json`, `train_sets.json`, "
   "`constant_check.json`, `test_predictions_long.csv` (one row per URL, model and feature set), "
-  "`diagnosis.json`, and the original `predictions.csv`, `testset.csv` and `metrics.json`.")
+  "`diagnosis.json`, `overlap_real.json` (the train/test overlap measurement of section 3.3), and the "
+  "original `predictions.csv`, `testset.csv` and `metrics.json`.")
 Path(OUT / "report.md").write_text("\n".join(L))
+# results/ is the shipped mirror of the same document; keep the two identical
+RES = Path("results")
+if RES.is_dir():
+    (RES / "report.md").write_text("\n".join(L))
 print("wrote report.md", len("\n".join(L)), "chars,", len(PROV), "figures registered")

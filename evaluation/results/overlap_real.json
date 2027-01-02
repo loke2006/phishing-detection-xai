@@ -1,0 +1,700 @@
+{
+ "real_file": {
+  "name": "backend_aligned_final_5000 (2)-0f91838a-f6bc2ac6.csv",
+  "rows": 5000,
+  "has_url_column": false,
+  "label_counts": {
+   "0": 2500,
+   "1": 2500
+  },
+  "duplicate_rows_16_features": 1438,
+  "constant_features": [
+   "resolved_ip_missing",
+   "domain_age_missing",
+   "certificate_valid",
+   "certificate_valid_missing",
+   "certificate_expiry_date_missing"
+  ],
+  "features": [
+   "url_length",
+   "dot_count",
+   "digit_count",
+   "suspicious_keyword_count",
+   "has_external_form_submit",
+   "hidden_input_signal",
+   "javascript_count",
+   "iframe_count",
+   "domain_age_days",
+   "resolved_ip_missing",
+   "domain_age_missing",
+   "registration_data_available",
+   "https_enabled",
+   "certificate_valid",
+   "certificate_valid_missing",
+   "certificate_expiry_date_missing"
+  ]
+ },
+ "test_set": {
+  "rows": 1300,
+  "source_counts": {
+   "phishtank": 400,
+   "openphish": 300,
+   "tranco": 300,
+   "tranco_www": 300
+  },
+  "phishtank_submission_min": "2026-11-15 02:06:53+00:00",
+  "phishtank_submission_max": "2026-12-29 10:05:33+00:00",
+  "phishtank_rows_before_cutoff": 0,
+  "build_script": "harness_original/make_testset.py",
+  "build_seed": 42
+ },
+ "corpus": {
+  "rows": 235795,
+  "label_counts": {
+   "0": 100945,
+   "1": 134850
+  }
+ },
+ "url_overlap_with_corpus": {
+  "exact_matches": 0,
+  "normalised_matches": 94,
+  "distinct_domains": 47,
+  "by_source_normalised": {
+   "phishtank": 0,
+   "openphish": 0,
+   "tranco": 47,
+   "tranco_www": 47
+  },
+  "corpus_labels_for_those_urls": {
+   "1": 46,
+   "0": 1
+  },
+  "examples": [
+   {
+    "test": "https://instabug.com/",
+    "corpus": "https://www.instabug.com"
+   },
+   {
+    "test": "https://skylark.co.jp/",
+    "corpus": "https://www.skylark.co.jp"
+   },
+   {
+    "test": "https://gazzetta.it/",
+    "corpus": "https://www.gazzetta.it"
+   }
+  ]
+ },
+ "feature_overlap_raw": {
+  "identical_all_16": {
+   "total": 0,
+   "by_source": {
+    "phishtank": 0,
+    "openphish": 0,
+    "tranco": 0,
+    "tranco_www": 0
+   }
+  },
+  "identical_on_11": {
+   "total": 0,
+   "by_source": {
+    "phishtank": 0,
+    "openphish": 0,
+    "tranco": 0,
+    "tranco_www": 0
+   }
+  }
+ },
+ "imputation_artefact": {
+  "by_source": {
+   "phishtank": 36,
+   "openphish": 25,
+   "tranco": 15,
+   "tranco_www": 137
+  },
+  "rows_with_a_missing_value": 1032,
+  "rows": 1300
+ },
+ "training_draw": {
+  "rows_before_filter": 20000,
+  "rows_after_filter": 16215,
+  "dropped_by_label_noise_filter": 3785,
+  "overlapping_domains": [
+   "alarabiya.net",
+   "allianz.de",
+   "aloyoga.com",
+   "belkin.com",
+   "berkeley.edu",
+   "besoccer.com",
+   "boredpanda.com",
+   "calculator.net",
+   "cctv.com",
+   "coingecko.com",
+   "discovery.com",
+   "dziennik.pl",
+   "eldiario.es",
+   "eyeo.com",
+   "f2pool.com",
+   "fema.gov",
+   "fidelity.com",
+   "gazzetta.it",
+   "hatenablog.com",
+   "instabug.com",
+   "ipcc.ch",
+   "isc.org",
+   "itau.com.br",
+   "juegosonce.es",
+   "kff.org",
+   "lazada.co.th",
+   "mozilla.org",
+   "name.com",
+   "navyfederal.org",
+   "newindianexpress.com",
+   "nikkeibp.co.jp",
+   "overdrive.com",
+   "plex.tv",
+   "poetryfoundation.org",
+   "qualys.com",
+   "sjtu.edu.cn",
+   "skylark.co.jp",
+   "sudinfo.be",
+   "tiscali.it",
+   "tradedoubler.com",
+   "ugr.es",
+   "unisys.com",
+   "vlr.gg",
+   "webpt.com",
+   "yorku.ca",
+   "zenodo.org",
+   "zoneedit.com"
+  ],
+  "overlapping_domains_in_draw": [
+   "alarabiya.net",
+   "berkeley.edu",
+   "boredpanda.com",
+   "tiscali.it",
+   "zenodo.org"
+  ],
+  "training_rows_for_those_domains": 6,
+  "their_labels": {
+   "1": 6
+  }
+ },
+ "phishing_domain_overlap": {
+  "rows": 700,
+  "would_match_before_filter": 213,
+  "after_filter": 0,
+  "domains_before_filter": {
+   "pages.dev": 62,
+   "vercel.app": 38,
+   "blogspot.com": 26,
+   "weebly.com": 14,
+   "gitbook.io": 13,
+   "netlify.app": 13,
+   "workers.dev": 8,
+   "github.io": 7,
+   "google.com": 5,
+   "square.site": 5
+  }
+ },
+ "corrected": {
+  "contaminated_rows": 10,
+  "contaminated_sources": {
+   "phishtank": 0,
+   "openphish": 0,
+   "tranco": 5,
+   "tranco_www": 5
+  },
+  "majority_vote": {
+   "all_1300": {
+    "all_phishing": {
+     "n": 700,
+     "tp": 386,
+     "fp": 0,
+     "tn": 0,
+     "fn": 314,
+     "accuracy": 0.5514285714285714,
+     "phishing_recall": 0.5514285714285714,
+     "fpr": null,
+     "accuracy_ci": [
+      0.5144034250153988,
+      0.5878923187996867
+     ],
+     "recall_ci": [
+      0.5144034250153988,
+      0.5878923187996867
+     ],
+     "fpr_ci": null
+    },
+    "reachable_phishing": {
+     "n": 388,
+     "tp": 162,
+     "fp": 0,
+     "tn": 0,
+     "fn": 226,
+     "accuracy": 0.4175257731958763,
+     "phishing_recall": 0.4175257731958763,
+     "fpr": null,
+     "accuracy_ci": [
+      0.3694983190056081,
+      0.46717037569143266
+     ],
+     "recall_ci": [
+      0.3694983190056081,
+      0.46717037569143266
+     ],
+     "fpr_ci": null
+    },
+    "fpr_bare": {
+     "n": 300,
+     "tp": 0,
+     "fp": 15,
+     "tn": 285,
+     "fn": 0,
+     "accuracy": 0.95,
+     "phishing_recall": null,
+     "fpr": 0.05,
+     "accuracy_ci": [
+      0.9191522802928904,
+      0.9694686327091473
+     ],
+     "recall_ci": null,
+     "fpr_ci": [
+      0.030531367290852585,
+      0.08084771970710952
+     ]
+    },
+    "fpr_www": {
+     "n": 300,
+     "tp": 0,
+     "fp": 16,
+     "tn": 284,
+     "fn": 0,
+     "accuracy": 0.9466666666666667,
+     "phishing_recall": null,
+     "fpr": 0.05333333333333334,
+     "accuracy_ci": [
+      0.9151301612527315,
+      0.966908374615958
+     ],
+     "recall_ci": null,
+     "fpr_ci": [
+      0.03309162538404202,
+      0.08486983874726851
+     ]
+    },
+    "all_lookups_ok": {
+     "n": 253,
+     "tp": 34,
+     "fp": 6,
+     "tn": 185,
+     "fn": 28,
+     "accuracy": 0.8656126482213439,
+     "phishing_recall": 0.5483870967741935,
+     "fpr": 0.031413612565445025,
+     "accuracy_ci": [
+      0.8180748939358687,
+      0.9022134082706273
+     ],
+     "recall_ci": [
+      0.42532294530598713,
+      0.6658048523173997
+     ],
+     "fpr_ci": [
+      0.014474884658743605,
+      0.0668301343926294
+     ]
+    },
+    "pooled_bare": {
+     "n": 1000,
+     "tp": 386,
+     "fp": 15,
+     "tn": 285,
+     "fn": 314,
+     "accuracy": 0.671,
+     "phishing_recall": 0.5514285714285714,
+     "fpr": 0.05,
+     "accuracy_ci": [
+      0.6412724074667483,
+      0.6994187932167063
+     ],
+     "recall_ci": [
+      0.5144034250153988,
+      0.5878923187996867
+     ],
+     "fpr_ci": [
+      0.030531367290852585,
+      0.08084771970710952
+     ]
+    }
+   },
+   "minus_contaminated": {
+    "all_phishing": {
+     "n": 700,
+     "tp": 386,
+     "fp": 0,
+     "tn": 0,
+     "fn": 314,
+     "accuracy": 0.5514285714285714,
+     "phishing_recall": 0.5514285714285714,
+     "fpr": null,
+     "accuracy_ci": [
+      0.5144034250153988,
+      0.5878923187996867
+     ],
+     "recall_ci": [
+      0.5144034250153988,
+      0.5878923187996867
+     ],
+     "fpr_ci": null
+    },
+    "reachable_phishing": {
+     "n": 388,
+     "tp": 162,
+     "fp": 0,
+     "tn": 0,
+     "fn": 226,
+     "accuracy": 0.4175257731958763,
+     "phishing_recall": 0.4175257731958763,
+     "fpr": null,
+     "accuracy_ci": [
+      0.3694983190056081,
+      0.46717037569143266
+     ],
+     "recall_ci": [
+      0.3694983190056081,
+      0.46717037569143266
+     ],
+     "fpr_ci": null
+    },
+    "fpr_bare": {
+     "n": 295,
+     "tp": 0,
+     "fp": 15,
+     "tn": 280,
+     "fn": 0,
+     "accuracy": 0.9491525423728814,
+     "phishing_recall": null,
+     "fpr": 0.05084745762711865,
+     "accuracy_ci": [
+      0.9178102860407067,
+      0.9689471131968828
+     ],
+     "recall_ci": null,
+     "fpr_ci": [
+      0.0310528868031173,
+      0.08218971395929331
+     ]
+    },
+    "fpr_www": {
+     "n": 295,
+     "tp": 0,
+     "fp": 16,
+     "tn": 279,
+     "fn": 0,
+     "accuracy": 0.9457627118644067,
+     "phishing_recall": null,
+     "fpr": 0.05423728813559322,
+     "accuracy_ci": [
+      0.913722001563677,
+      0.9663428890004212
+     ],
+     "recall_ci": null,
+     "fpr_ci": [
+      0.03365711099957879,
+      0.08627799843632306
+     ]
+    },
+    "all_lookups_ok": {
+     "n": 250,
+     "tp": 34,
+     "fp": 6,
+     "tn": 182,
+     "fn": 28,
+     "accuracy": 0.864,
+     "phishing_recall": 0.5483870967741935,
+     "fpr": 0.031914893617021274,
+     "accuracy_ci": [
+      0.815963246638718,
+      0.901019312563556
+     ],
+     "recall_ci": [
+      0.42532294530598713,
+      0.6658048523173997
+     ],
+     "fpr_ci": [
+      0.014707146316818683,
+      0.067869312595117
+     ]
+    },
+    "pooled_bare": {
+     "n": 995,
+     "tp": 386,
+     "fp": 15,
+     "tn": 280,
+     "fn": 314,
+     "accuracy": 0.6693467336683417,
+     "phishing_recall": 0.5514285714285714,
+     "fpr": 0.05084745762711865,
+     "accuracy_ci": [
+      0.6395125512136918,
+      0.697878282327883
+     ],
+     "recall_ci": [
+      0.5144034250153988,
+      0.5878923187996867
+     ],
+     "fpr_ci": [
+      0.0310528868031173,
+      0.08218971395929331
+     ]
+    }
+   }
+  },
+  "Random Forest": {
+   "all_1300": {
+    "all_phishing": {
+     "n": 700,
+     "tp": 392,
+     "fp": 0,
+     "tn": 0,
+     "fn": 308,
+     "accuracy": 0.56,
+     "phishing_recall": 0.56,
+     "fpr": null,
+     "accuracy_ci": [
+      0.5229986867867018,
+      0.5963463476642317
+     ],
+     "recall_ci": [
+      0.5229986867867018,
+      0.5963463476642317
+     ],
+     "fpr_ci": null
+    },
+    "reachable_phishing": {
+     "n": 388,
+     "tp": 161,
+     "fp": 0,
+     "tn": 0,
+     "fn": 227,
+     "accuracy": 0.41494845360824745,
+     "phishing_recall": 0.41494845360824745,
+     "fpr": null,
+     "accuracy_ci": [
+      0.366989200564374,
+      0.4645753908419493
+     ],
+     "recall_ci": [
+      0.366989200564374,
+      0.4645753908419493
+     ],
+     "fpr_ci": null
+    },
+    "fpr_bare": {
+     "n": 300,
+     "tp": 0,
+     "fp": 17,
+     "tn": 283,
+     "fn": 0,
+     "accuracy": 0.9433333333333334,
+     "phishing_recall": null,
+     "fpr": 0.056666666666666664,
+     "accuracy_ci": [
+      0.9111333346485289,
+      0.9643228240868122
+     ],
+     "recall_ci": null,
+     "fpr_ci": [
+      0.03567717591318777,
+      0.08886666535147117
+     ]
+    },
+    "fpr_www": {
+     "n": 300,
+     "tp": 0,
+     "fp": 18,
+     "tn": 282,
+     "fn": 0,
+     "accuracy": 0.94,
+     "phishing_recall": null,
+     "fpr": 0.06,
+     "accuracy_ci": [
+      0.90715983751747,
+      0.9617139440845225
+     ],
+     "recall_ci": null,
+     "fpr_ci": [
+      0.038286055915477436,
+      0.09284016248252996
+     ]
+    },
+    "all_lookups_ok": {
+     "n": 253,
+     "tp": 34,
+     "fp": 7,
+     "tn": 184,
+     "fn": 28,
+     "accuracy": 0.8616600790513834,
+     "phishing_recall": 0.5483870967741935,
+     "fpr": 0.03664921465968586,
+     "accuracy_ci": [
+      0.8136810535890131,
+      0.8988203480530885
+     ],
+     "recall_ci": [
+      0.42532294530598713,
+      0.6658048523173997
+     ],
+     "fpr_ci": [
+      0.017864045764811088,
+      0.07370572167704938
+     ]
+    },
+    "pooled_bare": {
+     "n": 1000,
+     "tp": 392,
+     "fp": 17,
+     "tn": 283,
+     "fn": 308,
+     "accuracy": 0.675,
+     "phishing_recall": 0.56,
+     "fpr": 0.056666666666666664,
+     "accuracy_ci": [
+      0.6453479811557639,
+      0.7033126043389997
+     ],
+     "recall_ci": [
+      0.5229986867867018,
+      0.5963463476642317
+     ],
+     "fpr_ci": [
+      0.03567717591318777,
+      0.08886666535147117
+     ]
+    }
+   },
+   "minus_contaminated": {
+    "all_phishing": {
+     "n": 700,
+     "tp": 392,
+     "fp": 0,
+     "tn": 0,
+     "fn": 308,
+     "accuracy": 0.56,
+     "phishing_recall": 0.56,
+     "fpr": null,
+     "accuracy_ci": [
+      0.5229986867867018,
+      0.5963463476642317
+     ],
+     "recall_ci": [
+      0.5229986867867018,
+      0.5963463476642317
+     ],
+     "fpr_ci": null
+    },
+    "reachable_phishing": {
+     "n": 388,
+     "tp": 161,
+     "fp": 0,
+     "tn": 0,
+     "fn": 227,
+     "accuracy": 0.41494845360824745,
+     "phishing_recall": 0.41494845360824745,
+     "fpr": null,
+     "accuracy_ci": [
+      0.366989200564374,
+      0.4645753908419493
+     ],
+     "recall_ci": [
+      0.366989200564374,
+      0.4645753908419493
+     ],
+     "fpr_ci": null
+    },
+    "fpr_bare": {
+     "n": 295,
+     "tp": 0,
+     "fp": 17,
+     "tn": 278,
+     "fn": 0,
+     "accuracy": 0.9423728813559322,
+     "phishing_recall": null,
+     "fpr": 0.0576271186440678,
+     "accuracy_ci": [
+      0.9096594728591605,
+      0.9637129090314465
+     ],
+     "recall_ci": null,
+     "fpr_ci": [
+      0.03628709096855358,
+      0.0903405271408395
+     ]
+    },
+    "fpr_www": {
+     "n": 295,
+     "tp": 0,
+     "fp": 18,
+     "tn": 277,
+     "fn": 0,
+     "accuracy": 0.9389830508474576,
+     "phishing_recall": null,
+     "fpr": 0.061016949152542375,
+     "accuracy_ci": [
+      0.905620703241619,
+      0.9610591699754967
+     ],
+     "recall_ci": null,
+     "fpr_ci": [
+      0.03894083002450338,
+      0.09437929675838094
+     ]
+    },
+    "all_lookups_ok": {
+     "n": 250,
+     "tp": 34,
+     "fp": 7,
+     "tn": 181,
+     "fn": 28,
+     "accuracy": 0.86,
+     "phishing_recall": 0.5483870967741935,
+     "fpr": 0.03723404255319149,
+     "accuracy_ci": [
+      0.8115192932332553,
+      0.8975843367470158
+     ],
+     "recall_ci": [
+      0.42532294530598713,
+      0.6658048523173997
+     ],
+     "fpr_ci": [
+      0.01815093746565364,
+      0.07485078895864641
+     ]
+    },
+    "pooled_bare": {
+     "n": 995,
+     "tp": 392,
+     "fp": 17,
+     "tn": 278,
+     "fn": 308,
+     "accuracy": 0.6733668341708543,
+     "phishing_recall": 0.56,
+     "fpr": 0.0576271186440678,
+     "accuracy_ci": [
+      0.6436077690311084,
+      0.7017923424580408
+     ],
+     "recall_ci": [
+      0.5229986867867018,
+      0.5963463476642317
+     ],
+     "fpr_ci": [
+      0.03628709096855358,
+      0.0903405271408395
+     ]
+    }
+   }
+  }
+ }
+}

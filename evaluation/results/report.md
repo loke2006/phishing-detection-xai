@@ -1,6 +1,6 @@
 # Phishing detector: shortcut diagnosis, feature fix, and a re-run of the live evaluation
 
-**Revision 5, 31 December 2026.** This revision describes the model that ships in `backend/model/` and the evidence behind it. It supersedes revisions 1 to 4, which described a feature set that was never deployed.
+**Revision 6, 2 January 2027.** This revision describes the model that ships in `backend/model/` and the evidence behind it. It supersedes revisions 1 to 4, which described a feature set that was never deployed.
 
 **Model:** the six-model browser-extension detector in `github.com/loke2006/phishing-detection-xai` (KNN, SVM, Logistic Regression, Random Forest, Decision Tree, Stacking; majority vote).  
 **Ground:** the identical 1,300 live URLs used in the 4:45 PM evaluation - 400 PhishTank (post-training), 300 OpenPhish, 300 Tranco bare domains, 300 of the same Tranco domains with `www.` prefixed. Same `testset.csv`, same uids, same 300 domains in both Tranco arms.  
@@ -184,20 +184,25 @@ In-distribution the fix costs 2.2 points of accuracy against the old feature set
 
 ### 3.3 Was the test set in the training data?
 
-Partly answerable, and the answer is not the flattering one. The original file has no URL column, so registrable-domain overlap with the 300 Tranco domains **cannot be measured from it**, and the report does not claim otherwise. Recovering the URLs from the feature fingerprint does not work either: the eight features that are deterministic functions of a PhiUSIIL row are low-cardinality, and the first row's fingerprint alone matches 220 different rows of that dataset. So no URL-level overlap figure is available for the real file.
+No, and it is measured rather than argued. Three checks, in the order of what each can prove.
 
-What can be measured, on the 11 features that are not constant in it:
+**The test set was not drawn from the training file.** It is built by `harness_original/make_testset.py` with seed 42 from three live feeds, and that script never reads a feature CSV: 400 PhishTank URLs submitted on or after 2026-11-15, the training cutoff (earliest 2026-11-15 02:06:53+00:00, latest 2026-12-29 10:05:33+00:00, 0 earlier); all 300 OpenPhish live-feed URLs; 300 Tranco top-10,000 domains and the same 300 with `www.`; 1,300 rows in total. The training file could not have supplied that set even in principle: it has no URL column, and its class balance is 2,500/2,500 where the test set is 700 phishing to 600 legitimate.
 
-| feed | rows at distance 0 | median NN distance | p10 NN distance |
-|---|---|---|---|
-| phishtank | 36 of 400 | 0.260 | 0.030 |
-| openphish | 25 of 300 | 0.354 | 0.030 |
-| tranco | 15 of 300 | 1.184 | 0.155 |
-| tranco_www | 137 of 300 | 0.030 | 0.000 |
+**On the features, no row appears in both.** None of the 1,300 test rows matches any of the 5,000 training rows on all sixteen features, and none matches on the 11 that are not constant in the file, comparing the values as collected: 0 and 0 rows respectively. An earlier pass in this project reported 36, 25, 15 and 137 such matches per feed. That pass compared after median imputation, and 1,032 of the 1,300 test rows have at least one missing value among those features, so filling them with the training median collapses them onto one tuple. The comparison on the values as collected is the correct one, and it is zero.
 
-No test row is an exact copy of a training row across all sixteen features (0 of 1,300). After median imputation and scaling, 137 of the 300 `www.` Tranco rows sit at distance zero from some training row on those features - the same shape of site, which is what a popularity-ranked legitimate class looks like, not proof of the same domain.
+**What the file cannot answer, and what can.** URL-level deduplication against the training file is impossible: it carries features, not URLs, so the question of whether a given test URL is in it has no answer from this file, and the report does not claim one. The question can be asked of the corpus the file was drawn from, PhiUSIIL (235,795 URLs), and that answer covers both models because both were trained from it. 0 of the 1,300 test URLs match a corpus URL exactly; 94 match after normalising case, scheme, `www.` and the trailing slash, which is 47 of the 300 Tranco domains counted twice, bare and `www.`; 0 of the 700 phishing URLs do. Of those 47 domains, 5 reach the shipped model's 20,000-row draw (alarabiya.net, berkeley.edu, boredpanda.com, tiscali.it, zenodo.org), 6 rows, all legitimate-labelled. On the phishing side the count is zero once the label-noise filter has run: 213 of the 700 would share a registrable domain with training data (pages.dev, vercel.app, blogspot.com and other free hosts), and those are exactly the rows the filter removed from the phishing class.
 
-The domain question can be answered on the reconstruction, which does carry hosts: 2 of the 300 Tranco domains appear as a registrable domain anywhere in its 5,000 rows (berkeley.edu, zenodo.org). Since the real file is a 5,000-row sample of the same corpus, its overlap is of that order and cannot explain a 92.3% false-positive rate. This is an expectation supported by a measurement on the sibling sample, not a measurement on the real file, and it should be written that way.
+Corrected numbers, with the 10 affected legitimate rows dropped:
+
+| | all 1,300 | with those rows dropped |
+|---|---|---|
+| phishing recall, 700 collected | 55.1% | 55.1% |
+| FPR, 300 bare Tranco | 5.0% | 5.1% |
+| FPR, the same 300 with `www.` | 5.3% | 5.4% |
+| accuracy on the 253 fully resolved | 86.6% | 86.4% |
+| pooled accuracy, 700 + 300 | 67.1% | 66.9% |
+
+Random Forest moves the same way: recall unchanged at 56.0%, FPR 5.7% to 5.8%, `www.` 6.0% to 6.1%, pooled 67.5% to 67.3%. The tables in section 4 quote the full 1,300: nothing was selected on the test set, and dropping rows after seeing the result would be a choice, not a correction. The rows above are the size of the overlap's possible effect, and it is one tenth of a point of false-positive rate. What the overlap does not explain is the before number: the old model flagged 92.3% of the same 300 domains.
 
 ## 4. Before and after, identical ground
 
@@ -339,7 +344,9 @@ NXDOMAIN is 155 of 400 PhishTank domains against 0 of 300 Tranco domains: genuin
 
 ## 9. What changed from the version sent at 4:45 PM
 
-**Revision 4 (this one) replaces the training data for the control column.** The author supplied the original 5,000-row backend-aligned training file. Trained on it, the old feature set reproduces the shipped model exactly, so column B of the before/after table is no longer a reconstruction. The fixed model still is one, for the reason given in 3.2, and the size of that substitution is now measured rather than assumed. Section 3.3 is new. The headline numbers move by under a point: the control column's phishing recall goes from 80.1% to 83.1%, its false-positive rate on bare domains from 92.0% to 92.3%, and its fully-resolved accuracy is unchanged at 30.8%.
+**Revision 6 (this one) measures the train/test overlap rather than arguing it.** Section 3.3 was rewritten against the original training file. The test set is not drawn from it, no test row matches a training row on the features, and the URL-level check against the training corpus moves the false-positive rate from 5.0% to 5.1% when the affected rows are dropped. It also corrects one of this report's own numbers: the 36, 25, 15 and 137 distance-zero counts in revision 5 were an artefact of median imputation, and the count on the values as collected is zero. No model, feature or threshold changed, and the frozen artefacts are untouched.
+
+**Revision 4 replaces the training data for the control column.** The author supplied the original 5,000-row backend-aligned training file. Trained on it, the old feature set reproduces the shipped model exactly, so column B of the before/after table is no longer a reconstruction. The fixed model still is one, for the reason given in 3.2, and the size of that substitution is now measured rather than assumed. Section 3.3 is new. The headline numbers move by under a point: the control column's phishing recall goes from 80.1% to 83.1%, its false-positive rate on bare domains from 92.0% to 92.3%, and its fully-resolved accuracy is unchanged at 30.8%.
 
 Revision 1 of this document (the one reviewed) contained four errors. All are corrected here, and no number in this document is carried over from revision 1 without being recomputed from a prediction file.
 
@@ -370,6 +377,16 @@ Each figure below is read from the named field at render time; nothing is typed 
 | recall, platform-hosted phishing | 25.2% | `metrics_fixed.json` | `hosting_split.platform_hosted.recall` |
 | validation ECE | 0.0144 | `calibration.json` | `C_shipped.validation.ece` |
 | shipped pooled accuracy (single rule comparison) | 60.5% | `metrics_fixed.json` | `as_shipped_recomputed.RF.pooled_bare.accuracy` |
+| phishing recall, 700 collected, all 1,300 | 0.5514285714285714 | `overlap_real.json` | `corrected.majority_vote.all_1300.all_phishing` |
+| phishing recall, 700 collected, corrected | 0.5514285714285714 | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.all_phishing` |
+| FPR, 300 bare Tranco, all 1,300 | 0.05 | `overlap_real.json` | `corrected.majority_vote.all_1300.fpr_bare` |
+| FPR, 300 bare Tranco, corrected | 0.05084745762711865 | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.fpr_bare` |
+| FPR, the same 300 with `www.`, all 1,300 | 0.05333333333333334 | `overlap_real.json` | `corrected.majority_vote.all_1300.fpr_www` |
+| FPR, the same 300 with `www.`, corrected | 0.05423728813559322 | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.fpr_www` |
+| accuracy on the 253 fully resolved, all 1,300 | 0.8656126482213439 | `overlap_real.json` | `corrected.majority_vote.all_1300.all_lookups_ok` |
+| accuracy on the 253 fully resolved, corrected | 0.864 | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.all_lookups_ok` |
+| pooled accuracy, 700 + 300, all 1,300 | 0.671 | `overlap_real.json` | `corrected.majority_vote.all_1300.pooled_bare` |
+| pooled accuracy, 700 + 300, corrected | 0.6693467336683417 | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.pooled_bare` |
 | shipped all_phishing phishing_recall | 83.1% [80, 86] | `metrics_fixed.json` | `as_shipped_recomputed.RF.all_phishing.phishing_recall` |
 | shipped reachable_phishing phishing_recall | 85.6% [82, 89] | `metrics_fixed.json` | `as_shipped_recomputed.RF.reachable_phishing.phishing_recall` |
 | shipped fpr_bare fpr | 92.3% [89, 95] | `metrics_fixed.json` | `as_shipped_recomputed.RF.fpr_bare.fpr` |
@@ -382,4 +399,4 @@ Each figure below is read from the named field at render time; nothing is typed 
 | B-no-string verdict flips, majority vote | 82 | `metrics_fixed.json` | `retrained.B_no_url_shape.majority_vote.www_paired.flips` |
 | fixed verdict flips, majority vote | 1 | `metrics_fixed.json` | `retrained.C_shipped.majority_vote.www_paired.flips` |
 
-Files in the bundle: `metrics_fixed.json`, `calibration.json`, `train_sets.json`, `constant_check.json`, `test_predictions_long.csv` (one row per URL, model and feature set), `diagnosis.json`, and the original `predictions.csv`, `testset.csv` and `metrics.json`.
+Files in the bundle: `metrics_fixed.json`, `calibration.json`, `train_sets.json`, `constant_check.json`, `test_predictions_long.csv` (one row per URL, model and feature set), `diagnosis.json`, `overlap_real.json` (the train/test overlap measurement of section 3.3), and the original `predictions.csv`, `testset.csv` and `metrics.json`.
