@@ -5,6 +5,7 @@ and writes results/metrics_shipped.json, plus a C_shipped entry merged into
 results/metrics_fixed.json so the existing report code can read it.
 """
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -24,8 +25,17 @@ pred = pred.merge(ship, on="uid", how="left")
 
 y = (pred.label == 0).astype(int).values          # 1 = phishing
 MODELS = ["KNN", "SVM", "Logistic Regression", "Random Forest", "Decision Tree", "Stacking"]
-tranco = pd.read_csv("/tmp/lists/tranco-1m.csv", header=None, names=["rank", "domain"])
-POPULAR = set(tranco.domain.str.lower())
+# The popularity list is not in the repository (it is 22 MB and it is Tranco's to
+# distribute), so a clone can recompute the headline table without it and only the
+# hosting split needs it. Point TRANCO_LIST at a Tranco top-1M CSV to include that.
+_tranco_path = Path(os.environ.get("TRANCO_LIST", "/tmp/lists/tranco-1m.csv"))
+if _tranco_path.exists():
+    tranco = pd.read_csv(_tranco_path, header=None, names=["rank", "domain"])
+    POPULAR = set(tranco.domain.str.lower())
+else:
+    POPULAR = set()
+    print(f"hosting split skipped: no popularity list at {_tranco_path}. "
+          f"Set TRANCO_LIST to a Tranco top-1M CSV to compute it.")
 
 
 def wilson(k, n, z=1.96):
@@ -78,18 +88,20 @@ for model in MODELS + ["majority_vote"]:
                        "fpr_bare": float(m.y_bare.mean()), "fpr_www": float(m.y_www.mean())}
     results[model] = r
 
-# where the phishing lives
-ph = pred[pred.label.values == 0].copy()
-ph["popular"] = ph.reg.str.lower().isin(POPULAR)
-vote = pred["ship_pred_vote"].values.astype(int)
-ph["yh"] = vote[pred.label.values == 0]
-hosting = {
-    "all": {"n": int(len(ph)), "recall": float(ph.yh.mean())},
-    "own_domain": {"n": int((~ph.popular).sum()), "recall": float(ph.yh[~ph.popular].mean())},
-    "platform_hosted": {"n": int(ph.popular.sum()), "recall": float(ph.yh[ph.popular].mean())},
-    "platform_share_of_phishing": float(ph.popular.mean()),
-    "top_platforms": ph[ph.popular].reg.value_counts().head(10).to_dict(),
-}
+# where the phishing lives - needs the popularity list, so it is skipped without one
+hosting = None
+if POPULAR:
+    ph = pred[pred.label.values == 0].copy()
+    ph["popular"] = ph.reg.str.lower().isin(POPULAR)
+    vote = pred["ship_pred_vote"].values.astype(int)
+    ph["yh"] = vote[pred.label.values == 0]
+    hosting = {
+        "all": {"n": int(len(ph)), "recall": float(ph.yh.mean())},
+        "own_domain": {"n": int((~ph.popular).sum()), "recall": float(ph.yh[~ph.popular].mean())},
+        "platform_hosted": {"n": int(ph.popular.sum()), "recall": float(ph.yh[ph.popular].mean())},
+        "platform_share_of_phishing": float(ph.popular.mean()),
+        "top_platforms": ph[ph.popular].reg.value_counts().head(10).to_dict(),
+    }
 
 arms = {}
 for tag in ("umbrella", "majestic"):
@@ -106,15 +118,18 @@ for m in MODELS + ["majority_vote"]:
                      for src in ("phishtank", "openphish", "tranco", "tranco_www")}
 
 out = {"features": list(pred.filter(like="ship_pred_").columns), "test_set": {"n": int(len(pred))},
-       "retrained": {"C_shipped": results}, "hosting_split": hosting,
+       "retrained": {"C_shipped": results},
        "arms": arms, "per_source": {"C_shipped": per_source},
        "training_source": "PhiUSIIL (UCI 967) stratified 20,000-row draw, seed 42, live RDAP+DNS, "
                           "phishing rows on Tranco top-1M domains removed"}
+if hosting:
+    out["hosting_split"] = hosting
 (RES / "metrics_shipped.json").write_text(json.dumps(out, indent=1, default=str))
 
 mf = json.loads((RES / "metrics_fixed.json").read_text())
 mf["retrained"]["C_shipped"] = results
-mf["hosting_split"] = hosting
+if hosting:
+    mf["hosting_split"] = hosting
 mf.setdefault("per_source", {})["C_shipped"] = per_source
 mf["arms"] = arms
 (RES / "metrics_fixed.json").write_text(json.dumps(mf, indent=1, default=str))
@@ -125,7 +140,8 @@ for k in ("all_phishing", "reachable_phishing", "fpr_bare", "fpr_www", "all_look
     b = v[k]
     print(f"  {k:20s} n={b['n']:4d} recall {b['phishing_recall']} fpr {b['fpr']} acc {b['accuracy']:.4f}")
 print(f"  www flips {v['www_paired']['flips']} of {v['www_paired']['domains']}")
-print(f"hosting: own-domain recall {hosting['own_domain']['recall']:.3f} (n={hosting['own_domain']['n']}), "
-      f"platform-hosted {hosting['platform_hosted']['recall']:.3f} (n={hosting['platform_hosted']['n']})")
+if hosting:
+    print(f"hosting: own-domain recall {hosting['own_domain']['recall']:.3f} (n={hosting['own_domain']['n']}), "
+          f"platform-hosted {hosting['platform_hosted']['recall']:.3f} (n={hosting['platform_hosted']['n']})")
 print("arms:", {k: v_["fpr_vote"] for k, v_ in arms.items()})
 print("wrote results/metrics_shipped.json and merged C_shipped into metrics_fixed.json")
