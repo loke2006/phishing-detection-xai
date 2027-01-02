@@ -1,6 +1,6 @@
 # Phishing detector: shortcut diagnosis, feature fix, and a re-run of the live evaluation
 
-**Revision 6, 2 January 2027.** This revision describes the model that ships in `backend/model/` and the evidence behind it. It supersedes revisions 1 to 4, which described a feature set that was never deployed.
+**Revision 7, 2 January 2027.** This revision describes the model that ships in `backend/model/` and the evidence behind it. It supersedes revisions 1 to 4, which described a feature set that was never deployed.
 
 **Model:** the six-model browser-extension detector in `github.com/loke2006/phishing-detection-xai` (KNN, SVM, Logistic Regression, Random Forest, Decision Tree, Stacking; majority vote).  
 **Ground:** the identical 1,300 live URLs used in the 4:45 PM evaluation - 400 PhishTank (post-training), 300 OpenPhish, 300 Tranco bare domains, 300 of the same Tranco domains with `www.` prefixed. Same `testset.csv`, same uids, same 300 domains in both Tranco arms.  
@@ -340,11 +340,14 @@ NXDOMAIN is 155 of 400 PhishTank domains against 0 of 300 Tranco domains: genuin
 6. **Two of the four page facts do not earn their place.** `hidden_input_signal` and `javascript_count` cost recall and added false positives on the cleaned data and are not in the shipped set. The two that remain still carry training-serving drift: PhiUSIIL records far fewer script tags for phishing pages than live pages have, which caps what they can contribute.
 7. **The certificate is collected and shown but not used.** Validity, validity-missing and expiry-missing were measured and added nothing on this ground (section 5). Certificate age - days since `notBefore` - was not measured, so the paper should say the certificate is evidence for the user and not for the classifier, and that one certificate feature remains untested.
 8. **One collection pass, one date.** RDAP and DNS were collected on 29-31 December 2026. Coverage is 92% of requested lookups; the remainder is rate-limited or has no RDAP bootstrap entry, and is recorded as a gap rather than imputed silently. The two independent arms were sampled and scored on 31 December.
-9. Out of scope for this run, and correctly so: cross-dataset evaluation (UCI 327 and ISCX-URL2016), live recalibration, adversarial evasion, and extension runtime cost. The extension calls the same predictor interface, so a retrained model drops in without touching `content.js`.
+10. **The verdict layer withholds on a failed measurement, not on an absent feature.** When the registration and the DNS lookup both fail for a real domain, the detector returns no verdict rather than a guess: a legitimate site behind a flaky resolver must not be called phishing, which is the worst error this system can make. A page with no registrable domain at all - an IP address, `localhost`, a `file://` page - is a different case, and is scored on the URL and page evidence it actually has, with the panel saying which evidence does not apply. The two are distinguished because one is a failed measurement and the other is a feature the page cannot have; treating them alike made every local demonstration page unscorable.
+11. Out of scope for this run, and correctly so: cross-dataset evaluation (UCI 327 and ISCX-URL2016), live recalibration, adversarial evasion, and extension runtime cost. The extension calls the same predictor interface, so a retrained model drops in without touching `content.js`.
 
 ## 9. What changed from the version sent at 4:45 PM
 
-**Revision 6 (this one) measures the train/test overlap rather than arguing it.** Section 3.3 was rewritten against the original training file. The test set is not drawn from it, no test row matches a training row on the features, and the URL-level check against the training corpus moves the false-positive rate from 5.0% to 5.1% when the affected rows are dropped. It also corrects one of this report's own numbers: the 36, 25, 15 and 137 distance-zero counts in revision 5 were an artefact of median imputation, and the count on the values as collected is zero. No model, feature or threshold changed, and the frozen artefacts are untouched.
+**Revision 7 (this one) separates an inapplicable lookup from a failed one.** A page served from an IP address, from `localhost` or from a `file://` URL has no registrable domain, and the detector now scores it on the URL and page evidence with the panel naming what does not apply, where before it returned no verdict at all. A real domain whose registration or DNS lookup fails still returns no verdict, unchanged. No model, feature or threshold changed.
+
+**Revision 6 measures the train/test overlap rather than arguing it.** Section 3.3 was rewritten against the original training file. The test set is not drawn from it, no test row matches a training row on the features, and the URL-level check against the training corpus moves the false-positive rate from 5.0% to 5.1% when the affected rows are dropped. It also corrects one of this report's own numbers: the 36, 25, 15 and 137 distance-zero counts in revision 5 were an artefact of median imputation, and the count on the values as collected is zero. No model, feature or threshold changed, and the frozen artefacts are untouched.
 
 **Revision 4 replaces the training data for the control column.** The author supplied the original 5,000-row backend-aligned training file. Trained on it, the old feature set reproduces the shipped model exactly, so column B of the before/after table is no longer a reconstruction. The fixed model still is one, for the reason given in 3.2, and the size of that substitution is now measured rather than assumed. Section 3.3 is new. The headline numbers move by under a point: the control column's phishing recall goes from 80.1% to 83.1%, its false-positive rate on bare domains from 92.0% to 92.3%, and its fully-resolved accuracy is unchanged at 30.8%.
 
@@ -377,16 +380,16 @@ Each figure below is read from the named field at render time; nothing is typed 
 | recall, platform-hosted phishing | 25.2% | `metrics_fixed.json` | `hosting_split.platform_hosted.recall` |
 | validation ECE | 0.0144 | `calibration.json` | `C_shipped.validation.ece` |
 | shipped pooled accuracy (single rule comparison) | 60.5% | `metrics_fixed.json` | `as_shipped_recomputed.RF.pooled_bare.accuracy` |
-| phishing recall, 700 collected, all 1,300 | 0.5514285714285714 | `overlap_real.json` | `corrected.majority_vote.all_1300.all_phishing` |
-| phishing recall, 700 collected, corrected | 0.5514285714285714 | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.all_phishing` |
-| FPR, 300 bare Tranco, all 1,300 | 0.05 | `overlap_real.json` | `corrected.majority_vote.all_1300.fpr_bare` |
-| FPR, 300 bare Tranco, corrected | 0.05084745762711865 | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.fpr_bare` |
-| FPR, the same 300 with `www.`, all 1,300 | 0.05333333333333334 | `overlap_real.json` | `corrected.majority_vote.all_1300.fpr_www` |
-| FPR, the same 300 with `www.`, corrected | 0.05423728813559322 | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.fpr_www` |
-| accuracy on the 253 fully resolved, all 1,300 | 0.8656126482213439 | `overlap_real.json` | `corrected.majority_vote.all_1300.all_lookups_ok` |
-| accuracy on the 253 fully resolved, corrected | 0.864 | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.all_lookups_ok` |
-| pooled accuracy, 700 + 300, all 1,300 | 0.671 | `overlap_real.json` | `corrected.majority_vote.all_1300.pooled_bare` |
-| pooled accuracy, 700 + 300, corrected | 0.6693467336683417 | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.pooled_bare` |
+| phishing recall, 700 collected, all 1,300 | 55.1% | `overlap_real.json` | `corrected.majority_vote.all_1300.all_phishing` |
+| phishing recall, 700 collected, corrected | 55.1% | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.all_phishing` |
+| FPR, 300 bare Tranco, all 1,300 | 5.0% | `overlap_real.json` | `corrected.majority_vote.all_1300.fpr_bare` |
+| FPR, 300 bare Tranco, corrected | 5.1% | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.fpr_bare` |
+| FPR, the same 300 with `www.`, all 1,300 | 5.3% | `overlap_real.json` | `corrected.majority_vote.all_1300.fpr_www` |
+| FPR, the same 300 with `www.`, corrected | 5.4% | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.fpr_www` |
+| accuracy on the 253 fully resolved, all 1,300 | 86.6% | `overlap_real.json` | `corrected.majority_vote.all_1300.all_lookups_ok` |
+| accuracy on the 253 fully resolved, corrected | 86.4% | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.all_lookups_ok` |
+| pooled accuracy, 700 + 300, all 1,300 | 67.1% | `overlap_real.json` | `corrected.majority_vote.all_1300.pooled_bare` |
+| pooled accuracy, 700 + 300, corrected | 66.9% | `overlap_real.json` | `corrected.majority_vote.minus_contaminated.pooled_bare` |
 | shipped all_phishing phishing_recall | 83.1% [80, 86] | `metrics_fixed.json` | `as_shipped_recomputed.RF.all_phishing.phishing_recall` |
 | shipped reachable_phishing phishing_recall | 85.6% [82, 89] | `metrics_fixed.json` | `as_shipped_recomputed.RF.reachable_phishing.phishing_recall` |
 | shipped fpr_bare fpr | 92.3% [89, 95] | `metrics_fixed.json` | `as_shipped_recomputed.RF.fpr_bare.fpr` |

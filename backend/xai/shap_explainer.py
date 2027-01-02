@@ -506,7 +506,7 @@ def explain_all(models, features, X_imputed, X_scaled, raw_values, median_row,
     return explanations, reference
 
 
-def consensus(explanations, per_model, verdict, total_models, top_n=4):
+def consensus(explanations, per_model, verdict, total_models, top_n=4, exclude_features=()):
     """
     The explanation of the decision that was actually made: the mean SHAP
     contribution across the models that voted with the final verdict, with
@@ -570,8 +570,13 @@ def consensus(explanations, per_model, verdict, total_models, top_n=4):
     # rdap_available is suppressed as well: its local contribution is positive for only
     # 2.7% of rows, and "registration data was found" pushing towards phishing is a
     # sentence no reader can act on.
+    # Features whose value describes evidence that does not apply to this page are
+    # left out of the human-facing lists as well, so the summary cannot cite a
+    # lookup the page never had.
+    excluded = set(exclude_features)
     readable = [c for c in merged
-                if not str(c["feature"]).endswith("_missing") and c["feature"] != "rdap_available"]
+                if not str(c["feature"]).endswith("_missing") and c["feature"] != "rdap_available"
+                and c["feature"] not in excluded]
 
     towards = [c for c in readable
                if c["points"] * sign >= MIN_POINTS and c["models_agreeing"] > 0]

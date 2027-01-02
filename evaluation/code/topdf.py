@@ -23,7 +23,8 @@ p { margin: 0 0 6pt 0; }
 ul { margin: 0 0 6pt 0; padding-left: 14pt; }
 li { margin-bottom: 2.5pt; }
 table { border: 0.5pt solid #888; width: 100%; margin: 6pt 0 9pt 0; font-size: 7.6pt; }
-th, td { border: 0.5pt solid #888; padding: 2.2pt 3pt; text-align: left; vertical-align: top; }
+th, td { border: 0.5pt solid #888; padding: 2.2pt 3pt; text-align: left; vertical-align: top;
+        word-wrap: break-word; overflow-wrap: break-word; }
 th { background-color: #eeeeee; font-weight: bold; }
 code { font-family: Courier, monospace; font-size: 7.8pt; }
 """

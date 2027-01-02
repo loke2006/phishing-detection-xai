@@ -24,6 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const gridElement = el("feature-grid");
     const modelsElement = el("models");
     const certElement = el("cert");
+    const evidenceNote = el("evidence-note");
 
     // Feature groups, in the order the model is served them.
     const GROUPS = [
@@ -116,7 +117,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function renderEvidence(explanation) {
+    // Rows that describe the registrable domain. When the host has none, the DNS
+    // answers in the explanation are about a name that does not exist to look up,
+    // so they are left out of the human-facing list and stay in the feature grid.
+    const DOMAIN_EVIDENCE = new Set([
+        "domain_age_days", "days_to_expiry", "rdap_available", "domain_age_missing",
+        "dns_a_count", "dns_has_mx", "dns_status_ok", "dns_status_nodata",
+        "dns_status_nxdomain", "dns_status_servfail", "dns_status_error"
+    ]);
+
+    function renderEvidence(explanation, domainApplicable) {
         evidenceElement.innerHTML = "";
         if (!explanation || !explanation.available) {
             summaryElement.textContent = "No explanation was returned for this page.";
@@ -135,7 +145,9 @@ document.addEventListener("DOMContentLoaded", () => {
             .concat((explanation.against_verdict || []).slice(0, 2))
             .filter((row) => {
                 const feature = String(row.feature || "");
-                return !feature.endsWith("_missing") && !SUPPRESSED.has(feature);
+                if (feature.endsWith("_missing") || SUPPRESSED.has(feature)) return false;
+                if (domainApplicable === false && DOMAIN_EVIDENCE.has(feature)) return false;
+                return true;
             });
 
         const groups = [
@@ -247,7 +259,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const detail = bits.length ? bits.join(", ") : "no certificate details";
 
         certElement.textContent =
-            `Certificate (shown, not scored): ${status}${status === "verified" ? ", " : " \u2014 "}${detail}.`;
+            `Certificate (shown, not scored \u2014 the model does not use it): `
+            + `${status}${status === "verified" ? ", " : " \u2014 "}${detail}.`;
     }
 
     function displayData(response) {
@@ -279,7 +292,10 @@ document.addEventListener("DOMContentLoaded", () => {
         text(statusElement, "Backend connected");
 
         renderVerdict(prediction);
-        renderEvidence(prediction.decision_explanation);
+        // Say which evidence was missing whenever a verdict is reported without it,
+        // so the caveat is visible next to the verdict rather than buried in the grid.
+        text(evidenceNote, prediction.evidence_missing || "");
+        renderEvidence(prediction.decision_explanation, prediction.domain_evidence_applicable);
         renderFeatures(prediction, analysis.domain_features);
         renderModels(prediction);
         renderCertificate(analysis.ssl_features);

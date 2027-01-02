@@ -24,6 +24,8 @@ www forms of a host are served identical features.
 
 from pathlib import Path
 
+import ipaddress
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -68,6 +70,13 @@ FEATURES = [
 SCALED_MODELS = {"KNN", "SVM", "Logistic Regression", "Stacking"}
 
 BEST_MODEL = "Random Forest"
+
+# The features that describe the registrable domain, as opposed to the page.
+DOMAIN_FEATURES = (
+    "domain_age_days", "days_to_expiry", "rdap_available", "dns_a_count", "dns_has_mx",
+    "dns_status_ok", "dns_status_nodata", "dns_status_nxdomain", "dns_status_servfail",
+    "dns_status_error", "reg_digit_count", "reg_hyphen_count", "reg_tld_cheap", "reg_punycode",
+)
 
 _models = None
 _imputer = None
@@ -138,20 +147,43 @@ def build_feature_vector(html_features, domain_features, url_features=None):
     return {feature: vector.get(feature, np.nan) for feature in FEATURES}
 
 
-def evidence_gap(feature_vector: dict):
-    """Was there enough evidence to decide at all?
+def has_registrable_domain(host) -> bool:
+    """Can this host have a registrable domain at all?
 
-    Two different things look alike in the features and must not be treated
-    the same:
+    An IP literal, localhost, a single-label intranet name and a file:// page have
+    none. That is not a lookup that failed; it is a lookup that does not apply.
+    """
+    h = str(host or "").strip().strip("[]").lower().rstrip(".")
+    if not h:
+        return False
+    try:
+        ipaddress.ip_address(h)
+        return False
+    except ValueError:
+        pass
+    if h == "localhost" or h.endswith(".localhost"):
+        return False
+    return "." in h
+
+
+def evidence_gap(feature_vector: dict, host: str = ""):
+    """What evidence is missing, and does its absence forbid a verdict?
+
+    Three things look alike in the features and must not be treated the same:
 
       * a negative answer - the domain does not exist, or exists with no
         address record. That is evidence, and it is evidence of trouble.
       * no answer - the RDAP lookup failed and the DNS lookup failed or timed
         out. That is not evidence of anything, and a detector that treats it
         as guilt flags every site behind a flaky resolver.
+      * not applicable - the page is served from an IP address, from localhost or
+        from a single-label name, so there is no registrable domain and therefore
+        no registration or DNS record to find. Nothing is missing.
 
-    Only the second case is a gap. When both lookups came back empty-handed
-    the model abstains instead of guessing.
+    Returns None when there is nothing to report, otherwise a dict with the
+    human-readable `missing` line and `vetoes`: True only when the absence
+    could plausibly reverse the verdict, which predict() weighs against the
+    evidence that is present.
     """
     def val(name, default=float("nan")):
         try:
@@ -164,13 +196,21 @@ def evidence_gap(feature_vector: dict):
     lookup_failed = val("dns_status_error", 0.0) >= 0.5 or val("dns_status_servfail", 0.0) >= 0.5
     domain_absent = val("dns_status_nxdomain", 0.0) >= 0.5 or val("dns_status_nodata", 0.0) >= 0.5
 
+    if rdap_missing and not has_registrable_domain(host):
+        return {"missing": ("This page has no registrable domain - it is served from an IP "
+                            "address or a local name - so there is no registration or DNS record "
+                            "to weigh. The verdict rests on the URL and the page itself."),
+                "vetoes": False}
+
     if rdap_missing and lookup_failed and not domain_absent:
-        return ("Both the registration lookup and the DNS lookup failed for this domain, "
-                "so the domain features are unknown rather than negative.")
+        return {"missing": ("The registration and DNS lookups both failed for this domain, so "
+                            "the domain features are unknown rather than negative."),
+                "vetoes": True}
+
     return None
 
 
-def predict(feature_vector: dict, keywords=None) -> dict:
+def predict(feature_vector: dict, keywords=None, host: str = "") -> dict:
     _load()
 
     if _load_error:
@@ -227,12 +267,20 @@ def predict(feature_vector: dict, keywords=None) -> dict:
 
     avg_phishing_prob = float(np.mean([r["phishing_probability"] for r in per_model]))
 
+    domain_applicable = has_registrable_domain(host)
     decision_explanation = consensus(
-        explanations, per_model, verdict, len(per_model)
+        explanations, per_model, verdict, len(per_model),
+        # With no registrable domain there is nothing for the DNS and registration
+        # rows to describe, so they are kept out of the summary and the lists.
+        exclude_features=() if domain_applicable else DOMAIN_FEATURES,
     )
 
-    gap = evidence_gap(feature_vector)
-    abstained = gap is not None
+    # A failed measurement still withholds the verdict: a legitimate site whose
+    # RDAP or DNS lookup failed transiently must not be called phishing, and that
+    # is the worst error this system can make. An inapplicable lookup is different
+    # and does not withhold anything; see evidence_gap().
+    gap = evidence_gap(feature_vector, host)
+    abstained = bool(gap and gap["vetoes"])
 
     return {
         "explanation": explanations.get(
@@ -251,7 +299,11 @@ def predict(feature_vector: dict, keywords=None) -> dict:
         "available": True,
         "verdict": "INSUFFICIENT_EVIDENCE" if abstained else verdict,
         "abstained": abstained,
-        "abstain_reason": gap,
+        "abstain_reason": gap["missing"] if abstained else None,
+        "evidence_missing": gap["missing"] if gap else None,
+        # False when the host has no registrable domain, so the domain rows in the
+        # explanation are describing a lookup that does not apply to this page.
+        "domain_evidence_applicable": domain_applicable,
         "phishing_votes": phishing_votes,
         "legitimate_votes": legitimate_votes,
         "total_models": len(per_model),

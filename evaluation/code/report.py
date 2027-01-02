@@ -59,7 +59,7 @@ cf = C["C_shipped"]
 # ---------------------------------------------------------------- header
 w("# Phishing detector: shortcut diagnosis, feature fix, and a re-run of the live evaluation")
 w("")
-w("**Revision 6, 2 January 2027.** This revision describes the model that ships in `backend/model/` "
+w("**Revision 7, 2 January 2027.** This revision describes the model that ships in `backend/model/` "
   "and the evidence behind it. It supersedes revisions 1 to 4, which described a feature set that was "
   "never deployed.")
 w("")
@@ -462,8 +462,11 @@ for key, lab in (("all_phishing", "phishing recall, 700 collected"),
     a_, b_ = _mv["all_1300"][key], _mv["minus_contaminated"][key]
     v = a_["phishing_recall"] if key == "all_phishing" else (a_["fpr"] if "fpr" in key else a_["accuracy"])
     v2 = b_["phishing_recall"] if key == "all_phishing" else (b_["fpr"] if "fpr" in key else b_["accuracy"])
-    w(f"| {lab} | {pct(fig(lab + ', all 1,300', v, 'overlap_real.json', f'corrected.majority_vote.all_1300.{key}'))} "
-      f"| {pct(fig(lab + ', corrected', v2, 'overlap_real.json', f'corrected.majority_vote.minus_contaminated.{key}'))} |")
+    a_txt = fig(lab + ", all 1,300", pct(v), "overlap_real.json",
+                f"corrected.majority_vote.all_1300.{key}")
+    b_txt = fig(lab + ", corrected", pct(v2), "overlap_real.json",
+                f"corrected.majority_vote.minus_contaminated.{key}")
+    w(f"| {lab} | {a_txt} | {b_txt} |")
 w("")
 _rfm = _CO["Random Forest"]
 w(f"Random Forest moves the same way: recall unchanged at "
@@ -762,7 +765,15 @@ w("8. **One collection pass, one date.** RDAP and DNS were collected on 29-31 De
   "is 92% of requested lookups; the remainder is rate-limited or has no RDAP bootstrap entry, and is "
   "recorded as a gap rather than imputed silently. The two independent arms were sampled and scored on "
   "31 December.")
-w("9. Out of scope for this run, and correctly so: cross-dataset evaluation (UCI 327 and ISCX-URL2016), "
+w("10. **The verdict layer withholds on a failed measurement, not on an absent feature.** When the "
+  "registration and the DNS lookup both fail for a real domain, the detector returns no verdict rather "
+  "than a guess: a legitimate site behind a flaky resolver must not be called phishing, which is the "
+  "worst error this system can make. A page with no registrable domain at all - an IP address, "
+  "`localhost`, a `file://` page - is a different case, and is scored on the URL and page evidence it "
+  "actually has, with the panel saying which evidence does not apply. The two are distinguished because "
+  "one is a failed measurement and the other is a feature the page cannot have; treating them alike "
+  "made every local demonstration page unscorable.")
+w("11. Out of scope for this run, and correctly so: cross-dataset evaluation (UCI 327 and ISCX-URL2016), "
   "live recalibration, adversarial evasion, and extension runtime cost. The extension calls the same "
   "predictor interface, so a retrained model drops in without touching `content.js`.")
 w("")
@@ -770,7 +781,13 @@ w("")
 # ---------------------------------------------------------------- 9 changelog
 w("## 9. What changed from the version sent at 4:45 PM")
 w("")
-w("**Revision 6 (this one) measures the train/test overlap rather than arguing it.** Section 3.3 was "
+w("**Revision 7 (this one) separates an inapplicable lookup from a failed one.** A page served "
+  "from an IP address, from `localhost` or from a `file://` URL has no registrable domain, and the "
+  "detector now scores it on the URL and page evidence with the panel naming what does not apply, "
+  "where before it returned no verdict at all. A real domain whose registration or DNS lookup fails "
+  "still returns no verdict, unchanged. No model, feature or threshold changed.")
+w("")
+w("**Revision 6 measures the train/test overlap rather than arguing it.** Section 3.3 was "
   "rewritten against the original training file. The test set is not drawn from it, no test row matches "
   "a training row on the features, and the URL-level check against the training corpus moves the "
   "false-positive rate from 5.0% to 5.1% when the affected rows are dropped. It also corrects one of "

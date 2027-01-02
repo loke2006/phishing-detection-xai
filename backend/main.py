@@ -50,7 +50,7 @@ def analyze_website(data: WebsiteData):
         url_evidence,
     )
 
-    prediction = predict(feature_vector)
+    prediction = predict(feature_vector, host=domain_features.get("domain_name") or "")
 
     return {
         "status": "success",
